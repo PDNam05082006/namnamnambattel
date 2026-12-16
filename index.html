@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VocabBattle — Đấu Trường Từ Vựng Tiếng Anh 2 Người</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Plus Jakarta Sans', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+              mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+            },
+          },
+        },
+      };
+    }
+  </script>
+
+  <!-- Custom CSS & Animations -->
+  <link rel="stylesheet" href="./src/styles.css" />
+
+  <!-- Core Libraries (React 18, SheetJS, PeerJS, Canvas Confetti) -->
+  <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin></script>
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" crossorigin></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" crossorigin></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" crossorigin></script>
+</head>
+<body class="min-h-[100dvh] bg-slate-50 text-slate-900 selection:bg-indigo-100 selection:text-indigo-900">
+  <div id="root">
+    <div style="min-height:100dvh;display:flex;align-items:center;justify-content:center;font-family:sans-serif;color:#475569;">
+      Đang tải VocabBattle...
+    </div>
+  </div>
+
+  <!-- App Namespace & Helpers -->
+  <script src="./src/constants/sampleWords.js"></script>
+  <script src="./src/utils/reactHelper.js"></script>
+  <script src="./src/utils/excelParser.js"></script>
+  <script src="./src/utils/vietnamese.js"></script>
+  <script src="./src/utils/speech.js"></script>
+  <script src="./src/utils/metrics.js"></script>
+  <script src="./src/utils/multiplayer.js"></script>
+
+  <!-- UI Components -->
+  <script src="./src/components/Icons.js"></script>
+  <script src="./src/components/Header.js"></script>
+  <script src="./src/components/ExcelUploader.js"></script>
+  <script src="./src/components/HomeSetup.js"></script>
+  <script src="./src/components/WaitingRoom.js"></script>
+  <script src="./src/components/LiveRaceBar.js"></script>
+  <script src="./src/components/SpeedTypingGame.js"></script>
+  <script src="./src/components/MemorySpellingGame.js"></script>
+  <script src="./src/components/EnToViMeaningGame.js"></script>
+  <script src="./src/components/ResultsScreen.js"></script>
+
+  <!-- Root App -->
+  <script src="./src/App.js"></script>
+</body>
+</html>

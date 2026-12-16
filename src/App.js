@@ -1,0 +1,845 @@
+(function (global) {
+  const VB = (global.VB = global.VB || {});
+  const { useState, useEffect, useRef } = React;
+  const h = VB.h;
+
+  function App() {
+    const [screen, setScreen] = useState('home'); // 'home' | 'room'
+    const [role, setRole] = useState(null); // 'host' | 'guest'
+    const [roomState, setRoomState] = useState(null);
+    const [sourceWords, setSourceWords] = useState([]);
+    const [transportStatus, setTransportStatus] = useState({
+      channels: [],
+      peerConnected: false,
+      relayActive: false,
+      cloudActive: false,
+    });
+    const [soundEnabled, setSoundEnabled] = useState(true);
+    const [countdownValue, setCountdownValue] = useState(3);
+    const [elapsedMs, setElapsedMs] = useState(0);
+    const [joiningState, setJoiningState] = useState('idle');
+    const [joinError, setJoinError] = useState('');
+
+    const clientIdRef = useRef(VB.generateClientId());
+    const transportRef = useRef(null);
+    const roomStateRef = useRef(null);
+    const sourceWordsRef = useRef([]);
+    const roleRef = useRef(null);
+    const matchStartPerfRef = useRef(0);
+    const countdownTimerRef = useRef(null);
+    const clockIntervalRef = useRef(null);
+    const joinTimeoutRef = useRef(null);
+    const joinRetryIntervalRef = useRef(null);
+
+    roomStateRef.current = roomState;
+    sourceWordsRef.current = sourceWords;
+    roleRef.current = role;
+
+    // Parse ?room=XXXX (and ?fb=...) from URL on startup
+    const initialRoomCode = (() => {
+      try {
+        if (VB.getSavedFirebaseUrl) VB.getSavedFirebaseUrl();
+        const params = new URLSearchParams(global.location.search);
+        const code = (params.get('room') || '').trim().toUpperCase();
+        return code.length >= 4 ? code.slice(0, 6) : '';
+      } catch (_) {
+        return '';
+      }
+    })();
+
+    function clearTimers() {
+      if (countdownTimerRef.current) {
+        clearInterval(countdownTimerRef.current);
+        countdownTimerRef.current = null;
+      }
+      if (clockIntervalRef.current) {
+        clearInterval(clockIntervalRef.current);
+        clockIntervalRef.current = null;
+      }
+      if (joinTimeoutRef.current) {
+        clearTimeout(joinTimeoutRef.current);
+        joinTimeoutRef.current = null;
+      }
+      if (joinRetryIntervalRef.current) {
+        clearInterval(joinRetryIntervalRef.current);
+        joinRetryIntervalRef.current = null;
+      }
+    }
+
+    function teardownTransport() {
+      clearTimers();
+      VB.stopSpeech();
+      if (transportRef.current) {
+        try {
+          if (roomStateRef.current) {
+            transportRef.current.send('LEAVE', { role: roleRef.current });
+          }
+        } catch (_) {}
+        transportRef.current.destroy();
+        transportRef.current = null;
+      }
+    }
+
+    useEffect(() => {
+      const handleUnload = () => {
+        if (transportRef.current && roomStateRef.current) {
+          transportRef.current.send('LEAVE', { role: roleRef.current });
+        }
+      };
+      global.addEventListener('beforeunload', handleUnload);
+      return () => {
+        global.removeEventListener('beforeunload', handleUnload);
+        teardownTransport();
+      };
+    }, []);
+
+    function startLocalPlayingClock() {
+      if (clockIntervalRef.current) clearInterval(clockIntervalRef.current);
+      matchStartPerfRef.current = performance.now();
+      setElapsedMs(0);
+
+      clockIntervalRef.current = setInterval(() => {
+        const current = roomStateRef.current;
+        if (!current || current.status !== 'playing') return;
+        const nowElapsed = performance.now() - matchStartPerfRef.current;
+        setElapsedMs(nowElapsed);
+
+        const limitSec = current.settings && current.settings.timeLimitSec;
+        if (
+          roleRef.current === 'host' &&
+          limitSec > 0 &&
+          nowElapsed >= limitSec * 1000
+        ) {
+          hostEndMatchByTimeout(nowElapsed);
+        }
+      }, 150);
+    }
+
+    function runCountdownSequence(onDone) {
+      if (countdownTimerRef.current) clearInterval(countdownTimerRef.current);
+      setCountdownValue(3);
+      let currentVal = 3;
+
+      countdownTimerRef.current = setInterval(() => {
+        currentVal -= 1;
+        if (currentVal > 0) {
+          setCountdownValue(currentVal);
+        } else if (currentVal === 0) {
+          setCountdownValue(0);
+        } else {
+          clearInterval(countdownTimerRef.current);
+          countdownTimerRef.current = null;
+          onDone();
+        }
+      }, 850);
+    }
+
+    function hostEndMatchByTimeout(nowElapsed) {
+      const st = roomStateRef.current;
+      if (!st || st.status === 'finished') return;
+      if (clockIntervalRef.current) {
+        clearInterval(clockIntervalRef.current);
+        clockIntervalRef.current = null;
+      }
+      const nextState = {
+        ...st,
+        status: 'finished',
+        players: {
+          host: {
+            ...st.players.host,
+            finishedAt: st.players.host.finishedAt || Date.now(),
+            elapsedMs: st.players.host.elapsedMs || Math.round(nowElapsed),
+          },
+          guest: {
+            ...st.players.guest,
+            finishedAt: st.players.guest.finishedAt || Date.now(),
+            elapsedMs: st.players.guest.elapsedMs || Math.round(nowElapsed),
+          },
+        },
+      };
+      setRoomState(nextState);
+      if (transportRef.current) {
+        transportRef.current.send('ROOM_STATE', { state: nextState });
+      }
+    }
+
+    function commitHostState(updater) {
+      const current = roomStateRef.current;
+      if (!current) return;
+      const next = typeof updater === 'function' ? updater(current) : updater;
+      roomStateRef.current = next;
+      setRoomState(next);
+      if (transportRef.current) {
+        transportRef.current.send('ROOM_STATE', { state: next });
+      }
+    }
+
+    function handleHostMessage(envelope) {
+      const { type, payload, senderId } = envelope;
+      const st = roomStateRef.current;
+      if (!st) return;
+
+      if (type === 'JOIN_REQUEST') {
+        const guestName = (payload && payload.name) || 'Player 2';
+        const guestDevice = (payload && payload.device) || 'desktop';
+        const existingGuest = st.players.guest;
+        if (
+          existingGuest.connected &&
+          existingGuest.clientId &&
+          existingGuest.clientId !== senderId
+        ) {
+          if (transportRef.current) {
+            transportRef.current.send('JOIN_REJECTED', {
+              targetId: senderId,
+              reason: 'Phòng này đã đủ 2 người chơi!',
+            });
+          }
+          return;
+        }
+
+        // Preserve mid-game guest progress if guest reconnected with same clientId
+        if (
+          existingGuest.clientId === senderId &&
+          st.status !== 'waiting'
+        ) {
+          commitHostState((prev) => ({
+            ...prev,
+            players: {
+              ...prev.players,
+              guest: {
+                ...prev.players.guest,
+                connected: true,
+                device: guestDevice,
+              },
+            },
+          }));
+          return;
+        }
+
+        commitHostState((prev) => ({
+          ...prev,
+          players: {
+            ...prev.players,
+            guest: {
+              ...VB.createEmptyPlayer(guestName, true, guestDevice),
+              clientId: senderId,
+              ready: true,
+            },
+          },
+        }));
+        return;
+      }
+
+      if (type === 'SYNC_REQUEST') {
+        if (transportRef.current) {
+          transportRef.current.send('ROOM_STATE', { state: st });
+        }
+        return;
+      }
+
+      if (type === 'READY_TOGGLE') {
+        if (st.status !== 'waiting') return;
+        commitHostState((prev) => ({
+          ...prev,
+          players: {
+            ...prev.players,
+            guest: {
+              ...prev.players.guest,
+              ready: Boolean(payload && payload.ready),
+            },
+          },
+        }));
+        return;
+      }
+
+      if (type === 'GUEST_PROGRESS') {
+        if (st.status !== 'playing') return;
+        commitHostState((prev) => ({
+          ...prev,
+          players: {
+            ...prev.players,
+            guest: {
+              ...prev.players.guest,
+              ...payload,
+              connected: true,
+            },
+          },
+        }));
+        return;
+      }
+
+      if (type === 'GUEST_FINISHED') {
+        if (st.status !== 'playing' && st.status !== 'finished') return;
+        commitHostState((prev) => {
+          const isSpeedMode = prev.settings.mode === 'speed_typing';
+          const guestFinishedFirst = isSpeedMode && !prev.speedBonusWinner;
+          const bonus = guestFinishedFirst ? 20 : 0;
+
+          const updatedGuest = {
+            ...prev.players.guest,
+            ...payload,
+            score: (payload.score || 0) + bonus,
+            finishedAt: payload.finishedAt || Date.now(),
+            connected: true,
+          };
+
+          const bothFinished = Boolean(prev.players.host.finishedAt && updatedGuest.finishedAt);
+
+          if (bothFinished && clockIntervalRef.current) {
+            clearInterval(clockIntervalRef.current);
+            clockIntervalRef.current = null;
+          }
+
+          return {
+            ...prev,
+            status: bothFinished ? 'finished' : prev.status,
+            speedBonusWinner: guestFinishedFirst ? 'guest' : prev.speedBonusWinner,
+            players: {
+              ...prev.players,
+              guest: updatedGuest,
+            },
+          };
+        });
+        return;
+      }
+
+      if (type === 'REMATCH_REQUEST') {
+        commitHostState((prev) => ({
+          ...prev,
+          players: {
+            ...prev.players,
+            guest: {
+              ...prev.players.guest,
+              rematchRequested: true,
+            },
+          },
+        }));
+        return;
+      }
+
+      if (type === 'LEAVE') {
+        commitHostState((prev) => {
+          if (prev.status === 'waiting') {
+            return {
+              ...prev,
+              players: {
+                ...prev.players,
+                guest: VB.createEmptyPlayer('', false, 'desktop'),
+              },
+            };
+          }
+          return {
+            ...prev,
+            players: {
+              ...prev.players,
+              guest: {
+                ...prev.players.guest,
+                connected: false,
+              },
+            },
+          };
+        });
+      }
+    }
+
+    function handleGuestMessage(envelope) {
+      const { type, payload } = envelope;
+
+      if (type === 'JOIN_REJECTED') {
+        if (payload && payload.targetId === clientIdRef.current) {
+          teardownTransport();
+          setJoiningState('idle');
+          setJoinError(payload.reason || 'Không thể tham gia phòng.');
+          setScreen('home');
+          setRoomState(null);
+        }
+        return;
+      }
+
+      if (type === 'ROOM_STATE' && payload && payload.state) {
+        const next = payload.state;
+        const prev = roomStateRef.current;
+
+        if (joinTimeoutRef.current) {
+          clearTimeout(joinTimeoutRef.current);
+          joinTimeoutRef.current = null;
+        }
+        if (joinRetryIntervalRef.current) {
+          clearInterval(joinRetryIntervalRef.current);
+          joinRetryIntervalRef.current = null;
+        }
+
+        setJoiningState('idle');
+        setJoinError('');
+        setScreen('room');
+
+        if (next.status === 'countdown' && (!prev || prev.status !== 'countdown')) {
+          setRoomState(next);
+          runCountdownSequence(() => {
+            setRoomState((curr) =>
+              curr && curr.status === 'countdown' ? { ...curr, status: 'playing' } : curr
+            );
+            startLocalPlayingClock();
+          });
+          return;
+        }
+
+        if (
+          prev &&
+          prev.status === 'playing' &&
+          next.status === 'playing' &&
+          prev.matchSeq === next.matchSeq
+        ) {
+          const prevGuest = prev.players.guest;
+          const nextGuest = next.players.guest;
+          const mergedGuest =
+            prevGuest.currentIndex > nextGuest.currentIndex ||
+            (prevGuest.finishedAt && !nextGuest.finishedAt)
+              ? prevGuest
+              : nextGuest;
+          setRoomState({
+            ...next,
+            players: {
+              ...next.players,
+              guest: mergedGuest,
+            },
+          });
+          return;
+        }
+
+        if (next.status === 'finished' && clockIntervalRef.current) {
+          clearInterval(clockIntervalRef.current);
+          clockIntervalRef.current = null;
+        }
+
+        setRoomState(next);
+        return;
+      }
+
+      if (type === 'LEAVE' && payload && payload.role === 'host') {
+        setRoomState((prev) =>
+          prev
+            ? {
+                ...prev,
+                players: {
+                  ...prev.players,
+                  host: { ...prev.players.host, connected: false },
+                },
+              }
+            : prev
+        );
+      }
+    }
+
+    function handleCreateRoom({ hostName, sourceWords: loadedWords, settings }) {
+      teardownTransport();
+      const roomId = VB.generateRoomId(4);
+      const initState = VB.createInitialRoomState({
+        roomId,
+        hostName,
+        hostClientId: clientIdRef.current,
+        settings,
+        sourceWords: loadedWords,
+      });
+
+      setRole('host');
+      setSourceWords(loadedWords);
+      setRoomState(initState);
+      setScreen('room');
+
+      const setupHostTransport = (targetRoomId) => {
+        if (transportRef.current) transportRef.current.destroy();
+        transportRef.current = VB.createRoomTransport({
+          role: 'host',
+          roomId: targetRoomId,
+          clientId: clientIdRef.current,
+          onMessage: handleHostMessage,
+          onStatusChange: (status) => setTransportStatus(status),
+          onPeerIdCollision: () => {
+            const current = roomStateRef.current;
+            if (current && !current.players.guest.connected) {
+              const freshId = VB.generateRoomId(5);
+              setRoomState((prev) => (prev ? { ...prev, roomId: freshId } : prev));
+              setupHostTransport(freshId);
+            }
+          },
+          onReconnectNeeded: () => {
+            if (transportRef.current && roomStateRef.current) {
+              transportRef.current.send('ROOM_STATE', { state: roomStateRef.current });
+            }
+          },
+        });
+      };
+
+      setupHostTransport(roomId);
+    }
+
+    function handleJoinRoom({ guestName, roomId }) {
+      teardownTransport();
+      setJoinError('');
+      setJoiningState('connecting');
+      setRole('guest');
+
+      const sendJoin = () => {
+        if (transportRef.current) {
+          transportRef.current.send('JOIN_REQUEST', {
+            name: guestName,
+            clientId: clientIdRef.current,
+            device: VB.detectDeviceType(),
+          });
+        }
+      };
+
+      transportRef.current = VB.createRoomTransport({
+        role: 'guest',
+        roomId,
+        clientId: clientIdRef.current,
+        onMessage: handleGuestMessage,
+        onStatusChange: (status) => {
+          setTransportStatus(status);
+          if (status && status.justConnectedPeer) {
+            sendJoin();
+          }
+        },
+        onReconnectNeeded: () => {
+          if (transportRef.current) {
+            if (roomStateRef.current) {
+              transportRef.current.send('SYNC_REQUEST', { clientId: clientIdRef.current });
+            } else {
+              sendJoin();
+            }
+          }
+        },
+      });
+
+      setTimeout(sendJoin, 80);
+      joinRetryIntervalRef.current = setInterval(sendJoin, 1000);
+
+      joinTimeoutRef.current = setTimeout(() => {
+        if (!roomStateRef.current) {
+          teardownTransport();
+          setJoiningState('idle');
+          setJoinError(
+            `Không tìm thấy phòng "${roomId}" hoặc kết nối bị chặn giữa hai mạng. Kiểm tra lại mã phòng hoặc thử cấu hình Firebase Cloud!`
+          );
+        }
+      }, 9000);
+    }
+
+    function handleLeaveRoom() {
+      teardownTransport();
+      setScreen('home');
+      setRole(null);
+      setRoomState(null);
+      setJoiningState('idle');
+      setJoinError('');
+      setTransportStatus({
+        channels: [],
+        peerConnected: false,
+        relayActive: false,
+        cloudActive: false,
+      });
+      try {
+        if (global.location.search && global.history && global.history.replaceState) {
+          global.history.replaceState({}, '', global.location.pathname);
+        }
+      } catch (_) {}
+    }
+
+    function handleHostUpdateSettings(patch) {
+      if (roleRef.current !== 'host') return;
+      commitHostState((prev) => {
+        const nextSettings = { ...prev.settings, ...patch };
+        const nextWords = VB.prepareMatchWords(sourceWordsRef.current, nextSettings);
+        return {
+          ...prev,
+          settings: nextSettings,
+          words: nextWords,
+        };
+      });
+    }
+
+    function handleGuestToggleReady() {
+      if (roleRef.current !== 'guest' || !roomStateRef.current) return;
+      const nextReady = !roomStateRef.current.players.guest.ready;
+      setRoomState((prev) =>
+        prev
+          ? {
+              ...prev,
+              players: {
+                ...prev.players,
+                guest: { ...prev.players.guest, ready: nextReady },
+              },
+            }
+          : prev
+      );
+      if (transportRef.current) {
+        transportRef.current.send('READY_TOGGLE', { ready: nextReady });
+      }
+    }
+
+    function handleHostStartGame() {
+      if (roleRef.current !== 'host' || !roomStateRef.current) return;
+      const st = roomStateRef.current;
+      const matchWords = VB.prepareMatchWords(sourceWordsRef.current, st.settings);
+
+      commitHostState((prev) => ({
+        ...prev,
+        status: 'countdown',
+        speedBonusWinner: null,
+        matchSeq: (prev.matchSeq || 0) + 1,
+        words: matchWords,
+        players: {
+          host: VB.resetPlayerMatchStats(prev.players.host),
+          guest: VB.resetPlayerMatchStats(prev.players.guest),
+        },
+      }));
+
+      runCountdownSequence(() => {
+        commitHostState((prev) => ({
+          ...prev,
+          status: 'playing',
+        }));
+        startLocalPlayingClock();
+      });
+    }
+
+    function handleLocalProgress(statsPatch) {
+      const current = roomStateRef.current;
+      if (!current || current.status !== 'playing') return;
+
+      if (roleRef.current === 'host') {
+        commitHostState((prev) => ({
+          ...prev,
+          players: {
+            ...prev.players,
+            host: {
+              ...prev.players.host,
+              ...statsPatch,
+            },
+          },
+        }));
+      } else {
+        setRoomState((prev) =>
+          prev
+            ? {
+                ...prev,
+                players: {
+                  ...prev.players,
+                  guest: { ...prev.players.guest, ...statsPatch },
+                },
+              }
+            : prev
+        );
+        if (transportRef.current) {
+          transportRef.current.send('GUEST_PROGRESS', statsPatch);
+        }
+      }
+    }
+
+    function handleLocalFinishAll(statsPatch) {
+      const current = roomStateRef.current;
+      if (!current) return;
+      const finishElapsed = Math.round(performance.now() - matchStartPerfRef.current);
+      const finalPatch = {
+        ...statsPatch,
+        elapsedMs: finishElapsed,
+        finishedAt: Date.now(),
+      };
+
+      if (roleRef.current === 'host') {
+        commitHostState((prev) => {
+          const isSpeedMode = prev.settings.mode === 'speed_typing';
+          const hostFinishedFirst = isSpeedMode && !prev.speedBonusWinner;
+          const bonus = hostFinishedFirst ? 20 : 0;
+
+          const updatedHost = {
+            ...prev.players.host,
+            ...finalPatch,
+            score: (finalPatch.score || 0) + bonus,
+          };
+          const bothFinished = Boolean(updatedHost.finishedAt && prev.players.guest.finishedAt);
+
+          if (bothFinished && clockIntervalRef.current) {
+            clearInterval(clockIntervalRef.current);
+            clockIntervalRef.current = null;
+          }
+
+          return {
+            ...prev,
+            status: bothFinished ? 'finished' : prev.status,
+            speedBonusWinner: hostFinishedFirst ? 'host' : prev.speedBonusWinner,
+            players: {
+              ...prev.players,
+              host: updatedHost,
+            },
+          };
+        });
+      } else {
+        setRoomState((prev) =>
+          prev
+            ? {
+                ...prev,
+                players: {
+                  ...prev.players,
+                  guest: { ...prev.players.guest, ...finalPatch },
+                },
+              }
+            : prev
+        );
+        if (transportRef.current) {
+          transportRef.current.send('GUEST_FINISHED', finalPatch);
+        }
+      }
+    }
+
+    function handleFinishEarlyIfDisconnected() {
+      if (roleRef.current === 'host') {
+        hostEndMatchByTimeout(elapsedMs);
+      } else {
+        setRoomState((prev) => (prev ? { ...prev, status: 'finished' } : prev));
+      }
+    }
+
+    function handleRematch() {
+      if (!roomStateRef.current) return;
+      if (roleRef.current === 'host') {
+        commitHostState((prev) => ({
+          ...prev,
+          status: 'waiting',
+          speedBonusWinner: null,
+          words: VB.prepareMatchWords(sourceWordsRef.current, prev.settings),
+          players: {
+            host: {
+              ...VB.resetPlayerMatchStats(prev.players.host),
+              ready: true,
+            },
+            guest: {
+              ...VB.resetPlayerMatchStats(prev.players.guest),
+              ready: prev.players.guest.connected,
+            },
+          },
+        }));
+      } else {
+        setRoomState((prev) =>
+          prev
+            ? {
+                ...prev,
+                players: {
+                  ...prev.players,
+                  guest: { ...prev.players.guest, rematchRequested: true },
+                },
+              }
+            : prev
+        );
+        if (transportRef.current) {
+          transportRef.current.send('REMATCH_REQUEST', {});
+        }
+      }
+    }
+
+    const activeRoomId = roomState ? roomState.roomId : '';
+    const remainingMs =
+      roomState && roomState.settings && roomState.settings.timeLimitSec > 0
+        ? Math.max(0, roomState.settings.timeLimitSec * 1000 - elapsedMs)
+        : 0;
+
+    return h(
+      'div',
+      { className: 'min-h-[100dvh] flex flex-col' },
+      h(VB.Header, {
+        roomId: activeRoomId,
+        role,
+        transportStatus,
+        soundEnabled,
+        onToggleSound: () => {
+          setSoundEnabled((s) => {
+            if (s) VB.stopSpeech();
+            return !s;
+          });
+        },
+        onLeaveRoom: handleLeaveRoom,
+      }),
+      h(
+        'main',
+        { className: 'flex-1 pb-8 sm:pb-12' },
+        screen === 'home' || !roomState
+          ? h(VB.HomeSetup, {
+              initialRoomCode,
+              onCreateRoom: handleCreateRoom,
+              onJoinRoom: handleJoinRoom,
+              joiningState,
+              joinError,
+            })
+          : roomState.status === 'waiting' || roomState.status === 'countdown'
+          ? h(VB.WaitingRoom, {
+              roomState,
+              role,
+              sourceWordsCount: sourceWords.length,
+              countdownValue,
+              onUpdateSettings: handleHostUpdateSettings,
+              onToggleReady: handleGuestToggleReady,
+              onStartGame: handleHostStartGame,
+            })
+          : roomState.status === 'playing'
+          ? h(
+              'div',
+              { className: 'max-w-4xl mx-auto px-3.5 sm:px-6 py-3 sm:py-6 space-y-3.5 sm:space-y-4' },
+              h(VB.LiveRaceBar, {
+                roomState,
+                role,
+                elapsedMs,
+                remainingMs,
+                onFinishEarlyIfDisconnected: handleFinishEarlyIfDisconnected,
+              }),
+              roomState.settings.mode === 'speed_typing'
+                ? h(VB.SpeedTypingGame, {
+                    key: 'speed-' + (roomState.matchSeq || 0),
+                    words: roomState.words,
+                    localPlayer:
+                      role === 'host' ? roomState.players.host : roomState.players.guest,
+                    settings: roomState.settings,
+                    elapsedMs,
+                    speedBonusWinner: roomState.speedBonusWinner,
+                    role,
+                    onProgress: handleLocalProgress,
+                    onFinishAll: handleLocalFinishAll,
+                  })
+                : roomState.settings.mode === 'memory_spelling'
+                ? h(VB.MemorySpellingGame, {
+                    key: 'mem-' + (roomState.matchSeq || 0),
+                    words: roomState.words,
+                    localPlayer:
+                      role === 'host' ? roomState.players.host : roomState.players.guest,
+                    soundEnabled,
+                    elapsedMs,
+                    onProgress: handleLocalProgress,
+                    onFinishAll: handleLocalFinishAll,
+                  })
+                : h(VB.EnToViMeaningGame, {
+                    key: 'vi-' + (roomState.matchSeq || 0),
+                    words: roomState.words,
+                    localPlayer:
+                      role === 'host' ? roomState.players.host : roomState.players.guest,
+                    settings: roomState.settings,
+                    soundEnabled,
+                    elapsedMs,
+                    onProgress: handleLocalProgress,
+                    onFinishAll: handleLocalFinishAll,
+                  })
+            )
+          : h(VB.ResultsScreen, {
+              roomState,
+              role,
+              onRematch: handleRematch,
+              onLeaveRoom: handleLeaveRoom,
+            })
+      )
+    );
+  }
+
+  const rootEl = document.getElementById('root');
+  if (rootEl) {
+    ReactDOM.createRoot(rootEl).render(h(App));
+  }
+})(window);

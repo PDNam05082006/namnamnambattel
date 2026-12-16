@@ -1,0 +1,111 @@
+(function (global) {
+  const VB = (global.VB = global.VB || {});
+
+  VB.SAMPLE_WORDS = [
+    {
+      id: 1,
+      en: 'ubiquitous',
+      vi: 'có mặt ở khắp nơi',
+      viAccepted: ['có mặt ở khắp nơi'],
+      note: '/juːˈbɪk.wɪ.təs/',
+    },
+    {
+      id: 2,
+      en: 'resilient',
+      vi: 'kiên cường; mau phục hồi',
+      viAccepted: ['kiên cường', 'mau phục hồi'],
+      note: '/rɪˈzɪl.jənt/',
+    },
+    {
+      id: 3,
+      en: 'ephemeral',
+      vi: 'ngắn ngủi; chóng tàn',
+      viAccepted: ['ngắn ngủi', 'chóng tàn'],
+      note: '/ɪˈfem.ər.əl/',
+    },
+    {
+      id: 4,
+      en: 'eloquent',
+      vi: 'hùng biện; lưu loát',
+      viAccepted: ['hùng biện', 'lưu loát'],
+      note: '/ˈel.ə.kwənt/',
+    },
+    {
+      id: 5,
+      en: 'pragmatic',
+      vi: 'thực tế; thực dụng',
+      viAccepted: ['thực tế', 'thực dụng'],
+      note: '/præɡˈmæt.ɪk/',
+    },
+    {
+      id: 6,
+      en: 'ambiguous',
+      vi: 'mơ hồ; đa nghĩa',
+      viAccepted: ['mơ hồ', 'đa nghĩa'],
+      note: '/æmˈbɪɡ.ju.əs/',
+    },
+    {
+      id: 7,
+      en: 'meticulous',
+      vi: 'tỉ mỉ; kỹ lưỡng',
+      viAccepted: ['tỉ mỉ', 'kỹ lưỡng'],
+      note: '/məˈtɪk.jə.ləs/',
+    },
+    {
+      id: 8,
+      en: 'serendipity',
+      vi: 'sự tình cờ may mắn',
+      viAccepted: ['sự tình cờ may mắn'],
+      note: '/ˌser.ənˈdɪp.ə.ti/',
+    },
+    {
+      id: 9,
+      en: 'perseverance',
+      vi: 'sự kiên trì; bền bỉ',
+      viAccepted: ['sự kiên trì', 'bền bỉ'],
+      note: '/ˌpɜː.sɪˈvɪə.rəns/',
+    },
+    {
+      id: 10,
+      en: 'collaborate',
+      vi: 'cộng tác; hợp tác',
+      viAccepted: ['cộng tác', 'hợp tác'],
+      note: '/kəˈlæb.ə.reɪt/',
+    },
+    {
+      id: 11,
+      en: 'inevitable',
+      vi: 'không thể tránh khỏi',
+      viAccepted: ['không thể tránh khỏi'],
+      note: '/ɪnˈev.ɪ.tə.bəl/',
+    },
+    {
+      id: 12,
+      en: 'procrastinate',
+      vi: 'trì hoãn; chần chừ',
+      viAccepted: ['trì hoãn', 'chần chừ'],
+      note: '/prəˈkræs.tɪ.neɪt/',
+    },
+    {
+      id: 13,
+      en: 'break the ice',
+      vi: 'phá vỡ bầu không khí ngượng ngùng',
+      viAccepted: ['phá vỡ bầu không khí ngượng ngùng'],
+      note: 'idiom',
+    },
+    {
+      id: 14,
+      en: 'versatile',
+      vi: 'đa năng; linh hoạt',
+      viAccepted: ['đa năng', 'linh hoạt'],
+      note: '/ˈvɜː.sə.taɪl/',
+    },
+    {
+      id: 15,
+      en: 'paradigm',
+      vi: 'hình mẫu; hệ tư duy',
+      viAccepted: ['hình mẫu', 'hệ tư duy'],
+      note: '/ˈpær.ə.daɪm/',
+    },
+  ];
+})(window);

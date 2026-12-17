@@ -39,6 +39,98 @@
     return Math.max(0, Math.min(100, Math.round((correct / total) * 100)));
   };
 
+  VB.calculateSecPerWord = function calculateSecPerWord(elapsedMs, completedCount) {
+    if (!elapsedMs || elapsedMs <= 0 || !completedCount || completedCount <= 0) return '0.0';
+    return (elapsedMs / 1000 / completedCount).toFixed(1);
+  };
+
+  const PREFS_STORAGE_KEY = 'vb_prefs_v1';
+  const SOLO_RECORDS_KEY = 'vb_solo_records_v1';
+
+  VB.loadSavedPrefs = function loadSavedPrefs() {
+    try {
+      const raw = global.localStorage.getItem(PREFS_STORAGE_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  };
+
+  VB.savePrefs = function savePrefs(patch) {
+    try {
+      const prev = VB.loadSavedPrefs();
+      const next = { ...prev, ...patch };
+      global.localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(next));
+      return next;
+    } catch (_) {
+      return patch || {};
+    }
+  };
+
+  VB.getSoloSetKey = function getSoloSetKey(fileMeta, mode, wordCount) {
+    const name = (fileMeta && fileMeta.fileName) || 'custom';
+    const sheet = (fileMeta && fileMeta.sheetName) || '';
+    return `${name}::${sheet}::${mode || 'speed_typing'}::${wordCount || 0}`;
+  };
+
+  VB.getSoloPersonalBest = function getSoloPersonalBest(setKey) {
+    if (!setKey) return null;
+    try {
+      const raw = global.localStorage.getItem(SOLO_RECORDS_KEY);
+      if (!raw) return null;
+      const map = JSON.parse(raw);
+      return (map && map[setKey]) || null;
+    } catch (_) {
+      return null;
+    }
+  };
+
+  VB.updateSoloPersonalBest = function updateSoloPersonalBest(setKey, stats) {
+    if (!setKey || !stats) return { record: null, isNewRecord: false };
+    try {
+      const raw = global.localStorage.getItem(SOLO_RECORDS_KEY);
+      const map = raw ? JSON.parse(raw) : {};
+      const prev = map[setKey] || null;
+      const score = stats.score || 0;
+      const elapsedMs = stats.elapsedMs || 0;
+      const wpm = stats.wpm || 0;
+      const accuracy = stats.accuracy || 0;
+
+      const isBetter =
+        !prev ||
+        score > (prev.bestScore || 0) ||
+        (score === (prev.bestScore || 0) &&
+          elapsedMs > 0 &&
+          (!prev.bestElapsedMs || elapsedMs < prev.bestElapsedMs));
+
+      const nextRecord = isBetter
+        ? {
+            bestScore: score,
+            bestWpm: wpm,
+            bestAccuracy: accuracy,
+            bestElapsedMs: elapsedMs,
+            updatedAt: Date.now(),
+          }
+        : prev;
+
+      if (isBetter) {
+        map[setKey] = nextRecord;
+        global.localStorage.setItem(SOLO_RECORDS_KEY, JSON.stringify(map));
+      }
+
+      return {
+        record: nextRecord,
+        previousBest: prev,
+        isNewRecord: Boolean(isBetter && prev),
+        isFirstRecord: Boolean(isBetter && !prev),
+      };
+    } catch (_) {
+      return { record: null, previousBest: null, isNewRecord: false, isFirstRecord: false };
+    }
+  };
+
   VB.determineWinner = function determineWinner(host, guest) {
     const hScore = host ? host.score || 0 : 0;
     const gScore = guest ? guest.score || 0 : 0;

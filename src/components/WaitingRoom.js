@@ -137,10 +137,17 @@
 
     const modeDisplayLabel =
       settings.mode === 'speed_typing'
-        ? '⚡ Đua Tốc Độ Gõ'
+        ? 'Đua Tốc Độ Gõ'
         : settings.mode === 'memory_spelling'
-        ? '🧠 Trí Nhớ & Chính Tả'
-        : '🇻🇳 Thử Thách Dịch Nghĩa';
+        ? 'Trí Nhớ & Chính Tả'
+        : 'Thử Thách Dịch Nghĩa';
+
+    const modeDisplayIcon =
+      settings.mode === 'speed_typing'
+        ? 'zap'
+        : settings.mode === 'memory_spelling'
+        ? 'brain'
+        : 'languages';
 
     return h(
       'div',
@@ -175,40 +182,45 @@
           )
         ),
 
-      // Room Code + QR Card
+      // Room Code + QR Card (Arena Header)
       h(
         'div',
         {
           className:
-            'bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-5',
+            'rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 border border-indigo-500/20 shadow-lg p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-5 text-white relative overflow-hidden',
         },
+        h('div', {
+          className:
+            'pointer-events-none absolute -top-20 -right-20 w-64 h-64 rounded-full bg-indigo-500/20 blur-3xl',
+        }),
         h(
           'div',
-          { className: 'text-center md:text-left space-y-2 flex-1' },
+          { className: 'relative z-10 text-center md:text-left space-y-2.5 flex-1' },
           h(
             'span',
             {
               className:
-                'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold',
+                'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-emerald-300 text-xs font-bold',
             },
+            h(VB.Icon, { name: 'swords', size: 13 }),
             'Phòng chờ đối đầu'
           ),
           h(
             'div',
             { className: 'flex items-center justify-center md:justify-start gap-3' },
-            h('span', { className: 'text-sm text-slate-500 font-medium' }, 'Mã phòng:'),
+            h('span', { className: 'text-sm text-slate-300 font-medium' }, 'Mã phòng:'),
             h(
               'span',
               {
                 className:
-                  'font-mono font-black text-3xl sm:text-4xl tracking-[0.2em] text-indigo-600 select-all',
+                  'font-mono font-black text-3xl sm:text-4xl tracking-[0.22em] text-white select-all',
               },
               roomId
             )
           ),
           h(
             'p',
-            { className: 'text-xs text-slate-500 max-w-md' },
+            { className: 'text-xs text-slate-300 max-w-md' },
             'Quét mã QR bằng điện thoại hoặc gửi link mời/mã phòng để người chơi thứ 2 tham gia ngay.'
           ),
           h(
@@ -220,7 +232,7 @@
                 type: 'button',
                 onClick: () => copyText(roomId, 'code'),
                 className:
-                  'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-bold transition-colors',
+                  'cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-white/15 bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors',
               },
               h(VB.Icon, { name: copiedType === 'code' ? 'check' : 'copy', size: 15 }),
               copiedType === 'code' ? 'Đã chép mã!' : 'Sao chép mã'
@@ -231,7 +243,7 @@
                 type: 'button',
                 onClick: () => copyText(inviteUrl, 'link'),
                 className:
-                  'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition-colors',
+                  'cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition-colors shadow-sm',
               },
               h(VB.Icon, { name: copiedType === 'link' ? 'check' : 'link', size: 15 }),
               copiedType === 'link' ? 'Đã chép link!' : 'Sao chép link mời'
@@ -240,9 +252,9 @@
         ),
         h(
           'div',
-          { className: 'flex flex-col items-center gap-1.5 shrink-0' },
+          { className: 'relative z-10 flex flex-col items-center gap-1.5 shrink-0' },
           h(QrCodeSvg, { value: inviteUrl, size: 116 }),
-          h('span', { className: 'text-[10px] font-semibold text-slate-400' }, 'Quét QR để vào nhanh')
+          h('span', { className: 'text-[10px] font-semibold text-slate-300' }, 'Quét QR để vào nhanh')
         )
       ),
 
@@ -513,7 +525,12 @@
                 'div',
                 { className: 'p-3 rounded-2xl bg-slate-50 border border-slate-100' },
                 h('p', { className: 'text-[11px] text-slate-400 font-semibold' }, 'Chế độ'),
-                h('p', { className: 'font-bold text-slate-800 mt-0.5' }, modeDisplayLabel)
+                h(
+                  'p',
+                  { className: 'font-bold text-slate-800 mt-0.5 flex items-center gap-1.5' },
+                  h(VB.Icon, { name: modeDisplayIcon, size: 14, className: 'text-indigo-600' }),
+                  modeDisplayLabel
+                )
               ),
               h(
                 'div',
@@ -567,7 +584,7 @@
                     type: 'button',
                     onClick: onToggleReady,
                     className:
-                      'w-full sm:w-auto px-6 py-3 rounded-2xl font-bold text-sm transition-all border ' +
+                      'cursor-pointer w-full sm:w-auto px-6 py-3 rounded-2xl font-bold text-sm transition-all border ' +
                       (guest.ready
                         ? 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200'
                         : 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600 shadow-sm'),
@@ -589,8 +606,8 @@
                   className:
                     'w-full sm:w-auto px-8 py-3.5 rounded-2xl font-bold text-base flex items-center justify-center gap-2 transition-all ' +
                     (canStart
-                      ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-200 active:scale-[0.99]'
-                      : 'bg-slate-200 text-slate-400 cursor-not-allowed'),
+                      ? 'cursor-pointer bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-200 active:scale-[0.99]'
+                      : 'bg-slate-200 text-slate-500 cursor-not-allowed'),
                 },
                 h(VB.Icon, { name: 'play', size: 18 }),
                 !guest.connected

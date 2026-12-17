@@ -105,14 +105,47 @@
         setElapsedMs(nowElapsed);
 
         const limitSec = current.settings && current.settings.timeLimitSec;
-        if (
-          roleRef.current === 'host' &&
-          limitSec > 0 &&
-          nowElapsed >= limitSec * 1000
-        ) {
-          hostEndMatchByTimeout(nowElapsed);
+        if (limitSec > 0 && nowElapsed >= limitSec * 1000) {
+          if (roleRef.current === 'host') {
+            hostEndMatchByTimeout(nowElapsed);
+          } else if (roleRef.current === 'solo') {
+            soloEndMatchByTimeout(nowElapsed);
+          }
         }
       }, 150);
+    }
+
+    function soloEndMatchByTimeout(nowElapsed) {
+      const st = roomStateRef.current;
+      if (!st || st.status === 'finished') return;
+      if (clockIntervalRef.current) {
+        clearInterval(clockIntervalRef.current);
+        clockIntervalRef.current = null;
+      }
+      const hostPlayer = st.players.host;
+      const finalElapsed = hostPlayer.elapsedMs || Math.round(nowElapsed);
+      const wpm = VB.calculateWPM(hostPlayer.correctKeystrokes, finalElapsed);
+      const accuracy = VB.calculateAccuracy(hostPlayer.correctKeystrokes, hostPlayer.mistakes);
+      const setKey = VB.getSoloSetKey(st.fileMeta, st.settings.mode, st.words.length);
+      const soloRecordInfo = VB.updateSoloPersonalBest(setKey, {
+        score: hostPlayer.score || 0,
+        elapsedMs: finalElapsed,
+        wpm,
+        accuracy,
+      });
+      setRoomState({
+        ...st,
+        status: 'finished',
+        soloRecordInfo,
+        players: {
+          ...st.players,
+          host: {
+            ...hostPlayer,
+            finishedAt: hostPlayer.finishedAt || Date.now(),
+            elapsedMs: finalElapsed,
+          },
+        },
+      });
     }
 
     function runCountdownSequence(onDone) {
@@ -474,6 +507,51 @@
       setupHostTransport(roomId);
     }
 
+    function handleStartSolo({ playerName, sourceWords: loadedWords, fileMeta, settings }) {
+      teardownTransport();
+      const cleanSettings = {
+        mode: (settings && settings.mode) || 'speed_typing',
+        wordLimit: settings && settings.wordLimit !== undefined ? settings.wordLimit : 15,
+        shuffle: settings && settings.shuffle !== undefined ? Boolean(settings.shuffle) : true,
+        autoAdvance:
+          settings && settings.autoAdvance !== undefined ? Boolean(settings.autoAdvance) : true,
+        strictVietnameseAccents:
+          settings && settings.strictVietnameseAccents !== undefined
+            ? Boolean(settings.strictVietnameseAccents)
+            : true,
+        timeLimitSec: Number(settings && settings.timeLimitSec) || 0,
+      };
+      const matchWords = VB.prepareMatchWords(loadedWords, cleanSettings);
+      const initState = {
+        roomId: 'SOLO',
+        isSolo: true,
+        status: 'countdown',
+        matchSeq: 1,
+        speedBonusWinner: null,
+        fileMeta: fileMeta || null,
+        settings: cleanSettings,
+        words: matchWords,
+        players: {
+          host: {
+            ...VB.createEmptyPlayer(playerName || 'Bạn', true, VB.detectDeviceType()),
+            clientId: clientIdRef.current,
+            ready: true,
+          },
+          guest: null,
+        },
+      };
+
+      setRole('solo');
+      setSourceWords(loadedWords);
+      setRoomState(initState);
+      setScreen('room');
+
+      runCountdownSequence(() => {
+        setRoomState((prev) => (prev ? { ...prev, status: 'playing' } : prev));
+        startLocalPlayingClock();
+      });
+    }
+
     function handleJoinRoom({ guestName, roomId }) {
       teardownTransport();
       setJoinError('');
@@ -608,6 +686,24 @@
       const current = roomStateRef.current;
       if (!current || current.status !== 'playing') return;
 
+      if (roleRef.current === 'solo') {
+        setRoomState((prev) =>
+          prev
+            ? {
+                ...prev,
+                players: {
+                  ...prev.players,
+                  host: {
+                    ...prev.players.host,
+                    ...statsPatch,
+                  },
+                },
+              }
+            : prev
+        );
+        return;
+      }
+
       if (roleRef.current === 'host') {
         commitHostState((prev) => ({
           ...prev,
@@ -646,6 +742,39 @@
         elapsedMs: finishElapsed,
         finishedAt: Date.now(),
       };
+
+      if (roleRef.current === 'solo') {
+        if (clockIntervalRef.current) {
+          clearInterval(clockIntervalRef.current);
+          clockIntervalRef.current = null;
+        }
+        setRoomState((prev) => {
+          if (!prev) return prev;
+          const updatedHost = {
+            ...prev.players.host,
+            ...finalPatch,
+          };
+          const wpm = VB.calculateWPM(updatedHost.correctKeystrokes, finishElapsed);
+          const accuracy = VB.calculateAccuracy(updatedHost.correctKeystrokes, updatedHost.mistakes);
+          const setKey = VB.getSoloSetKey(prev.fileMeta, prev.settings.mode, prev.words.length);
+          const soloRecordInfo = VB.updateSoloPersonalBest(setKey, {
+            score: updatedHost.score || 0,
+            elapsedMs: finishElapsed,
+            wpm,
+            accuracy,
+          });
+          return {
+            ...prev,
+            status: 'finished',
+            soloRecordInfo,
+            players: {
+              ...prev.players,
+              host: updatedHost,
+            },
+          };
+        });
+        return;
+      }
 
       if (roleRef.current === 'host') {
         commitHostState((prev) => {
@@ -694,7 +823,9 @@
     }
 
     function handleFinishEarlyIfDisconnected() {
-      if (roleRef.current === 'host') {
+      if (roleRef.current === 'solo') {
+        soloEndMatchByTimeout(elapsedMs);
+      } else if (roleRef.current === 'host') {
         hostEndMatchByTimeout(elapsedMs);
       } else {
         setRoomState((prev) => (prev ? { ...prev, status: 'finished' } : prev));
@@ -703,6 +834,31 @@
 
     function handleRematch() {
       if (!roomStateRef.current) return;
+      if (roleRef.current === 'solo') {
+        setRoomState((prev) => {
+          if (!prev) return prev;
+          const matchWords = VB.prepareMatchWords(sourceWordsRef.current, prev.settings);
+          return {
+            ...prev,
+            status: 'countdown',
+            soloRecordInfo: null,
+            matchSeq: (prev.matchSeq || 0) + 1,
+            words: matchWords,
+            players: {
+              host: {
+                ...VB.resetPlayerMatchStats(prev.players.host),
+                ready: true,
+              },
+              guest: null,
+            },
+          };
+        });
+        runCountdownSequence(() => {
+          setRoomState((prev) => (prev ? { ...prev, status: 'playing' } : prev));
+          startLocalPlayingClock();
+        });
+        return;
+      }
       if (roleRef.current === 'host') {
         commitHostState((prev) => ({
           ...prev,
@@ -766,11 +922,46 @@
         screen === 'home' || !roomState
           ? h(VB.HomeSetup, {
               initialRoomCode,
+              onStartSolo: handleStartSolo,
               onCreateRoom: handleCreateRoom,
               onJoinRoom: handleJoinRoom,
               joiningState,
               joinError,
             })
+          : roomState.isSolo && roomState.status === 'countdown'
+          ? h(
+              'div',
+              {
+                className:
+                  'fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-white',
+              },
+              h(
+                'p',
+                {
+                  className:
+                    'text-sm sm:text-base uppercase tracking-widest text-emerald-300 font-bold mb-4 text-center',
+                },
+                roomState.settings.mode === 'speed_typing'
+                  ? 'Tự luyện — Đua Tốc Độ Gõ!'
+                  : roomState.settings.mode === 'memory_spelling'
+                  ? 'Tự luyện — Trí Nhớ & Chính Tả!'
+                  : 'Tự luyện — Thử Thách Dịch Nghĩa!'
+              ),
+              h(
+                'div',
+                {
+                  key: String(countdownValue),
+                  className:
+                    'animate-countdown text-7xl sm:text-9xl font-black tracking-tight text-white drop-shadow-lg',
+                },
+                countdownValue > 0 ? countdownValue : 'GO!'
+              ),
+              h(
+                'p',
+                { className: 'mt-6 text-sm text-slate-300' },
+                `${roomState.words.length} từ vựng • Sẵn sàng!`
+              )
+            )
           : roomState.status === 'waiting' || roomState.status === 'countdown'
           ? h(VB.WaitingRoom, {
               roomState,
@@ -797,7 +988,7 @@
                     key: 'speed-' + (roomState.matchSeq || 0),
                     words: roomState.words,
                     localPlayer:
-                      role === 'host' ? roomState.players.host : roomState.players.guest,
+                      role === 'guest' ? roomState.players.guest : roomState.players.host,
                     settings: roomState.settings,
                     elapsedMs,
                     speedBonusWinner: roomState.speedBonusWinner,
@@ -810,7 +1001,7 @@
                     key: 'mem-' + (roomState.matchSeq || 0),
                     words: roomState.words,
                     localPlayer:
-                      role === 'host' ? roomState.players.host : roomState.players.guest,
+                      role === 'guest' ? roomState.players.guest : roomState.players.host,
                     soundEnabled,
                     elapsedMs,
                     onProgress: handleLocalProgress,
@@ -820,7 +1011,7 @@
                     key: 'vi-' + (roomState.matchSeq || 0),
                     words: roomState.words,
                     localPlayer:
-                      role === 'host' ? roomState.players.host : roomState.players.guest,
+                      role === 'guest' ? roomState.players.guest : roomState.players.host,
                     settings: roomState.settings,
                     soundEnabled,
                     elapsedMs,

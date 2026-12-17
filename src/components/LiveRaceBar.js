@@ -112,10 +112,10 @@
     remainingMs,
     onFinishEarlyIfDisconnected,
   }) {
-    const { settings, words, players, speedBonusWinner } = roomState;
+    const { settings, words, players, speedBonusWinner, isSolo } = roomState;
     const totalWords = words.length;
-    const opponent = role === 'host' ? players.guest : players.host;
-    const localPlayer = role === 'host' ? players.host : players.guest;
+    const opponent = !isSolo ? (role === 'host' ? players.guest : players.host) : null;
+    const localPlayer = role === 'guest' ? players.guest : players.host;
     const hasTimer = settings.timeLimitSec > 0;
 
     let modeLabel = 'Đua Tốc Độ Gõ';
@@ -179,22 +179,43 @@
         h(TrackRow, {
           player: players.host,
           totalWords,
-          isSelf: role === 'host',
+          isSelf: isSolo || role === 'host',
           isHost: true,
           speedBonusWinner,
           roleKey: 'host',
         }),
-        h(TrackRow, {
-          player: players.guest,
-          totalWords,
-          isSelf: role === 'guest',
-          isHost: false,
-          speedBonusWinner,
-          roleKey: 'guest',
-        })
+        !isSolo &&
+          players.guest &&
+          h(TrackRow, {
+            player: players.guest,
+            totalWords,
+            isSelf: role === 'guest',
+            isHost: false,
+            speedBonusWinner,
+            roleKey: 'guest',
+          })
       ),
 
-      !opponent.connected &&
+      isSolo &&
+        onFinishEarlyIfDisconnected &&
+        h(
+          'div',
+          { className: 'flex justify-end pt-1' },
+          h(
+            'button',
+            {
+              type: 'button',
+              onClick: onFinishEarlyIfDisconnected,
+              className:
+                'cursor-pointer text-xs font-semibold text-slate-500 hover:text-slate-800 px-2.5 py-1 rounded-lg hover:bg-slate-100 transition-colors',
+            },
+            'Kết thúc sớm & xem tổng kết'
+          )
+        ),
+
+      !isSolo &&
+        opponent &&
+        !opponent.connected &&
         localPlayer.finishedAt &&
         h(
           'div',

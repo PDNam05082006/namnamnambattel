@@ -119,7 +119,7 @@
 
     function handleSubmit(e) {
       if (e) e.preventDefault();
-      if (composingRef.current) return;
+      if (e && e.nativeEvent && e.nativeEvent.isComposing) return;
       if (!currentWord || feedbackState || isFinished) return;
 
       const guess = typed.trim();
@@ -340,7 +340,7 @@
         h(
           'p',
           { className: 'text-xs font-bold uppercase tracking-wider text-slate-400' },
-          'Nhập nghĩa tiếng Việt của từ sau'
+          'Nhập nghĩa tiếng việt của từ sau'
         ),
         h(
           'h2',
@@ -415,8 +415,14 @@
                 onCompositionStart: () => {
                   composingRef.current = true;
                 },
-                onCompositionEnd: () => {
+                onCompositionEnd: (e) => {
                   composingRef.current = false;
+                  setTyped(e.target.value);
+                },
+                onKeyDown: (e) => {
+                  if (e.key === 'Enter' && (composingRef.current || e.nativeEvent.isComposing || e.keyCode === 229)) {
+                    e.preventDefault();
+                  }
                 },
                 onChange: (e) => {
                   setTyped(e.target.value);

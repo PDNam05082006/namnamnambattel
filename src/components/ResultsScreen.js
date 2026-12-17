@@ -145,21 +145,23 @@
   }) {
     const [reviewFilter, setReviewFilter] = useState('all'); // 'all' | 'struggled'
 
-    const { players, words, speedBonusWinner } = roomState;
+    const { players, words, speedBonusWinner, isSolo, soloRecordInfo, fileMeta } = roomState;
     const host = players.host;
     const guest = players.guest;
-    const localPlayer = role === 'host' ? host : guest;
-    const opponent = role === 'host' ? guest : host;
+    const localPlayer = role === 'guest' && guest ? guest : host;
+    const opponent = isSolo ? null : role === 'host' ? guest : host;
 
-    const outcome = VB.determineWinner(host, guest);
+    const outcome = isSolo ? { winner: 'solo', reason: 'solo' } : VB.determineWinner(host, guest);
     const winnerName =
-      outcome.winner === 'host'
+      isSolo
+        ? localPlayer.name
+        : outcome.winner === 'host'
         ? host.name
         : outcome.winner === 'guest'
         ? guest.name
         : '';
 
-    const didLocalWin = outcome.winner === role;
+    const didLocalWin = isSolo || outcome.winner === role;
 
     useEffect(() => {
       VB.fireConfetti();
@@ -177,7 +179,12 @@
 
     let headlineText = '';
     let sublineText = '';
-    if (outcome.winner === 'draw') {
+    if (isSolo) {
+      headlineText = 'Hoàn thành bài tự luyện!';
+      const completedWords = Math.min(localPlayer.currentIndex || 0, words.length);
+      const setLabel = (fileMeta && fileMeta.fileName) || 'Bộ từ vựng';
+      sublineText = `${localPlayer.name || 'Bạn'} đã hoàn thành ${completedWords}/${words.length} từ (${setLabel}).`;
+    } else if (outcome.winner === 'draw') {
       headlineText = 'Trận đấu Hòa đầy kịch tính!';
       sublineText = 'Cả hai người chơi đều đạt thành tích ngang tài ngang sức.';
     } else {
@@ -222,8 +229,24 @@
         h('h1', { className: 'text-2xl sm:text-4xl font-black tracking-tight' }, headlineText),
         h('p', { className: 'text-white/90 text-sm sm:text-base mt-2 max-w-xl mx-auto' }, sublineText),
 
+        // New Solo Personal Best badge
+        isSolo &&
+          soloRecordInfo &&
+          (soloRecordInfo.isNewRecord || soloRecordInfo.isFirstRecord) &&
+          h(
+            'div',
+            {
+              className:
+                'mt-3 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white text-amber-700 font-extrabold text-xs sm:text-sm shadow',
+            },
+            h(VB.Icon, { name: 'award', size: 15 }),
+            soloRecordInfo.isNewRecord ? 'Kỷ lục cá nhân mới!' : 'Đã lưu kỷ lục cá nhân đầu tiên!'
+          ),
+
         // Opponent rematch notice
-        opponent.rematchRequested &&
+        !isSolo &&
+          opponent &&
+          opponent.rematchRequested &&
           h(
             'div',
             {
@@ -245,10 +268,12 @@
               onClick: onRematch,
               disabled: role === 'guest' && localPlayer.rematchRequested,
               className:
-                'inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white text-slate-900 hover:bg-slate-100 disabled:opacity-75 font-extrabold text-sm sm:text-base shadow-md transition-all active:scale-[0.98]',
+                'cursor-pointer inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white text-slate-900 hover:bg-slate-100 disabled:opacity-75 disabled:cursor-not-allowed font-extrabold text-sm sm:text-base shadow-md transition-all active:scale-[0.98]',
             },
             h(VB.Icon, { name: 'rotateCcw', size: 18 }),
-            role === 'host'
+            isSolo
+              ? 'Luyện lại ngay'
+              : role === 'host'
               ? 'Chơi lại (Rematch)'
               : localPlayer.rematchRequested
               ? 'Đã gửi yêu cầu Chơi lại...'
@@ -260,7 +285,7 @@
               type: 'button',
               onClick: onLeaveRoom,
               className:
-                'inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm transition-colors',
+                'cursor-pointer inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm transition-colors',
             },
             h(VB.Icon, { name: 'logOut', size: 16 }),
             'Thoát về trang chủ'
@@ -268,25 +293,96 @@
         )
       ),
 
-      // Side-by-side Player Comparison
-      h(
-        'div',
-        { className: 'grid grid-cols-1 md:grid-cols-2 gap-4' },
-        h(PlayerStatCard, {
-          player: host,
-          roleKey: 'host',
-          isWinner: outcome.winner === 'host',
-          isSelf: role === 'host',
-          speedBonusWinner,
-        }),
-        h(PlayerStatCard, {
-          player: guest,
-          roleKey: 'guest',
-          isWinner: outcome.winner === 'guest',
-          isSelf: role === 'guest',
-          speedBonusWinner,
-        })
-      ),
+      // Solo Summary Card OR Side-by-side 2P Player Comparison
+      isSolo
+        ? (() => {
+            const wpm = VB.calculateWPM(localPlayer.correctKeystrokes, localPlayer.elapsedMs);
+            const acc = VB.calculateAccuracy(localPlayer.correctKeystrokes, localPlayer.mistakes);
+            const completedCount = Math.min(localPlayer.currentIndex || 0, words.length);
+            const secPerWord = VB.calculateSecPerWord(localPlayer.elapsedMs, completedCount);
+            const rec = soloRecordInfo && soloRecordInfo.record;
+
+            return h(
+              'div',
+              {
+                className:
+                  'rounded-3xl bg-white p-5 sm:p-7 border border-slate-200 shadow-sm space-y-5',
+              },
+              h(
+                'div',
+                { className: 'grid grid-cols-2 lg:grid-cols-4 gap-3' },
+                h(
+                  'div',
+                  { className: 'p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100' },
+                  h('p', { className: 'text-[11px] font-bold text-indigo-700 uppercase' }, 'Tổng điểm'),
+                  h('p', { className: 'text-2xl sm:text-3xl font-black text-indigo-700 mt-1' }, `${localPlayer.score || 0}đ`)
+                ),
+                h(
+                  'div',
+                  { className: 'p-4 rounded-2xl bg-slate-50 border border-slate-200/70' },
+                  h('p', { className: 'text-[11px] font-bold text-slate-500 uppercase' }, 'Tốc độ gõ'),
+                  h('p', { className: 'text-2xl sm:text-3xl font-black text-slate-900 mt-1' }, `${wpm} WPM`),
+                  h('p', { className: 'text-xs text-slate-500 mt-0.5 font-medium' }, `${secPerWord} giây / từ`)
+                ),
+                h(
+                  'div',
+                  { className: 'p-4 rounded-2xl bg-emerald-50/70 border border-emerald-100' },
+                  h('p', { className: 'text-[11px] font-bold text-emerald-700 uppercase' }, 'Độ chính xác'),
+                  h('p', { className: 'text-2xl sm:text-3xl font-black text-emerald-700 mt-1' }, `${acc}%`),
+                  h('p', { className: 'text-xs text-emerald-700/80 mt-0.5 font-medium' }, `Lỗi: ${localPlayer.mistakes || 0}`)
+                ),
+                h(
+                  'div',
+                  { className: 'p-4 rounded-2xl bg-amber-50/80 border border-amber-200/80' },
+                  h('p', { className: 'text-[11px] font-bold text-amber-800 uppercase flex items-center gap-1' },
+                    h(VB.Icon, { name: 'award', size: 13 }),
+                    'Kỷ lục cá nhân'
+                  ),
+                  h(
+                    'p',
+                    { className: 'text-2xl sm:text-3xl font-black text-amber-700 mt-1' },
+                    rec ? `${rec.bestScore}đ` : `${localPlayer.score || 0}đ`
+                  ),
+                  h(
+                    'p',
+                    { className: 'text-xs text-amber-800/80 mt-0.5 font-medium' },
+                    rec && rec.bestElapsedMs
+                      ? `${VB.formatDuration(rec.bestElapsedMs)} • ${rec.bestWpm} WPM`
+                      : 'Bộ từ hiện tại'
+                  )
+                )
+              ),
+              h(
+                'div',
+                {
+                  className:
+                    'flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-600',
+                },
+                h('span', null, `Thời gian: `, h('strong', { className: 'font-mono text-slate-900' }, localPlayer.elapsedMs ? VB.formatDuration(localPlayer.elapsedMs) : '—')),
+                h('span', null, `Đã hoàn thành: `, h('strong', { className: 'text-slate-900' }, `${completedCount}/${words.length} từ`)),
+                h('span', null, `Dùng gợi ý: `, h('strong', { className: 'text-slate-900' }, localPlayer.hintsUsed || 0)),
+                h('span', null, `Bỏ qua: `, h('strong', { className: 'text-slate-900' }, localPlayer.skippedCount || 0))
+              )
+            );
+          })()
+        : h(
+            'div',
+            { className: 'grid grid-cols-1 md:grid-cols-2 gap-4' },
+            h(PlayerStatCard, {
+              player: host,
+              roleKey: 'host',
+              isWinner: outcome.winner === 'host',
+              isSelf: role === 'host',
+              speedBonusWinner,
+            }),
+            h(PlayerStatCard, {
+              player: guest,
+              roleKey: 'guest',
+              isWinner: outcome.winner === 'guest',
+              isSelf: role === 'guest',
+              speedBonusWinner,
+            })
+          ),
 
       // Word Review Table
       h(
@@ -316,7 +412,7 @@
                 type: 'button',
                 onClick: () => setReviewFilter('all'),
                 className:
-                  'px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ' +
+                  'cursor-pointer px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ' +
                   (reviewFilter === 'all'
                     ? 'bg-slate-900 text-white'
                     : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'),
@@ -329,7 +425,7 @@
                 type: 'button',
                 onClick: () => setReviewFilter('struggled'),
                 className:
-                  'px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ' +
+                  'cursor-pointer px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ' +
                   (reviewFilter === 'struggled'
                     ? 'bg-rose-600 text-white'
                     : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'),
@@ -342,13 +438,24 @@
         displayedWords.length === 0
           ? h(
               'div',
-              { className: 'p-8 text-center text-slate-500 text-sm' },
-              '🎉 Tuyệt vời! Bạn không mắc lỗi hay bỏ qua từ nào trong trận này.'
+              { className: 'p-8 text-center text-slate-600 text-sm flex flex-col items-center gap-2' },
+              h(
+                'div',
+                {
+                  className:
+                    'w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center',
+                },
+                h(VB.Icon, { name: 'checkCircle', size: 20 })
+              ),
+              h('span', { className: 'font-semibold' }, 'Tuyệt vời! Bạn không mắc lỗi hay bỏ qua từ nào trong trận này.')
             )
           : h(
               'div',
               { className: 'divide-y divide-slate-100 max-h-96 overflow-y-auto custom-scrollbar' },
               displayedWords.map((word, idx) => {
+                const wordIndexInMatch = words.findIndex((w) => w.id === word.id);
+                const isUnattempted =
+                  wordIndexInMatch >= 0 && wordIndexInMatch >= (localPlayer.currentIndex || 0);
                 const isSkipped = skippedSet.has(word.id);
                 const isHinted = hintedSet.has(word.id);
                 const isStruggled = struggledSet.has(word.id);
@@ -372,6 +479,16 @@
                         'px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-bold',
                     },
                     'Đã bỏ qua'
+                  );
+                } else if (isUnattempted) {
+                  rowBg = 'bg-slate-50/60 hover:bg-slate-50';
+                  badge = h(
+                    'span',
+                    {
+                      className:
+                        'px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold',
+                    },
+                    'Chưa làm'
                   );
                 } else if (isStruggled && isHinted) {
                   rowBg = 'bg-amber-50/50 hover:bg-amber-50/80';

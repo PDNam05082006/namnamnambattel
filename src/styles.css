@@ -8,8 +8,19 @@
 body {
   font-family: var(--font-sans);
   background-color: #f8fafc;
+  background-image:
+    radial-gradient(circle at 12% 0%, rgba(79, 70, 229, 0.06), transparent 38%),
+    radial-gradient(circle at 88% 8%, rgba(16, 185, 129, 0.05), transparent 35%);
   color: #0f172a;
   -webkit-font-smoothing: antialiased;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
 }
 
 .font-mono-code {
@@ -75,4 +86,13 @@ body {
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shake,
+  .animate-pop-in,
+  .animate-countdown,
+  .animate-success-flash {
+    animation: none !important;
+  }
 }

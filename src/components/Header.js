@@ -19,7 +19,9 @@
     let syncStyle = 'bg-slate-100 text-slate-600';
     let syncIcon = 'wifi';
 
-    if (roomId) {
+    const isSolo = role === 'solo';
+
+    if (roomId && !isSolo) {
       if (cloudActive) {
         syncLabel = 'Cloud Sync';
         syncStyle = 'bg-sky-50 text-sky-700 border border-sky-200';
@@ -79,7 +81,7 @@
                   className:
                     'hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700',
                 },
-                '2P Realtime'
+                'Solo & 2P'
               )
             ),
             h(
@@ -93,6 +95,18 @@
           'div',
           { className: 'flex items-center gap-1.5 sm:gap-3 shrink-0' },
           roomId &&
+            isSolo &&
+            h(
+              'div',
+              {
+                className:
+                  'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] sm:text-xs font-bold',
+              },
+              h(VB.Icon, { name: 'user', size: 13 }),
+              h('span', null, 'Tự luyện (Solo)')
+            ),
+          roomId &&
+            !isSolo &&
             h(
               'div',
               {
@@ -114,6 +128,7 @@
               )
             ),
           roomId &&
+            !isSolo &&
             h(
               'div',
               {
@@ -131,11 +146,18 @@
               type: 'button',
               onClick: onToggleSound,
               className:
-                'p-2 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 transition-colors',
-              title: soundEnabled ? 'Tắt tự động phát âm' : 'Bật tự động phát âm',
+                'cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg border text-xs font-semibold transition-colors ' +
+                (soundEnabled
+                  ? 'border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700'
+                  : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-500'),
+              title: soundEnabled
+                ? 'Âm thanh: Đang bật (nhấn để tắt tự động phát âm)'
+                : 'Âm thanh: Đang tắt (nhấn để bật tự động phát âm)',
               'aria-label': soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh',
+              'aria-pressed': soundEnabled,
             },
-            h(VB.Icon, { name: soundEnabled ? 'volume2' : 'volumeX', size: 17 })
+            h(VB.Icon, { name: soundEnabled ? 'volume2' : 'volumeX', size: 16 }),
+            h('span', { className: 'hidden sm:inline' }, soundEnabled ? 'Âm thanh: Bật' : 'Âm thanh: Tắt')
           ),
           roomId &&
             h(

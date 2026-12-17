@@ -194,11 +194,12 @@
             h('p', { className: 'text-xl font-black text-emerald-600' }, `${acc}%`)
           )
         ),
-        h(
-          'p',
-          { className: 'text-sm text-slate-500 pt-2 animate-pulse' },
-          'Đang chờ đối thủ hoàn thành để tổng kết trận đấu...'
-        )
+        role !== 'solo' &&
+          h(
+            'p',
+            { className: 'text-sm text-slate-500 pt-2 animate-pulse' },
+            'Đang chờ đối thủ hoàn thành để tổng kết trận đấu...'
+          )
       );
     }
 
@@ -229,12 +230,25 @@
         'div',
         { className: 'flex flex-wrap items-center justify-between gap-2' },
         h(
-          'span',
-          {
-            className:
-              'px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold',
-          },
-          `Từ ${currentIndex + 1} / ${words.length}`
+          'div',
+          { className: 'flex items-center gap-2' },
+          h(
+            'span',
+            {
+              className:
+                'px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold',
+            },
+            `Từ ${currentIndex + 1} / ${words.length}`
+          ),
+          flashSuccess &&
+            h(
+              'span',
+              {
+                className:
+                  'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold animate-pop-in',
+              },
+              '✓ +10đ'
+            )
         ),
         h(
           'div',

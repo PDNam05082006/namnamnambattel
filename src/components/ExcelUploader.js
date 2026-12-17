@@ -1,6 +1,6 @@
 (function (global) {
   const VB = (global.VB = global.VB || {});
-  const { useState, useRef } = React;
+  const { useState, useRef, useMemo } = React;
   const h = VB.h;
 
   VB.ExcelUploader = function ExcelUploader({
@@ -140,6 +140,23 @@
     const vocabSheetsCount = sheets.filter((s) => s.wordCount > 0).length;
     const activeLayout = workbookData && workbookData.layout;
     const colOptions = (activeLayout && activeLayout.colLabels) || [];
+
+    const duplicateInfo = useMemo(() => {
+      if (!words || words.length === 0) return { count: 0, examples: [] };
+      const seen = new Map();
+      const dups = [];
+      words.forEach((w) => {
+        const key = (w.en || '').trim().toLowerCase();
+        if (!key) return;
+        const prev = seen.get(key) || 0;
+        seen.set(key, prev + 1);
+        if (prev === 1) dups.push(w.en);
+      });
+      return {
+        count: words.length - seen.size,
+        examples: dups.slice(0, 3),
+      };
+    }, [words]);
 
     return h(
       'div',
@@ -421,20 +438,52 @@
               )
             ),
             fileMeta &&
-              (fileMeta.headerSkipped || fileMeta.skippedEmpty > 0) &&
+              (fileMeta.headerSkipped || fileMeta.skippedEmpty > 0 || duplicateInfo.count > 0) &&
               h(
-                'span',
-                { className: 'text-[11px] text-slate-500' },
-                [
-                  fileMeta.headerSkipped ? 'Đã bỏ qua dòng tiêu đề' : '',
-                  fileMeta.skippedEmpty > 0
-                    ? `Bỏ qua ${fileMeta.skippedEmpty} dòng trống/thiếu`
-                    : '',
-                ]
-                  .filter(Boolean)
-                  .join(' • ')
+                'div',
+                { className: 'flex flex-wrap items-center gap-1.5 text-[11px]' },
+                fileMeta.headerSkipped &&
+                  h(
+                    'span',
+                    { className: 'px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium' },
+                    'Đã bỏ qua tiêu đề'
+                  ),
+                fileMeta.skippedEmpty > 0 &&
+                  h(
+                    'span',
+                    { className: 'px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold' },
+                    `Bỏ qua ${fileMeta.skippedEmpty} dòng trống/thiếu cột`
+                  ),
+                duplicateInfo.count > 0 &&
+                  h(
+                    'span',
+                    {
+                      className:
+                        'px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold',
+                      title: 'Ví dụ: ' + duplicateInfo.examples.join(', '),
+                    },
+                    `Phát hiện ${duplicateInfo.count} từ trùng lặp`
+                  )
               )
           ),
+          duplicateInfo.count > 0 &&
+            h(
+              'div',
+              {
+                className:
+                  'px-4 py-2 bg-amber-50/70 border-b border-amber-100 text-xs text-amber-800 flex items-center gap-2',
+              },
+              h(VB.Icon, { name: 'alertCircle', size: 14, className: 'text-amber-600 shrink-0' }),
+              h(
+                'span',
+                null,
+                `Lưu ý: Danh sách có ${duplicateInfo.count} từ tiếng Anh trùng lặp` +
+                  (duplicateInfo.examples.length
+                    ? ` (${duplicateInfo.examples.join(', ')}${duplicateInfo.count > 3 ? ', ...' : ''})`
+                    : '') +
+                  '. Bạn có thể giữ lại hoặc bấm biểu tượng thùng rác để xóa bớt.'
+              )
+            ),
           h(
             'div',
             { className: 'max-h-56 overflow-y-auto custom-scrollbar' },

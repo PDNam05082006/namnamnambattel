@@ -1,0 +1,36 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 220" fill="#C7EDCC" stroke="#12301B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Scarf, tail, boots -->
+  <path d="M100 133Q30 96 7 137L35 132 21 153Q50 135 89 162" fill="#FF8A5B"/>
+  <path d="M87 186Q37 206 30 164" fill="none" stroke-width="23"/>
+  <path d="M87 186Q37 206 30 164" fill="none" stroke="#EAF8EC" stroke-width="13"/>
+  <path d="M83 168 69 195Q61 211 78 211H107L116 181M125 172 136 207Q164 217 177 208Q182 198 164 191L154 163" fill="#3F6B4C"/>
+  <path d="M87 125Q71 144 70 176Q116 199 164 177L149 125Z" fill="#2E9E5B"/>
+  <path d="m85 139 30 25 32-26v30l-32 15-30-20Z" fill="#C7EDCC"/>
+  <path d="M79 170Q115 183 158 169L161 183Q116 196 76 183Z" fill="#1F4D2E"/>
+  <path d="M110 173h19v15h-19z" fill="#FF8A5B"/>
+  <!-- Helmet and ears -->
+  <path d="M53 91 43 33Q42 18 55 25L92 45Q114 37 139 45L176 26Q190 19 187 36L177 92Q195 146 121 145Q35 147 53 91Z" fill="#2E9E5B"/>
+  <path d="M58 42 78 54 61 70ZM174 43 155 55 170 65Z" fill="#C7EDCC" stroke-width="3"/>
+  <path d="M98 42Q83 23 91 7Q116 9 116 39Q125 13 151 17Q144 39 123 46" fill="#C7EDCC"/>
+  <path d="M48 98Q47 49 109 41Q170 37 182 94Q115 70 48 98Z" fill="#3F6B4C"/>
+  <path d="M104 44Q84 52 80 79M65 80Q68 68 77 63" stroke="#C7EDCC" fill="none"/>
+  <path d="M54 104Q54 77 121 80Q180 78 182 107Q186 141 123 142Q56 144 54 104Z" fill="#EAF8EC"/>
+  <path d="M48 88Q102 64 182 85L182 98Q114 83 48 103Z"/>
+  <path d="m117 56 17 16-13 22-17-18Z" fill="#FF8A5B"/>
+  <path d="m96 103 14 6m51-8-11 6" fill="none"/>
+  <path d="M107 109v8M152 108v8" stroke-width="9"/>
+  <path d="M121 121q5 6 10-1 5 6 10 0" fill="none" stroke-width="3"/>
+  <path d="M84 121h9m72-1h6" stroke="#FF8A5B"/>
+  <path d="M64 130Q110 150 162 131L159 146Q102 167 66 145Z" fill="#FF8A5B"/>
+  <!-- Blade -->
+  <path d="m175 147 28-75 25-19 1 32-41 68Z" fill="#EAF8EC"/>
+  <path d="m184 145 34-70-29 75" stroke="#3F6B4C" stroke-width="3"/>
+  <path d="m171 144 11 6-14 36-13-7Z" fill="#3F6B4C"/>
+  <path d="m160 130 36 18 6 13-47-20Z" fill="#FF8A5B"/>
+  <path d="M145 154q17-14 30 1l-5 17q-14 10-26-2Z"/>
+  <!-- Leaf shield -->
+  <path d="M43 143 74 129 110 147Q106 188 72 203Q38 186 43 143Z"/>
+  <path d="M52 149 74 140 99 152Q96 179 73 192Q50 177 52 149Z" fill="#1F4D2E" stroke-width="3"/>
+  <path d="M68 176Q54 160 86 152Q89 179 68 176Z" stroke="none"/>
+  <path d="m66 181 13-19" stroke="#EAF8EC" stroke-width="3"/>
+</svg>

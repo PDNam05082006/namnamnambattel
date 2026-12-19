@@ -1,241 +1,135 @@
 (function (global) {
-  const VB = (global.VB = global.VB || {});
+  const VB = global.VB;
   const h = VB.h;
+  VB.modeTitles = {
+    speed_typing: 'Đua tốc độ gõ',
+    memory_spelling: 'Trí nhớ và chính tả',
+    en_to_vi_meaning: 'Dịch nghĩa Anh–Việt',
+  };
 
-  function TrackRow({ player, totalWords, isSelf, isHost, speedBonusWinner, roleKey }) {
-    const completed = Math.min(player.currentIndex || 0, totalWords);
-    const pct = totalWords > 0 ? Math.min(100, Math.round((completed / totalWords) * 100)) : 0;
-    const initials = (player.name || (isHost ? 'P1' : 'P2')).slice(0, 2).toUpperCase();
-
-    const barColor = isHost
-      ? 'bg-gradient-to-r from-indigo-500 to-indigo-600'
-      : 'bg-gradient-to-r from-emerald-500 to-teal-500';
-    const avatarColor = isHost ? 'bg-indigo-600 ring-indigo-200' : 'bg-emerald-600 ring-emerald-200';
-    const badgeColor = isHost ? 'bg-indigo-50 text-indigo-700' : 'bg-emerald-50 text-emerald-700';
-
-    return h(
-      'div',
-      { className: 'space-y-1' },
-      h(
-        'div',
-        { className: 'flex items-center justify-between text-xs sm:text-sm' },
-        h(
-          'div',
-          { className: 'flex items-center gap-1.5 sm:gap-2 min-w-0' },
-          h(
-            'span',
-            {
-              className:
-                'w-5 h-5 sm:w-6 sm:h-6 rounded-full text-[9px] sm:text-[10px] font-extrabold text-white flex items-center justify-center shrink-0 ' +
-                (isHost ? 'bg-indigo-600' : 'bg-emerald-600'),
-            },
-            initials
-          ),
-          h(
-            'span',
-            { className: 'font-bold text-slate-900 truncate' },
-            player.name || (isHost ? 'Player 1' : 'Player 2')
-          ),
-          isSelf &&
-            h(
-              'span',
-              {
-                className:
-                  'px-1.5 py-0.5 rounded-md text-[10px] font-bold ' + badgeColor,
-              },
-              'Bạn'
-            ),
-          !player.connected &&
-            h(
-              'span',
-              {
-                className:
-                  'px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-600 text-[10px] font-bold',
-              },
-              'Mất kết nối'
-            ),
-          speedBonusWinner === roleKey &&
-            h(
-              'span',
-              {
-                className:
-                  'px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold',
-              },
-              '⚡ +20đ về đích'
-            )
-        ),
-        h(
-          'div',
-          { className: 'flex items-center gap-2 sm:gap-3 shrink-0' },
-          h(
-            'span',
-            { className: 'text-xs text-slate-500 font-semibold font-mono' },
-            `${completed}/${totalWords}`
-          ),
-          h(
-            'span',
-            {
-              className:
-                'px-2 sm:px-2.5 py-0.5 rounded-lg font-extrabold text-xs ' +
-                (isHost ? 'bg-indigo-50 text-indigo-700' : 'bg-emerald-50 text-emerald-700'),
-            },
-            `${player.score || 0} điểm`
-          )
-        )
-      ),
-      h(
-        'div',
-        { className: 'relative h-3 rounded-full bg-slate-100 border border-slate-200/80 overflow-visible' },
-        h('div', {
-          className:
-            'h-full rounded-full transition-all duration-300 ease-out ' + barColor,
-          style: { width: `${pct}%` },
-        }),
-        h(
-          'div',
-          {
-            className:
-              'absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 sm:w-5 sm:h-5 rounded-full text-[9px] font-black text-white flex items-center justify-center shadow ring-2 transition-all duration-300 ease-out ' +
-              avatarColor,
-            style: { left: `${Math.max(2, Math.min(98, pct))}%` },
-          },
-          pct === 100 ? '✓' : initials.slice(0, 1)
-        )
-      )
-    );
+  function meter(value, max, label, variant = '') {
+    return h('div', {
+      className: 'vb-meter ' + variant, role: 'progressbar', 'aria-label': label,
+      'aria-valuenow': value, 'aria-valuemax': max,
+    }, h('div', { style: { width: Math.min(100, 100 * value / max) + '%' } }));
   }
 
-  VB.LiveRaceBar = function LiveRaceBar({
-    roomState,
-    role,
-    elapsedMs,
-    remainingMs,
-    onFinishEarlyIfDisconnected,
-  }) {
-    const { settings, words, players, speedBonusWinner, isSolo } = roomState;
-    const totalWords = words.length;
-    const opponent = !isSolo ? (role === 'host' ? players.guest : players.host) : null;
-    const localPlayer = role === 'guest' ? players.guest : players.host;
-    const hasTimer = settings.timeLimitSec > 0;
+  function track(player, total, self, bonus) {
+    const done = player.currentIndex || 0;
+    const label = self ? 'Bạn' : 'Đối thủ';
+    return h('div', null,
+      h('div', { className: 'vb-track-label' },
+        h('strong', null, player.name === label ? label : label + ' · ' + player.name,
+          !player.connected && ' (mất kết nối)', bonus && ' (+20 điểm về đích)'),
+        h('span', null, done + '/' + total + ' · ' + player.score + ' điểm')),
+      meter(done, total, label, self ? '' : 'vb-rival'));
+  }
 
-    let modeLabel = 'Đua Tốc Độ Gõ';
-    let modeBadgeStyle = 'bg-indigo-50 text-indigo-700';
-    let modeIcon = 'zap';
+  function streak(words, index, struggled) {
+    const errors = new Set(struggled);
+    if (errors.has(words[index]?.id)) return 0;
+    let start = index;
+    while (start && !errors.has(words[start - 1].id)) start--;
+    return index - start;
+  }
 
-    if (settings.mode === 'memory_spelling') {
-      modeLabel = 'Thử Thách Trí Nhớ & Chính Tả';
-      modeBadgeStyle = 'bg-violet-50 text-violet-700';
-      modeIcon = 'brain';
-    } else if (settings.mode === 'en_to_vi_meaning') {
-      modeLabel = 'Thử Thách Dịch Nghĩa (Anh → Việt)';
-      modeBadgeStyle = 'bg-sky-50 text-sky-700';
-      modeIcon = 'languages';
+  VB.GameBoard = function GameBoard({ roomState, role, elapsedMs, remainingMs, soundEnabled,
+    onProgress, onFinishAll, onFinishEarly }) {
+    const { players, settings, words, speedBonusWinner, isSolo } = roomState;
+    const self = role === 'guest' ? 'guest' : 'host';
+    const rival = role === 'guest' ? 'host' : 'guest';
+    const player = players[self];
+    const other = !isSolo && players[rival];
+    const index = player.currentIndex || 0;
+    const total = words.length;
+    const finished = !!player.finishedAt || index >= total;
+    const timed = settings.timeLimitSec > 0;
+    const urgent = timed && remainingMs < 5000;
+    const [liveKeys, setLiveKeys] = React.useState(0);
+    const keys = Math.max(player.correctKeystrokes || 0, liveKeys);
+    const combo = React.useMemo(() => streak(words, index, player.struggledWordIds),
+      [words, index, player.struggledWordIds]);
+    const Game = settings.mode === 'speed_typing' ? VB.SpeedTypingGame
+      : settings.mode === 'memory_spelling' ? VB.MemorySpellingGame : VB.EnToViMeaningGame;
+
+    function stat(label, value, cls = '') {
+      return h('div', { className: 'vb-tile vb-stat vb-tile-enter ' + cls },
+        h('span', null, label), h('strong', null, value));
     }
 
-    return h(
-      'div',
-      {
-        className:
-          'bg-white rounded-3xl border border-slate-200 shadow-sm p-3.5 sm:p-5 space-y-3',
-      },
-      h(
-        'div',
-        { className: 'flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100' },
-        h(
-          'span',
-          {
-            className:
-              'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold ' +
-              modeBadgeStyle,
-          },
-          h(VB.Icon, { name: modeIcon, size: 14 }),
-          modeLabel
-        ),
-        h(
-          'div',
-          { className: 'flex items-center gap-1.5 text-xs sm:text-sm font-bold font-mono' },
-          h(VB.Icon, {
-            name: 'clock',
-            size: 15,
-            className:
-              hasTimer && remainingMs <= 15000 ? 'text-rose-600 animate-pulse' : 'text-slate-500',
-          }),
-          hasTimer
-            ? h(
-                'span',
-                {
-                  className:
-                    remainingMs <= 15000 ? 'text-rose-600' : 'text-slate-700',
-                },
-                'Còn lại: ' + VB.formatClock(remainingMs)
-              )
-            : h('span', { className: 'text-slate-700' }, VB.formatClock(elapsedMs))
-        )
-      ),
-
-      h(
-        'div',
-        { className: 'space-y-2.5 sm:space-y-3' },
-        h(TrackRow, {
-          player: players.host,
-          totalWords,
-          isSelf: isSolo || role === 'host',
-          isHost: true,
-          speedBonusWinner,
-          roleKey: 'host',
-        }),
-        !isSolo &&
-          players.guest &&
-          h(TrackRow, {
-            player: players.guest,
-            totalWords,
-            isSelf: role === 'guest',
-            isHost: false,
-            speedBonusWinner,
-            roleKey: 'guest',
-          })
-      ),
-
-      isSolo &&
-        onFinishEarlyIfDisconnected &&
-        h(
-          'div',
-          { className: 'flex justify-end pt-1' },
-          h(
-            'button',
-            {
-              type: 'button',
-              onClick: onFinishEarlyIfDisconnected,
-              className:
-                'cursor-pointer text-xs font-semibold text-slate-500 hover:text-slate-800 px-2.5 py-1 rounded-lg hover:bg-slate-100 transition-colors',
-            },
-            'Kết thúc sớm & xem tổng kết'
-          )
-        ),
-
-      !isSolo &&
-        opponent &&
-        !opponent.connected &&
-        localPlayer.finishedAt &&
-        h(
-          'div',
-          {
-            className:
-              'pt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5',
-          },
-          h('span', null, 'Đối thủ hiện đã mất kết nối khỏi phòng.'),
-          onFinishEarlyIfDisconnected &&
-            h(
-              'button',
-              {
-                type: 'button',
-                onClick: onFinishEarlyIfDisconnected,
-                className:
-                  'px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold',
-              },
-              'Xem kết quả ngay'
-            )
-        )
+    return h('section', { className: 'vb-arena' },
+      other && h('div', { className: 'vb-tile vb-tracks vb-tile-enter' },
+        track(player, total, true, speedBonusWinner === self),
+        track(other, total, false, speedBonusWinner === rival)),
+      h('div', { className: 'vb-scoreboard' },
+        stat('Điểm', player.score || 0),
+        h('div', { className: 'vb-tile-dark vb-tile-enter vb-timer' },
+          h('div', { className: 'vb-track-label' },
+            h('h1', null, VB.modeTitles[settings.mode]),
+            h('strong', { role: 'timer', 'aria-label': timed ? 'Còn lại' : 'Đã chơi' },
+              h(VB.Icon, { name: urgent ? 'alertCircle' : 'clock' }),
+              VB.formatClock(timed ? remainingMs : Math.floor(elapsedMs / 1000) * 1000))),
+          timed ? meter(remainingMs, settings.timeLimitSec * 1000, 'Thời gian còn lại', urgent ? 'vb-urgent' : '')
+            : meter(index, total, 'Tiến độ')),
+        stat('Combo', '×' + combo, 'vb-combo')),
+      finished ? h('section', { className: 'vb-tile-dark vb-ready', role: 'status' },
+        h(VB.Icon, { name: 'checkCircle', size: 40 }), h('h2', null, 'Hoàn thành!'),
+        other && h('p', null, other.connected ? 'Đang chờ đối thủ hoàn thành' : 'Đối thủ đã mất kết nối'))
+        : h('div', { className: 'vb-tile-enter vb-round' },
+            h(Game, { words, localPlayer: player, settings, soundEnabled, onProgress, onFinishAll, onLiveKeys: setLiveKeys })),
+      h('div', { className: 'vb-metrics' },
+        stat('Độ chính xác', VB.calculateAccuracy(keys, player.mistakes) + '%'),
+        stat('Từ còn lại', total - index)),
+      (isSolo || (other && !other.connected && finished)) &&
+        h('button', { type: 'button', className: 'vb-end', onClick: onFinishEarly },
+          isSolo ? 'Kết thúc sớm và xem kết quả' : 'Xem kết quả ngay', h(VB.Icon, { name: 'arrowRight' }))
     );
+  };
+
+  let audio;
+  VB.playCorrect = function () {
+    if (!global.AudioContext) return;
+    try {
+      audio = audio || new AudioContext();
+      const tone = audio.createOscillator();
+      const volume = audio.createGain();
+      const now = audio.currentTime;
+      tone.frequency.value = 880;
+      volume.gain.setValueAtTime(0.055, now);
+      volume.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+      tone.connect(volume).connect(audio.destination);
+      tone.start(now);
+      tone.stop(now + 0.16);
+    } catch (_) { /* Audio can be unavailable in a restricted browser. */ }
+  };
+
+  VB.WordCard = function WordCard({ word, index, total, points, inputRef, wrong, success, children }) {
+    const panel = React.useRef(null);
+    React.useEffect(() => {
+      if (!wrong && !success) return;
+      const style = getComputedStyle(panel.current);
+      const base = style.getPropertyValue('--bg-tile');
+      const flash = style.getPropertyValue(success ? '--bg-correct' : '--bg-wrong');
+      const frames = { backgroundColor: [flash, base] };
+      if (wrong && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        frames.transform = [0, -5, 4, -3, 2, 0].map(x => 'translateX(' + x + 'px)');
+      }
+      const animation = panel.current.animate(frames, { duration: success ? 150 : 200, easing: 'ease-out' });
+      return () => animation.cancel();
+    }, [wrong, success]);
+
+    return h('section', { className: 'vb-tile vb-word-card', ref: panel,
+      onClick: e => { if (!e.target.closest('button,input')) inputRef.current?.focus(); } },
+      h('div', { className: 'vb-card-head' },
+        h('span', null, 'Từ ' + (index + 1) + '/' + total + ' · ' + points + ' điểm'),
+        h('button', { type: 'button', 'aria-label': 'Nghe phát âm',
+          onClick: () => { VB.speakEnglish(word.en); inputRef.current?.focus(); } },
+          h(VB.Icon, { name: 'volume2', size: 22 }))),
+      children);
+  };
+
+  VB.answerProps = {
+    type: 'text', autoFocus: true, autoCapitalize: 'none', autoCorrect: 'off',
+    autoComplete: 'off', spellCheck: false, className: 'vb-input vb-answer',
   };
 })(window);

@@ -14,6 +14,10 @@
       relayActive: false,
       cloudActive: false,
     });
+    const [look, setLook] = useState(() => VB.readWardrobe().look);
+    const [wardrobeOpen, setWardrobeOpen] = useState(
+      () => new URLSearchParams(global.location.search).get('wardrobe') === '1'
+    );
     const [soundEnabled, setSoundEnabled] = useState(true);
     const [countdownValue, setCountdownValue] = useState(3);
     const [elapsedMs, setElapsedMs] = useState(0);
@@ -28,6 +32,8 @@
     const matchStartPerfRef = useRef(0);
     const countdownTimerRef = useRef(null);
     const clockIntervalRef = useRef(null);
+    const duelTimer = useRef(null);
+    const pendingDuel = useRef(null);
     const joinTimeoutRef = useRef(null);
     const joinRetryIntervalRef = useRef(null);
 
@@ -47,7 +53,13 @@
       }
     })();
 
+    function clearDuel() {
+      clearTimeout(duelTimer.current);
+      pendingDuel.current = null;
+    }
+
     function clearTimers() {
+      clearDuel();
       if (countdownTimerRef.current) {
         clearInterval(countdownTimerRef.current);
         countdownTimerRef.current = null;
@@ -124,11 +136,12 @@
       }
       const hostPlayer = st.players.host;
       const finalElapsed = hostPlayer.elapsedMs || Math.round(nowElapsed);
-      const wpm = VB.calculateWPM(hostPlayer.correctKeystrokes, finalElapsed);
-      const accuracy = VB.calculateAccuracy(hostPlayer.correctKeystrokes, hostPlayer.mistakes);
+      const wpm = st.settings.mode === 'arena' ? 0 : VB.calculateWPM(hostPlayer.correctKeystrokes, finalElapsed);
+      const accuracy = hostPlayer.correctKeystrokes ? VB.calculateAccuracy(hostPlayer.correctKeystrokes, hostPlayer.mistakes) : 0;
       const setKey = VB.getSoloSetKey(st.fileMeta, st.settings.mode, st.words.length);
       const soloRecordInfo = VB.updateSoloPersonalBest(setKey, {
         score: hostPlayer.score || 0,
+        combo: VB.longestCombo(hostPlayer, st.words),
         elapsedMs: finalElapsed,
         wpm,
         accuracy,
@@ -174,6 +187,10 @@
         clearInterval(clockIntervalRef.current);
         clockIntervalRef.current = null;
       }
+      if (st.settings.mode === 'arena') {
+        finishDuel();
+        return;
+      }
       const nextState = {
         ...st,
         status: 'finished',
@@ -199,7 +216,8 @@
     function commitHostState(updater) {
       const current = roomStateRef.current;
       if (!current) return;
-      const next = typeof updater === 'function' ? updater(current) : updater;
+      const result = typeof updater === 'function' ? updater(current) : updater;
+      const next = { ...result, revision: (current.revision || 0) + 1 };
       roomStateRef.current = next;
       setRoomState(next);
       if (transportRef.current) {
@@ -207,17 +225,92 @@
       }
     }
 
+    // Only the host settles a round. A short window allows simultaneous strikes.
+    function finishDuel(leaver) {
+      const st = roomStateRef.current;
+      const final = pendingDuel.current ? VB.resolveDuel(st, pendingDuel.current.sides) : st;
+      clearDuel();
+      clearInterval(clockIntervalRef.current);
+      clearInterval(countdownTimerRef.current);
+      commitHostState({ ...final, status: 'finished', leaver,
+        players: leaver ? { ...final.players, [leaver]: { ...final.players[leaver], connected: false } } : final.players });
+    }
+
+    function receiveDuelWord(side, packet) {
+      const st = roomStateRef.current;
+      if (!packet || !st || st.settings.mode !== 'arena' || st.status !== 'playing' ||
+          st.matchSeq !== packet.match || st.battle.resolved || st.battle.round !== packet.round) return;
+      const skip = packet.skip === true;
+      if (!skip && (typeof packet.text !== 'string' ||
+          !VB.matchesDuelAnswer(packet.text, st.words[packet.round], st.settings.duelLanguage))) return;
+      const now = performance.now();
+      if (st.settings.timeLimitSec && now - matchStartPerfRef.current >= st.settings.timeLimitSec * 1000) {
+        finishDuel();
+        return;
+      }
+      if (skip) {
+        const skips = st.battle.skips || [];
+        if (pendingDuel.current || skips.includes(side)) return;
+        if (!skips.length) {
+          commitHostState({ ...st, battle: { ...st.battle, skips: [side] } });
+          return;
+        }
+        settleDuelRound(new Set());
+        return;
+      }
+      if (pendingDuel.current) {
+        if (now - pendingDuel.current.start <= 120) pendingDuel.current.sides.add(side);
+        return;
+      }
+      pendingDuel.current = { start: now, sides: new Set([side]) };
+      duelTimer.current = setTimeout(() => settleDuelRound(pendingDuel.current.sides), 120);
+    }
+
+    function settleDuelRound(sides) {
+      const next = VB.resolveDuel(roomStateRef.current, sides);
+      pendingDuel.current = null;
+      commitHostState(next);
+      const { host, guest, round } = next.battle;
+      const last = !host.hp || !guest.hp || round + 1 >= next.words.length;
+      duelTimer.current = setTimeout(() => {
+        if (last) finishDuel();
+        else commitHostState(prev => ({ ...prev, battle: VB.nextDuelRound(prev.battle) }));
+      }, 1600);
+    }
+
+    function submitDuelWord(packet) {
+      if (roleRef.current === 'host') receiveDuelWord('host', packet);
+      else transportRef.current?.send('DUEL_WORD', packet);
+    }
+
     function handleHostMessage(envelope) {
       const { type, payload, senderId } = envelope;
       const st = roomStateRef.current;
       if (!st) return;
 
+      if (st.settings.mode === 'arena') {
+        if (type === 'GUEST_PROGRESS' || type === 'GUEST_FINISHED') return;
+        if (type === 'DUEL_WORD') {
+          if (senderId !== st.players.guest.clientId) return;
+          if (st.status !== 'playing' || st.battle.resolved || payload?.round !== st.battle.round) {
+            transportRef.current?.send('ROOM_STATE', { state: st });
+          } else receiveDuelWord('guest', payload);
+          return;
+        }
+        if (type === 'LEAVE') {
+          if (senderId !== st.players.guest.clientId) return;
+          if (st.status === 'playing' || st.status === 'countdown') {
+            finishDuel('guest');
+            return;
+          }
+        }
+      }
       if (type === 'JOIN_REQUEST') {
         const guestName = (payload && payload.name) || 'Player 2';
         const guestDevice = (payload && payload.device) || 'desktop';
         const existingGuest = st.players.guest;
         if (
-          existingGuest.connected &&
+          (existingGuest.connected || (st.settings.mode === 'arena' && st.status !== 'waiting')) &&
           existingGuest.clientId &&
           existingGuest.clientId !== senderId
         ) {
@@ -255,6 +348,7 @@
             ...prev.players,
             guest: {
               ...VB.createEmptyPlayer(guestName, true, guestDevice),
+              look: VB.cleanLook(payload?.look),
               clientId: senderId,
               ready: true,
             },
@@ -392,6 +486,13 @@
       if (type === 'ROOM_STATE' && payload && payload.state) {
         const next = payload.state;
         const prev = roomStateRef.current;
+        const arena = next.settings.mode === 'arena';
+        if (arena || prev?.settings.mode === 'arena') {
+          if (next.players.guest.clientId !== clientIdRef.current ||
+              envelope.senderId !== next.players.host.clientId ||
+              (prev && (next.revision || 0) <= (prev.revision || 0))) return;
+          roomStateRef.current = next;
+        }
 
         if (joinTimeoutRef.current) {
           clearTimeout(joinTimeoutRef.current);
@@ -405,6 +506,22 @@
         setJoiningState('idle');
         setJoinError('');
         setScreen('room');
+
+        if (arena) {
+          if (next.status === 'countdown' && prev?.status !== 'countdown') {
+            runCountdownSequence(() => {}); // Wait for the host's start message.
+          }
+          if (next.status === 'playing' && prev?.status !== 'playing') {
+            clearInterval(countdownTimerRef.current);
+            startLocalPlayingClock();
+          }
+          if (next.status === 'finished' || next.status === 'waiting') {
+            clearInterval(countdownTimerRef.current);
+            clearInterval(clockIntervalRef.current);
+          }
+          setRoomState(next);
+          return;
+        }
 
         if (next.status === 'countdown' && (!prev || prev.status !== 'countdown')) {
           setRoomState(next);
@@ -450,6 +567,16 @@
       }
 
       if (type === 'LEAVE' && payload && payload.role === 'host') {
+        const st = roomStateRef.current;
+        if (st?.settings.mode === 'arena' && st.status !== 'waiting') {
+          if (envelope.senderId !== st.players.host.clientId) return;
+          clearTimers();
+          const next = { ...st, status: 'finished', leaver: st.status === 'finished' ? st.leaver : 'host',
+            players: { ...st.players, host: { ...st.players.host, connected: false } } };
+          roomStateRef.current = next;
+          setRoomState(next);
+          return;
+        }
         setRoomState((prev) =>
           prev
             ? {
@@ -475,6 +602,7 @@
         sourceWords: loadedWords,
       });
 
+      initState.players.host.look = look;
       setRole('host');
       setSourceWords(loadedWords);
       setRoomState(initState);
@@ -534,6 +662,7 @@
         players: {
           host: {
             ...VB.createEmptyPlayer(playerName || 'Bạn', true, VB.detectDeviceType()),
+            look,
             clientId: clientIdRef.current,
             ready: true,
           },
@@ -562,6 +691,7 @@
         if (transportRef.current) {
           transportRef.current.send('JOIN_REQUEST', {
             name: guestName,
+            look,
             clientId: clientIdRef.current,
             device: VB.detectDeviceType(),
           });
@@ -659,11 +789,14 @@
     function handleHostStartGame() {
       if (roleRef.current !== 'host' || !roomStateRef.current) return;
       const st = roomStateRef.current;
+      if (st.status !== 'waiting' || !st.players.guest.connected || !st.players.guest.ready) return;
       const matchWords = VB.prepareMatchWords(sourceWordsRef.current, st.settings);
 
       commitHostState((prev) => ({
         ...prev,
         status: 'countdown',
+        battle: st.settings.mode === 'arena' ? VB.nextDuelRound() : null,
+        leaver: null,
         speedBonusWinner: null,
         matchSeq: (prev.matchSeq || 0) + 1,
         words: matchWords,
@@ -754,11 +887,12 @@
             ...prev.players.host,
             ...finalPatch,
           };
-          const wpm = VB.calculateWPM(updatedHost.correctKeystrokes, finishElapsed);
-          const accuracy = VB.calculateAccuracy(updatedHost.correctKeystrokes, updatedHost.mistakes);
+          const wpm = prev.settings.mode === 'arena' ? 0 : VB.calculateWPM(updatedHost.correctKeystrokes, finishElapsed);
+          const accuracy = updatedHost.correctKeystrokes ? VB.calculateAccuracy(updatedHost.correctKeystrokes, updatedHost.mistakes) : 0;
           const setKey = VB.getSoloSetKey(prev.fileMeta, prev.settings.mode, prev.words.length);
           const soloRecordInfo = VB.updateSoloPersonalBest(setKey, {
             score: updatedHost.score || 0,
+            combo: VB.longestCombo(updatedHost, prev.words),
             elapsedMs: finishElapsed,
             wpm,
             accuracy,
@@ -847,6 +981,7 @@
             players: {
               host: {
                 ...VB.resetPlayerMatchStats(prev.players.host),
+                duel: null,
                 ready: true,
               },
               guest: null,
@@ -903,7 +1038,11 @@
     return h(
       'div',
       { className: 'min-h-[100dvh] flex flex-col' },
+      wardrobeOpen && !activeRoomId && h(VB.Wardrobe, {
+        look, onSave: setLook, onClose: () => setWardrobeOpen(false),
+      }),
       h(VB.Header, {
+        look, openWardrobe: () => setWardrobeOpen(true),
         roomId: activeRoomId,
         role,
         transportStatus,
@@ -928,97 +1067,38 @@
               joiningState,
               joinError,
             })
-          : roomState.isSolo && roomState.status === 'countdown'
-          ? h(
-              'div',
-              {
-                className:
-                  'fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-white',
-              },
-              h(
-                'p',
-                {
-                  className:
-                    'text-sm sm:text-base uppercase tracking-widest text-emerald-300 font-bold mb-4 text-center',
-                },
-                roomState.settings.mode === 'speed_typing'
-                  ? 'Tự luyện — Đua Tốc Độ Gõ!'
-                  : roomState.settings.mode === 'memory_spelling'
-                  ? 'Tự luyện — Trí Nhớ & Chính Tả!'
-                  : 'Tự luyện — Thử Thách Dịch Nghĩa!'
-              ),
-              h(
-                'div',
-                {
-                  key: String(countdownValue),
-                  className:
-                    'animate-countdown text-7xl sm:text-9xl font-black tracking-tight text-white drop-shadow-lg',
-                },
-                countdownValue > 0 ? countdownValue : 'GO!'
-              ),
-              h(
-                'p',
-                { className: 'mt-6 text-sm text-slate-300' },
-                `${roomState.words.length} từ vựng • Sẵn sàng!`
-              )
+          : roomState.status === 'countdown'
+          ? h('section', { className: 'vb-tile-dark vb-ready', role: 'status' },
+              h('h1', null, VB.modeTitles[roomState.settings.mode]),
+              h('strong', { key: countdownValue, className: 'animate-countdown' }, countdownValue || 'Bắt đầu'),
+              h('p', null, roomState.words.length + ' từ')
             )
-          : roomState.status === 'waiting' || roomState.status === 'countdown'
+          : roomState.status === 'waiting'
           ? h(VB.WaitingRoom, {
               roomState,
               role,
               sourceWordsCount: sourceWords.length,
-              countdownValue,
               onUpdateSettings: handleHostUpdateSettings,
               onToggleReady: handleGuestToggleReady,
               onStartGame: handleHostStartGame,
             })
+          : !roomState.isSolo && roomState.settings.mode === 'arena'
+          ? h(VB.TypingDuel, {
+              key: roomState.matchSeq, roomState, role, soundEnabled, elapsedMs, remainingMs,
+              onAnswer: submitDuelWord, onRematch: handleRematch, onLeave: handleLeaveRoom,
+            })
+          : roomState.isSolo && roomState.settings.mode === 'arena'
+          ? h(VB.Duel, {
+              key: roomState.matchSeq, roomState, soundEnabled, elapsedMs, remainingMs,
+              onProgress: handleLocalProgress, onFinishAll: handleLocalFinishAll,
+              onRematch: handleRematch, onLeave: handleLeaveRoom,
+            })
           : roomState.status === 'playing'
-          ? h(
-              'div',
-              { className: 'max-w-4xl mx-auto px-3.5 sm:px-6 py-3 sm:py-6 space-y-3.5 sm:space-y-4' },
-              h(VB.LiveRaceBar, {
-                roomState,
-                role,
-                elapsedMs,
-                remainingMs,
-                onFinishEarlyIfDisconnected: handleFinishEarlyIfDisconnected,
-              }),
-              roomState.settings.mode === 'speed_typing'
-                ? h(VB.SpeedTypingGame, {
-                    key: 'speed-' + (roomState.matchSeq || 0),
-                    words: roomState.words,
-                    localPlayer:
-                      role === 'guest' ? roomState.players.guest : roomState.players.host,
-                    settings: roomState.settings,
-                    elapsedMs,
-                    speedBonusWinner: roomState.speedBonusWinner,
-                    role,
-                    onProgress: handleLocalProgress,
-                    onFinishAll: handleLocalFinishAll,
-                  })
-                : roomState.settings.mode === 'memory_spelling'
-                ? h(VB.MemorySpellingGame, {
-                    key: 'mem-' + (roomState.matchSeq || 0),
-                    words: roomState.words,
-                    localPlayer:
-                      role === 'guest' ? roomState.players.guest : roomState.players.host,
-                    soundEnabled,
-                    elapsedMs,
-                    onProgress: handleLocalProgress,
-                    onFinishAll: handleLocalFinishAll,
-                  })
-                : h(VB.EnToViMeaningGame, {
-                    key: 'vi-' + (roomState.matchSeq || 0),
-                    words: roomState.words,
-                    localPlayer:
-                      role === 'guest' ? roomState.players.guest : roomState.players.host,
-                    settings: roomState.settings,
-                    soundEnabled,
-                    elapsedMs,
-                    onProgress: handleLocalProgress,
-                    onFinishAll: handleLocalFinishAll,
-                  })
-            )
+          ? h(VB.GameBoard, {
+              key: roomState.matchSeq || 0, roomState, role, elapsedMs, remainingMs, soundEnabled,
+              onProgress: handleLocalProgress, onFinishAll: handleLocalFinishAll,
+              onFinishEarly: handleFinishEarlyIfDisconnected,
+            })
           : h(VB.ResultsScreen, {
               roomState,
               role,

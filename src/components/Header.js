@@ -5,172 +5,94 @@
   VB.Header = function Header({
     roomId,
     role,
-    transportStatus,
     soundEnabled,
     onToggleSound,
     onLeaveRoom,
+    look,
+    openWardrobe,
   }) {
-    const channels = (transportStatus && transportStatus.channels) || [];
-    const peerConnected = transportStatus && transportStatus.peerConnected;
-    const relayActive = transportStatus && transportStatus.relayActive;
-    const cloudActive = transportStatus && transportStatus.cloudActive;
-
-    let syncLabel = 'Chế độ chờ';
-    let syncStyle = 'bg-slate-100 text-slate-600';
-    let syncIcon = 'wifi';
-
     const isSolo = role === 'solo';
-
-    if (roomId && !isSolo) {
-      if (cloudActive) {
-        syncLabel = 'Cloud Sync';
-        syncStyle = 'bg-sky-50 text-sky-700 border border-sky-200';
-        syncIcon = 'cloud';
-      } else if (peerConnected) {
-        syncLabel = 'P2P + TURN';
-        syncStyle = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
-      } else if (relayActive) {
-        syncLabel = 'Local Relay';
-        syncStyle = 'bg-sky-50 text-sky-700 border border-sky-200';
-      } else if (channels.includes('tab-sync')) {
-        syncLabel = 'Tab Sync';
-        syncStyle = 'bg-indigo-50 text-indigo-700 border border-indigo-200';
-      } else {
-        syncLabel = 'Đang kết nối';
-        syncStyle = 'bg-amber-50 text-amber-700 border border-amber-200';
-      }
-    }
 
     return h(
       'header',
       {
-        className:
-          'sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200/80',
+        className: 'sticky top-0 z-30 border-b-[1.5px]',
+        style: {
+          backgroundColor: 'var(--bg-page)',
+          borderColor: 'var(--border-main)',
+        },
       },
       h(
         'div',
         {
           className:
-            'max-w-5xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3',
+            'max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3',
         },
         h(
           'div',
-          { className: 'flex items-center gap-2.5 sm:gap-3 min-w-0' },
+          { className: 'flex items-center gap-2.5 min-w-0' },
           h(
             'div',
             {
               className:
-                'w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm shadow-indigo-200 shrink-0',
+                'w-9 h-9 rounded-[12px] flex items-center justify-center shrink-0',
+              style: {
+                backgroundColor: 'var(--bg-accent-dark)',
+                color: 'var(--text-on-dark)',
+              },
             },
-            h(VB.Icon, { name: 'swords', size: 19 })
+            h(VB.Icon, { name: 'swords', size: 18 })
           ),
           h(
-            'div',
-            { className: 'min-w-0' },
-            h(
-              'div',
-              { className: 'flex items-center gap-2' },
-              h(
-                'span',
-                { className: 'font-extrabold text-slate-900 tracking-tight text-base sm:text-lg truncate' },
-                'VocabBattle'
-              ),
-              h(
-                'span',
-                {
-                  className:
-                    'hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700',
-                },
-                'Solo & 2P'
-              )
-            ),
-            h(
-              'p',
-              { className: 'text-xs text-slate-500 hidden sm:block' },
-              'Đấu trường tốc độ, chính tả & dịch nghĩa từ vựng'
-            )
+            'span',
+            {
+              className: 'font-bold text-xl tracking-tight truncate',
+              style: { color: 'var(--text-main)' },
+            },
+            'VocabBattle'
           )
         ),
         h(
           'div',
-          { className: 'flex items-center gap-1.5 sm:gap-3 shrink-0' },
-          roomId &&
-            isSolo &&
-            h(
-              'div',
-              {
-                className:
-                  'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] sm:text-xs font-bold',
-              },
-              h(VB.Icon, { name: 'user', size: 13 }),
-              h('span', null, 'Tự luyện (Solo)')
-            ),
-          roomId &&
-            !isSolo &&
-            h(
-              'div',
-              {
-                className:
-                  'hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold',
-              },
-              h('span', { className: 'text-slate-500' }, 'Phòng:'),
-              h('span', { className: 'font-mono font-bold text-indigo-700 tracking-wider' }, roomId),
-              h(
-                'span',
-                {
-                  className:
-                    'px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ' +
-                    (role === 'host'
-                      ? 'bg-indigo-100 text-indigo-700'
-                      : 'bg-emerald-100 text-emerald-700'),
-                },
-                role === 'host' ? 'Host' : 'Guest'
-              )
-            ),
-          roomId &&
-            !isSolo &&
-            h(
-              'div',
-              {
-                className:
-                  'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold ' +
-                  syncStyle,
-                title: 'Trạng thái kết nối 2 người chơi',
-              },
-              h(VB.Icon, { name: syncIcon, size: 13 }),
-              h('span', null, syncLabel)
-            ),
-          h(
-            'button',
-            {
-              type: 'button',
-              onClick: onToggleSound,
-              className:
-                'cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg border text-xs font-semibold transition-colors ' +
-                (soundEnabled
-                  ? 'border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700'
-                  : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-500'),
-              title: soundEnabled
-                ? 'Âm thanh: Đang bật (nhấn để tắt tự động phát âm)'
-                : 'Âm thanh: Đang tắt (nhấn để bật tự động phát âm)',
-              'aria-label': soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh',
-              'aria-pressed': soundEnabled,
-            },
-            h(VB.Icon, { name: soundEnabled ? 'volume2' : 'volumeX', size: 16 }),
-            h('span', { className: 'hidden sm:inline' }, soundEnabled ? 'Âm thanh: Bật' : 'Âm thanh: Tắt')
-          ),
+          { className: 'flex items-center gap-2 shrink-0' },
+          !roomId && h('button', {
+            type: 'button', className: 'closet-open vb-btn-secondary', onClick: openWardrobe,
+            'aria-label': 'Phòng thay đồ', 'aria-haspopup': 'dialog', title: 'Phòng thay đồ',
+          }, h(VB.Chibi, { look, portrait: true }), h('span', null, 'Phòng thay đồ')),
           roomId &&
             h(
               'button',
               {
                 type: 'button',
                 onClick: onLeaveRoom,
+                'aria-label': isSolo ? 'Thoát' : 'Rời phòng',
                 className:
-                  'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition-colors',
+                  'vb-btn-secondary inline-flex items-center gap-1.5 px-3.5 text-sm',
+                style: { minHeight: '44px' },
               },
-              h(VB.Icon, { name: 'logOut', size: 14 }),
-              h('span', { className: 'hidden sm:inline' }, 'Rời phòng')
-            )
+              h(VB.Icon, { name: 'logOut', size: 16 }),
+              h('span', { className: 'hidden sm:inline' }, isSolo ? 'Thoát' : 'Rời phòng')
+            ),
+          h(VB.MusicButton),
+          h(
+            'button',
+            {
+              type: 'button',
+              onClick: onToggleSound,
+              className:
+                'vb-tile inline-flex items-center justify-center cursor-pointer transition-transform duration-150 hover:-translate-y-0.5',
+              style: {
+                width: '44px',
+                height: '44px',
+                borderRadius: '14px',
+                color: soundEnabled ? 'var(--border-main)' : 'var(--text-muted)',
+              },
+              title: soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh',
+              'aria-label': soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh',
+              'aria-pressed': soundEnabled,
+            },
+            h(VB.Icon, { name: soundEnabled ? 'volume2' : 'volumeX', size: 20 })
+          )
         )
       )
     );

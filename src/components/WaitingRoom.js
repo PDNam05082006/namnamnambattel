@@ -25,19 +25,9 @@
       }
     }, [value]);
 
-    if (!matrix) {
-      return h(
-        'div',
-        {
-          style: { width: size, height: size },
-          className:
-            'rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-[10px] text-slate-400 text-center p-2',
-        },
-        'QR Code'
-      );
-    }
+    if (!matrix) return h('p', { className: 'lobby-hint' }, 'Không tải được QR. Dùng mã phòng để vào.');
 
-    const pad = 2;
+    const pad = 4;
     const vbSize = matrix.count + pad * 2;
     return h(
       'svg',
@@ -45,7 +35,7 @@
         width: size,
         height: size,
         viewBox: `0 0 ${vbSize} ${vbSize}`,
-        className: 'rounded-xl bg-white p-1 border border-slate-200 shadow-sm shrink-0',
+        className: 'lobby-qr', shapeRendering: 'crispEdges',
         role: 'img',
         'aria-label': 'Mã QR tham gia phòng',
       },
@@ -57,22 +47,9 @@
           y: cell.r + pad,
           width: 1,
           height: 1,
-          fill: '#0f172a',
+          fill: 'var(--text-main)',
         })
       )
-    );
-  }
-
-  function DeviceBadge({ device }) {
-    const isMobile = device === 'mobile';
-    return h(
-      'span',
-      {
-        className:
-          'inline-flex items-center gap-1 text-[11px] text-slate-500 font-medium',
-      },
-      h(VB.Icon, { name: isMobile ? 'smartphone' : 'monitor', size: 12 }),
-      isMobile ? 'Điện thoại' : 'Máy tính'
     );
   }
 
@@ -80,7 +57,6 @@
     roomState,
     role,
     sourceWordsCount,
-    countdownValue,
     onUpdateSettings,
     onToggleReady,
     onStartGame,
@@ -92,22 +68,21 @@
     const guest = players.guest;
     const canStart = role === 'host' && guest.connected && guest.ready && words.length > 0;
 
-    function copyText(text, kind) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => {
-          setCopiedType(kind);
-          setTimeout(() => setCopiedType(''), 2000);
-        });
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
+    async function copyText(text, kind) {
+      try {
+        if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
+        else {
+          const field = document.createElement('textarea');
+          field.value = text;
+          document.body.appendChild(field);
+          field.select();
+          try {
+            if (!document.execCommand('copy')) throw Error();
+          } finally { field.remove(); }
+        }
         setCopiedType(kind);
-        setTimeout(() => setCopiedType(''), 2000);
-      }
+        setTimeout(() => setCopiedType(current => current === kind ? '' : current), 2000);
+      } catch (_) { setCopiedType('error'); }
     }
 
     function buildInviteUrl() {
@@ -128,496 +103,80 @@
         ? totalAvailable
         : Math.min(Number(settings.wordLimit) || words.length, totalAvailable);
 
-    const countdownTitle =
-      settings.mode === 'speed_typing'
-        ? 'Chuẩn bị — Đua Tốc Độ Gõ!'
-        : settings.mode === 'memory_spelling'
-        ? 'Chuẩn bị — Thử Thách Trí Nhớ & Chính Tả!'
-        : 'Chuẩn bị — Thử Thách Dịch Nghĩa (Anh → Việt)!';
+    const owner = role === 'host';
+    const arena = settings.mode === 'arena';
+    const meaning = settings.mode === 'en_to_vi_meaning';
+    const modes = ['memory_spelling', 'en_to_vi_meaning', 'arena'];
+    const icon = (name, size = 18) => h(VB.Icon, { name, size });
+    const hint = !guest.connected ? 'Chờ người thứ hai vào phòng'
+      : !guest.ready ? (owner ? 'Chờ đối thủ sẵn sàng' : 'Bấm sẵn sàng để tiếp tục')
+      : owner ? 'Cả hai đã sẵn sàng' : 'Chờ chủ phòng bắt đầu';
 
-    const modeDisplayLabel =
-      settings.mode === 'speed_typing'
-        ? 'Đua Tốc Độ Gõ'
-        : settings.mode === 'memory_spelling'
-        ? 'Trí Nhớ & Chính Tả'
-        : 'Thử Thách Dịch Nghĩa';
+    function player(person, id) {
+      const present = id === 'host' || person.connected;
+      const ready = id === 'host' || person.ready;
+      return h('li', { className: 'lobby-player' + (present ? '' : ' empty') },
+        h('div', { className: 'lobby-avatar' }, present
+          ? h(VB.Chibi, { look: VB.cleanLook(person.look), portrait: true }) : icon('user', 26)),
+        present ? h('div', null,
+          h('strong', null, person.name || (id === 'host' ? 'Chủ phòng' : 'Khách'), role === id && ' (bạn)'),
+          h('small', null, id === 'host' ? 'Chủ phòng' : 'Khách', ' · ',
+            person.device === 'mobile' ? 'Điện thoại' : 'Máy tính'))
+          : h('span', null, 'Đang chờ đối thủ'),
+        present && h('span', { className: 'lobby-status' },
+          icon(ready ? 'checkCircle' : 'clock'), ready ? 'Sẵn sàng' : 'Chưa sẵn sàng'));
+    }
+    function copyButton(kind, label, symbol) {
+      const done = copiedType === kind;
+      return h('button', { className: 'vb-btn-secondary', 'aria-live': 'polite',
+        onClick: () => copyText(kind === 'code' ? roomId : inviteUrl, kind) },
+        icon(done ? 'check' : symbol), done ? 'Đã sao chép' : label);
+    }
+    function field(label, key, options) {
+      return h('label', null, label, h('select', { className: 'vb-input', value: settings[key],
+        onChange: e => onUpdateSettings({ [key]: key === 'wordLimit' && e.target.value !== 'all'
+          ? Number(e.target.value) : e.target.value }) },
+        options.map(([value, title]) => h('option', { key: value, value }, title))));
+    }
+    function toggle(label, checked, change) {
+      return h('label', { className: 'vb-toggle' },
+        h('input', { type: 'checkbox', checked, onChange: e => change(e.target.checked) }), label);
+    }
 
-    const modeDisplayIcon =
-      settings.mode === 'speed_typing'
-        ? 'zap'
-        : settings.mode === 'memory_spelling'
-        ? 'brain'
-        : 'languages';
-
-    return h(
-      'div',
-      { className: 'max-w-4xl mx-auto px-3.5 sm:px-6 py-5 sm:py-8 space-y-5 animate-pop-in' },
-
-      // Countdown Overlay
-      status === 'countdown' &&
-        h(
-          'div',
-          {
-            className:
-              'fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-white',
-          },
-          h(
-            'p',
-            { className: 'text-sm sm:text-base uppercase tracking-widest text-indigo-200 font-bold mb-4 text-center' },
-            countdownTitle
-          ),
-          h(
-            'div',
-            {
-              key: String(countdownValue),
-              className:
-                'animate-countdown text-7xl sm:text-9xl font-black tracking-tight text-white drop-shadow-lg',
-            },
-            countdownValue > 0 ? countdownValue : 'GO!'
-          ),
-          h(
-            'p',
-            { className: 'mt-6 text-sm text-slate-300' },
-            `${words.length} từ vựng • Sẵn sàng!`
-          )
-        ),
-
-      // Room Code + QR Card (Arena Header)
-      h(
-        'div',
-        {
-          className:
-            'rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 border border-indigo-500/20 shadow-lg p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-5 text-white relative overflow-hidden',
-        },
-        h('div', {
-          className:
-            'pointer-events-none absolute -top-20 -right-20 w-64 h-64 rounded-full bg-indigo-500/20 blur-3xl',
-        }),
-        h(
-          'div',
-          { className: 'relative z-10 text-center md:text-left space-y-2.5 flex-1' },
-          h(
-            'span',
-            {
-              className:
-                'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-emerald-300 text-xs font-bold',
-            },
-            h(VB.Icon, { name: 'swords', size: 13 }),
-            'Phòng chờ đối đầu'
-          ),
-          h(
-            'div',
-            { className: 'flex items-center justify-center md:justify-start gap-3' },
-            h('span', { className: 'text-sm text-slate-300 font-medium' }, 'Mã phòng:'),
-            h(
-              'span',
-              {
-                className:
-                  'font-mono font-black text-3xl sm:text-4xl tracking-[0.22em] text-white select-all',
-              },
-              roomId
-            )
-          ),
-          h(
-            'p',
-            { className: 'text-xs text-slate-300 max-w-md' },
-            'Quét mã QR bằng điện thoại hoặc gửi link mời/mã phòng để người chơi thứ 2 tham gia ngay.'
-          ),
-          h(
-            'div',
-            { className: 'flex flex-wrap items-center justify-center md:justify-start gap-2 pt-1' },
-            h(
-              'button',
-              {
-                type: 'button',
-                onClick: () => copyText(roomId, 'code'),
-                className:
-                  'cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-white/15 bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors',
-              },
-              h(VB.Icon, { name: copiedType === 'code' ? 'check' : 'copy', size: 15 }),
-              copiedType === 'code' ? 'Đã chép mã!' : 'Sao chép mã'
-            ),
-            h(
-              'button',
-              {
-                type: 'button',
-                onClick: () => copyText(inviteUrl, 'link'),
-                className:
-                  'cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition-colors shadow-sm',
-              },
-              h(VB.Icon, { name: copiedType === 'link' ? 'check' : 'link', size: 15 }),
-              copiedType === 'link' ? 'Đã chép link!' : 'Sao chép link mời'
-            )
-          )
-        ),
-        h(
-          'div',
-          { className: 'relative z-10 flex flex-col items-center gap-1.5 shrink-0' },
-          h(QrCodeSvg, { value: inviteUrl, size: 116 }),
-          h('span', { className: 'text-[10px] font-semibold text-slate-300' }, 'Quét QR để vào nhanh')
-        )
-      ),
-
-      // 2-Player Cards
-      h(
-        'div',
-        { className: 'grid grid-cols-1 sm:grid-cols-2 gap-4' },
-        // Player 1 (Host)
-        h(
-          'div',
-          {
-            className:
-              'rounded-3xl bg-white border-2 border-indigo-500/80 p-4 sm:p-5 shadow-sm flex items-center justify-between gap-3',
-          },
-          h(
-            'div',
-            { className: 'flex items-center gap-3 min-w-0' },
-            h(
-              'div',
-              {
-                className:
-                  'w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-black text-base sm:text-lg shrink-0',
-              },
-              (host.name || 'P1').slice(0, 2).toUpperCase()
-            ),
-            h(
-              'div',
-              { className: 'min-w-0' },
-              h(
-                'div',
-                { className: 'flex items-center gap-2' },
-                h(
-                  'span',
-                  { className: 'font-extrabold text-slate-900 truncate' },
-                  host.name || 'Chủ phòng'
-                ),
-                role === 'host' &&
-                  h(
-                    'span',
-                    {
-                      className:
-                        'px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-bold',
-                    },
-                    'Bạn'
-                  )
-              ),
-              h(
-                'div',
-                { className: 'flex items-center gap-2 mt-0.5' },
-                h('span', { className: 'text-xs text-slate-500' }, 'Host'),
-                h('span', { className: 'text-slate-300' }, '•'),
-                h(DeviceBadge, { device: host.device })
-              )
-            )
-          ),
-          h(
-            'span',
-            {
-              className:
-                'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold shrink-0',
-            },
-            h(VB.Icon, { name: 'checkCircle', size: 14 }),
-            'Sẵn sàng'
-          )
-        ),
-
-        // Player 2 (Guest)
-        h(
-          'div',
-          {
-            className:
-              'rounded-3xl bg-white border-2 p-4 sm:p-5 shadow-sm flex items-center justify-between gap-3 ' +
-              (guest.connected
-                ? 'border-emerald-500/80'
-                : 'border-dashed border-slate-300 bg-slate-50/70'),
-          },
-          guest.connected
-            ? h(
-                React.Fragment,
-                null,
-                h(
-                  'div',
-                  { className: 'flex items-center gap-3 min-w-0' },
-                  h(
-                    'div',
-                    {
-                      className:
-                        'w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-black text-base sm:text-lg shrink-0',
-                    },
-                    (guest.name || 'P2').slice(0, 2).toUpperCase()
-                  ),
-                  h(
-                    'div',
-                    { className: 'min-w-0' },
-                    h(
-                      'div',
-                      { className: 'flex items-center gap-2' },
-                      h(
-                        'span',
-                        { className: 'font-extrabold text-slate-900 truncate' },
-                        guest.name
-                      ),
-                      role === 'guest' &&
-                        h(
-                          'span',
-                          {
-                            className:
-                              'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold',
-                          },
-                          'Bạn'
-                        )
-                    ),
-                    h(
-                      'div',
-                      { className: 'flex items-center gap-2 mt-0.5' },
-                      h('span', { className: 'text-xs text-slate-500' }, 'Guest'),
-                      h('span', { className: 'text-slate-300' }, '•'),
-                      h(DeviceBadge, { device: guest.device })
-                    )
-                  )
-                ),
-                h(
-                  'span',
-                  {
-                    className:
-                      'inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-xs font-bold shrink-0 ' +
-                      (guest.ready
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        : 'bg-amber-50 text-amber-700 border-amber-200'),
-                  },
-                  h(VB.Icon, {
-                    name: guest.ready ? 'checkCircle' : 'clock',
-                    size: 14,
-                  }),
-                  guest.ready ? 'Sẵn sàng' : 'Chờ chút...'
-                )
-              )
-            : h(
-                'div',
-                { className: 'flex items-center gap-3 text-slate-400 w-full py-1' },
-                h(
-                  'div',
-                  {
-                    className:
-                      'w-11 h-11 rounded-2xl bg-slate-200/80 animate-pulse flex items-center justify-center shrink-0',
-                  },
-                  h(VB.Icon, { name: 'users', size: 20 })
-                ),
-                h(
-                  'div',
-                  null,
-                  h('p', { className: 'font-bold text-slate-600 text-sm' }, 'Đang chờ Player 2...'),
-                  h(
-                    'p',
-                    { className: 'text-xs text-slate-400' },
-                    'Quét mã QR hoặc nhập mã phòng ' + roomId + ' để vào.'
-                  )
-                )
-              )
-        )
-      ),
-
-      // Match Settings Summary / Host Live Controls
-      h(
-        'div',
-        {
-          className:
-            'bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4',
-        },
-        h(
-          'div',
-          { className: 'flex flex-wrap items-center justify-between gap-2' },
-          h('h3', { className: 'font-extrabold text-slate-900 text-base' }, 'Thông tin trận đấu'),
-          role === 'host' &&
-            h(
-              'span',
-              { className: 'text-xs text-slate-400' },
-              'Chủ phòng có thể điều chỉnh trước khi bắt đầu'
-            )
-        ),
-
-        role === 'host'
-          ? h(
-              'div',
-              { className: 'space-y-3' },
-              h(
-                'div',
-                { className: 'grid grid-cols-1 sm:grid-cols-3 gap-3' },
-                h(
-                  'div',
-                  null,
-                  h('label', { className: 'block text-xs font-bold text-slate-500 mb-1.5' }, 'Chế độ chơi'),
-                  h(
-                    'select',
-                    {
-                      value: settings.mode,
-                      onChange: (e) => onUpdateSettings({ mode: e.target.value }),
-                      className:
-                        'w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-800 outline-none focus:border-indigo-500',
-                    },
-                    h('option', { value: 'speed_typing' }, '⚡ Đua Tốc Độ Gõ'),
-                    h('option', { value: 'memory_spelling' }, '🧠 Trí Nhớ & Chính Tả'),
-                    h('option', { value: 'en_to_vi_meaning' }, '🇻🇳 Thử Thách Dịch Nghĩa (Anh → Việt)')
-                  )
-                ),
-                h(
-                  'div',
-                  null,
-                  h('label', { className: 'block text-xs font-bold text-slate-500 mb-1.5' }, 'Số lượng từ'),
-                  h(
-                    'select',
-                    {
-                      value: String(settings.wordLimit),
-                      onChange: (e) => {
-                        const val = e.target.value === 'all' ? 'all' : Number(e.target.value);
-                        onUpdateSettings({ wordLimit: val });
-                      },
-                      className:
-                        'w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-800 outline-none focus:border-indigo-500',
-                    },
-                    [5, 10, 15, 20].map((n) =>
-                      h('option', { key: n, value: String(n) }, `${n} từ`)
-                    ),
-                    h('option', { value: 'all' }, `Tất cả (${totalAvailable} từ)`)
-                  )
-                ),
-                h(
-                  'div',
-                  null,
-                  h('label', { className: 'block text-xs font-bold text-slate-500 mb-1.5' }, 'Trộn từ'),
-                  h(
-                    'label',
-                    {
-                      className:
-                        'flex items-center gap-2 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer text-sm font-semibold text-slate-800',
-                    },
-                    h('input', {
-                      type: 'checkbox',
-                      checked: settings.shuffle,
-                      onChange: (e) => onUpdateSettings({ shuffle: e.target.checked }),
-                      className: 'w-4 h-4 accent-indigo-600',
-                    }),
-                    'Trộn ngẫu nhiên'
-                  )
-                )
-              ),
-              settings.mode === 'en_to_vi_meaning' &&
-                h(
-                  'label',
-                  {
-                    className:
-                      'inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-sky-200 bg-sky-50/70 cursor-pointer text-xs font-semibold text-slate-800',
-                  },
-                  h('input', {
-                    type: 'checkbox',
-                    checked: !settings.strictVietnameseAccents,
-                    onChange: (e) =>
-                      onUpdateSettings({ strictVietnameseAccents: !e.target.checked }),
-                    className: 'w-4 h-4 accent-sky-600',
-                  }),
-                  'Chế độ chấm thoáng (Flexible Match — ≥80% hoặc không phân biệt dấu)'
-                )
-            )
-          : h(
-              'div',
-              { className: 'grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm' },
-              h(
-                'div',
-                { className: 'p-3 rounded-2xl bg-slate-50 border border-slate-100' },
-                h('p', { className: 'text-[11px] text-slate-400 font-semibold' }, 'Chế độ'),
-                h(
-                  'p',
-                  { className: 'font-bold text-slate-800 mt-0.5 flex items-center gap-1.5' },
-                  h(VB.Icon, { name: modeDisplayIcon, size: 14, className: 'text-indigo-600' }),
-                  modeDisplayLabel
-                )
-              ),
-              h(
-                'div',
-                { className: 'p-3 rounded-2xl bg-slate-50 border border-slate-100' },
-                h('p', { className: 'text-[11px] text-slate-400 font-semibold' }, 'Số từ'),
-                h('p', { className: 'font-bold text-slate-800 mt-0.5' }, `${activeCount} từ`)
-              ),
-              h(
-                'div',
-                { className: 'p-3 rounded-2xl bg-slate-50 border border-slate-100' },
-                h('p', { className: 'text-[11px] text-slate-400 font-semibold' }, 'Trộn từ'),
-                h(
-                  'p',
-                  { className: 'font-bold text-slate-800 mt-0.5' },
-                  settings.shuffle ? 'Ngẫu nhiên' : 'Theo thứ tự'
-                )
-              ),
-              h(
-                'div',
-                { className: 'p-3 rounded-2xl bg-slate-50 border border-slate-100' },
-                h(
-                  'p',
-                  { className: 'text-[11px] text-slate-400 font-semibold' },
-                  settings.mode === 'en_to_vi_meaning' ? 'Chấm tiếng Việt' : 'Thời gian'
-                ),
-                h(
-                  'p',
-                  { className: 'font-bold text-slate-800 mt-0.5' },
-                  settings.mode === 'en_to_vi_meaning'
-                    ? settings.strictVietnameseAccents
-                      ? 'Chính xác dấu'
-                      : 'Chấm thoáng'
-                    : settings.timeLimitSec > 0
-                    ? `${settings.timeLimitSec / 60} phút`
-                    : 'Không giới hạn'
-                )
-              )
-            ),
-
-        // Action Bar
-        h(
-          'div',
-          { className: 'pt-2 flex flex-col sm:flex-row items-center justify-end gap-3' },
-          role === 'guest'
-            ? h(
-                React.Fragment,
-                null,
-                h(
-                  'button',
-                  {
-                    type: 'button',
-                    onClick: onToggleReady,
-                    className:
-                      'cursor-pointer w-full sm:w-auto px-6 py-3 rounded-2xl font-bold text-sm transition-all border ' +
-                      (guest.ready
-                        ? 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200'
-                        : 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600 shadow-sm'),
-                  },
-                  guest.ready ? 'Tạm hoãn (Bỏ sẵn sàng)' : 'Tôi đã Sẵn sàng!'
-                ),
-                h(
-                  'div',
-                  { className: 'text-xs sm:text-sm text-slate-500 font-medium' },
-                  'Đang chờ chủ phòng bấm "Bắt đầu"...'
-                )
-              )
-            : h(
-                'button',
-                {
-                  type: 'button',
-                  disabled: !canStart || status !== 'waiting',
-                  onClick: onStartGame,
-                  className:
-                    'w-full sm:w-auto px-8 py-3.5 rounded-2xl font-bold text-base flex items-center justify-center gap-2 transition-all ' +
-                    (canStart
-                      ? 'cursor-pointer bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-200 active:scale-[0.99]'
-                      : 'bg-slate-200 text-slate-500 cursor-not-allowed'),
-                },
-                h(VB.Icon, { name: 'play', size: 18 }),
-                !guest.connected
-                  ? 'Đang chờ Player 2 vào phòng...'
-                  : !guest.ready
-                  ? 'Đang chờ Player 2 sẵn sàng...'
-                  : 'Bắt đầu (Start Game)'
-              )
-        )
-      )
-    );
+    return h('main', { className: 'lobby' },
+      h('h1', null, 'Phòng chờ'),
+      h('div', { className: 'lobby-grid' },
+        h('section', { className: 'vb-tile vb-tile-enter lobby-invite' },
+          h('h2', null, 'Mã phòng'),
+          h('strong', { className: 'select-all font-mono-code' }, roomId),
+          h(QrCodeSvg, { value: inviteUrl, size: 154 }),
+          h('p', { className: 'lobby-hint' }, 'Quét QR hoặc nhập mã để vào phòng'),
+          h('div', { className: 'lobby-actions' }, copyButton('code','Sao chép mã','copy'),
+            copyButton('link','Sao chép link','link')),
+          copiedType === 'error' && h('p', { role: 'alert' }, 'Không sao chép được. Chọn mã phòng rồi sao chép thủ công.')),
+        h('section', { className: 'vb-tile-dark vb-tile-enter lobby-roster' },
+          h('h2', null, icon('users',24), 'Người chơi', h('span', null, guest.connected ? '2/2' : '1/2')),
+          h('ul', { 'aria-live': 'polite' }, player(host,'host'), player(guest,'guest')),
+          h('p', { role: 'status' }, hint),
+          h('button', { className: 'vb-btn-on-dark', disabled: status !== 'waiting' || (owner && !canStart),
+            onClick: owner ? onStartGame : onToggleReady },
+            icon(owner ? 'play' : guest.ready ? 'clock' : 'check'),
+            owner ? 'Bắt đầu' : guest.ready ? 'Bỏ sẵn sàng' : 'Sẵn sàng'))),
+      h('section', { className: 'vb-tile vb-tile-enter lobby-settings' },
+        h('h2', null, icon('settings',22), 'Thiết lập trận đấu'),
+        h('p', { className: 'lobby-hint' }, activeCount + ' từ · ',
+          settings.timeLimitSec > 0 ? settings.timeLimitSec / 60 + ' phút' : 'Không giới hạn thời gian'),
+        owner ? h('div', { className: 'lobby-fields' },
+          field('Chế độ chơi', 'mode', modes.map(id => [id, VB.modeTitles[id]])),
+          field('Số lượng từ','wordLimit', [...new Set([5,10,15,20,settings.wordLimit,'all'])].map(n =>
+            [n, n === 'all' ? 'Tất cả (' + totalAvailable + ' từ)' : n + ' từ'])),
+          arena && h(VB.DuelDirection, { value: settings.duelLanguage, onChange: duelLanguage => onUpdateSettings({ duelLanguage }) }),
+          toggle('Trộn từ', settings.shuffle, shuffle => onUpdateSettings({ shuffle })),
+          meaning && toggle('Chấp nhận câu trả lời không dấu hoặc khớp từ 80%', !settings.strictVietnameseAccents,
+            value => onUpdateSettings({ strictVietnameseAccents: !value })))
+          : h('div', null, h('strong', null, VB.modeTitles[settings.mode]), settings.shuffle ? ' · Trộn từ' : ' · Theo thứ tự',
+            meaning && (settings.strictVietnameseAccents ? ' · Đúng dấu' : ' · Chấm thoáng'),
+            arena && h(VB.DuelDirection, { value: settings.duelLanguage })),
+        arena && h('p', { className: 'lobby-hint' }, 'Gõ đúng trước để ra đòn. Cứ 3 đòn liên tiếp, sát thương tăng gấp đôi. Nếu cả hai bỏ qua, đáp án sẽ hiện và không ai mất máu.')));
   };
 })(window);

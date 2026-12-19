@@ -1,0 +1,152 @@
+(function (global) {
+  const VB = global.VB;
+  const h = VB.h;
+  VB.modeTitles.arena = 'Đấu trường từ vựng';
+
+  function optionsFor(word, words) {
+    const key = text => text.trim().normalize('NFC').toLowerCase();
+    const used = new Set([key(word.vi), ...word.viAccepted.map(key)]);
+    const choices = [word.vi];
+    for (const item of [...VB.shuffleWords(words), ...VB.shuffleWords(VB.SAMPLE_WORDS)]) {
+      if (key(word.en) === key(item.en)) continue;
+      const meanings = [key(item.vi), ...(item.viAccepted || []).map(key)];
+      if (meanings.some(value => used.has(value))) continue;
+      meanings.forEach(value => used.add(value));
+      choices.push(item.vi);
+      if (choices.length === 4) break;
+    }
+    return VB.shuffleWords(choices);
+  }
+
+  function health(name, value) {
+    return h('div', { className: 'duel-health' },
+      h('div', null, h('strong', null, name), h('span', null, value + '/100')),
+      h('div', { className: 'duel-gauge', role: 'meter', 'aria-label': 'Máu của ' + name,
+        'aria-valuenow': value, 'aria-valuemin': 0, 'aria-valuemax': 100 },
+        h('div', { style: { width: value + '%' } })));
+  }
+
+  function Fighter({ look, enemy, attack, hit, lost, winner, special, amount }) {
+    const pose = lost ? 'lost' : winner ? 'victory' : attack ? 'attack' : hit ? 'hit' : '';
+    return h('div', { className: enemy ? 'duel-enemy' : 'duel-hero' },
+      look ? h(VB.Chibi, { look, pose, flip: enemy }) : h('img', { src: './src/art/' + (enemy ? 'ember' : 'sprout') + '.svg',
+        alt: '', draggable: false, className: pose }),
+      hit && !lost && !winner && h('b', { className: special ? 'critical' : '' }, '−' + amount));
+  }
+
+  VB.BattleStage = function BattleStage({ left, right, winner, finished, children }) {
+    function fighter(side, player, opponent) {
+      return h(Fighter, {
+        look: player.look, enemy: side === 'guest', winner: finished && winner === side,
+        lost: finished && winner && winner !== side, attack: !!player.attack,
+        hit: !!opponent.attack, special: opponent.special, amount: opponent.attack,
+      });
+    }
+    return h('div', { className: 'duel-stage vb-tile-dark' },
+      h('div', { className: 'duel-hud' }, health(left.name, left.hp),
+        h(VB.Icon, { name: 'swords', size: 28 }), health(right.name, right.hp)),
+      h('div', { className: 'duel-scene', 'aria-hidden': true },
+        fighter('host', left, right), fighter('guest', right, left),
+        [left, right].map((player, i) => !finished && !!player.attack &&
+          h('i', { key: i, className: 'duel-shot ' + (i ? 'back' : 'out') + ' ' + VB.shotStyle(player.look) + (player.special ? ' power' : '') }))),
+      h('div', { className: 'duel-ribbon' }, children));
+  };
+
+  VB.Duel = function Duel({ roomState, soundEnabled, elapsedMs, remainingMs, onProgress,
+    onFinishAll, onRematch, onLeave }) {
+    const { words, players, settings } = roomState;
+    const me = players.host;
+    const finished = roomState.status === 'finished';
+    const [turn, setTurn] = React.useState(null);
+    const lock = React.useRef(false);
+    const timer = React.useRef(null);
+    const index = turn ? turn.index : me.currentIndex;
+    const word = words[index];
+    const answers = React.useMemo(() => word ? optionsFor(word, words) : [], [word, words]);
+    const correct = turn?.right;
+    const { combo = 0, best = 0, dealt = 0, taken = 0 } = me.duel || {};
+    const capacity = Math.ceil(words.length * 0.65);
+    const hp = hits => Math.max(0, Math.ceil(100 * (capacity - hits) / capacity));
+    const mine = hp(taken);
+    const theirs = hp(dealt);
+    const won = mine > theirs;
+    const tied = mine === theirs;
+    React.useEffect(() => () => clearTimeout(timer.current), [finished]);
+
+    function answer(choice) {
+      if (lock.current || finished || !word || !choice) return;
+      lock.current = true;
+      const right = choice === word.vi;
+      const chain = right ? combo + 1 : 0;
+      const special = right && chain % 3 === 0;
+      const power = special ? 2 : 1;
+      const points = right ? 10 * power : 0;
+      const duel = {
+        combo: chain, best: Math.max(chain, best),
+        dealt: dealt + (right ? power : 0), taken: taken + (right ? 0 : 1),
+      };
+      const update = {
+        duel, score: me.score + points, currentIndex: index + 1,
+        correctKeystrokes: me.correctKeystrokes + Number(right),
+        mistakes: me.mistakes + Number(!right),
+        struggledWordIds: right ? me.struggledWordIds : [...me.struggledWordIds, word.id],
+      };
+      const end = update.currentIndex >= words.length || duel.dealt >= capacity || duel.taken >= capacity;
+      if (soundEnabled && right) VB.playCorrect();
+      setTurn({ choice, right, index, special, points,
+        damage: right ? theirs - hp(duel.dealt) : mine - hp(duel.taken) });
+      onProgress(update);
+      timer.current = setTimeout(() => {
+        if (end) onFinishAll(update);
+        else {
+          setTurn(null);
+          lock.current = false;
+        }
+      }, right ? 950 : 1550);
+    }
+
+    React.useEffect(() => {
+      if (finished || turn) return;
+      function shortcuts(e) {
+        if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || !/^[1-4]$/.test(e.key)) return;
+        answer(answers[Number(e.key) - 1]);
+      }
+      window.addEventListener('keydown', shortcuts);
+      return () => window.removeEventListener('keydown', shortcuts);
+    }, [answers, turn, finished, soundEnabled]);
+
+    const time = settings.timeLimitSec ? remainingMs : Math.floor(elapsedMs / 1000) * 1000;
+    if (finished) return h(VB.ResultsScreen, { roomState, role: 'host', onRematch, onLeaveRoom: onLeave,
+      arenaResult: { winner: tied ? null : won ? 'host' : 'guest', mine, theirs } });
+    const message = turn ? (correct ? (turn.special ? 'Đòn đặc biệt · +20 điểm' : 'Tấn công · +10 điểm')
+        : 'Quỷ Lửa phản công') : 'Chọn nghĩa đúng để tấn công';
+
+    return h('section', { className: 'duel' },
+      h('div', { className: 'duel-title' },
+        h('h1', null, h(VB.Icon, { name: 'swords', size: 26 }), VB.modeTitles.arena),
+        h('span', { role: 'timer' }, h(VB.Icon, { name: 'clock' }),
+          settings.timeLimitSec ? 'Còn ' : '', VB.formatClock(time))),
+      h(VB.BattleStage, {
+          finished, winner: tied ? null : won ? 'host' : 'guest',
+          left: { look: me.look, name: me.name || 'Bạn', hp: mine, attack: correct && turn.damage, special: turn?.special },
+          right: { name: 'Quỷ Lửa', hp: theirs, attack: !correct && turn?.damage },
+        },
+          h('span', null, 'Câu ', h('b', null, (index + 1) + '/' + words.length)),
+          h('span', null, 'Điểm ', h('b', null, me.score)),
+          h('span', null, 'Combo ', h('b', null, '×' + combo))),
+      h('div', { className: 'vb-tile duel-question' },
+          h('p', { role: 'status' }, message),
+          h('h2', { lang: 'en' }, word.en, h('button', { type: 'button', 'aria-label': 'Nghe phát âm',
+            onClick: () => VB.speakEnglish(word.en) }, h(VB.Icon, { name: 'volume2', size: 22 }))),
+          h('div', { className: 'duel-options' }, answers.map((choice, i) => {
+            const state = turn && (choice === word.vi ? 'right' : choice === turn.choice ? 'wrong' : '');
+            return h('button', { key: i, type: 'button', className: state || '',
+              'aria-disabled': !!turn, 'aria-keyshortcuts': String(i + 1), onClick: () => answer(choice) },
+              h('kbd', null, i + 1), choice,
+              state && h(VB.Icon, { name: state === 'right' ? 'checkCircle' : 'xCircle', size: 22 }));
+          })),
+          h('small', null, turn && !correct ? word.en + ' — ' + word.vi :
+            'Bấm đáp án hoặc nhấn phím 1–4. Cứ 3 câu đúng liên tiếp, sát thương tăng gấp đôi.'))
+    );
+  };
+})(window);

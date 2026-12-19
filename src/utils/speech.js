@@ -2,6 +2,7 @@
   const VB = (global.VB = global.VB || {});
 
   let cachedVoices = [];
+  let currentSpeech;
 
   function loadVoices() {
     if (!('speechSynthesis' in global)) return [];
@@ -42,6 +43,8 @@
   VB.stopSpeech = function stopSpeech() {
     if (!VB.isSpeechSupported()) return;
     try {
+      currentSpeech = null;
+      VB.duckMusic(false);
       global.speechSynthesis.cancel();
     } catch (_) {
       // Ignore
@@ -52,13 +55,23 @@
     if (!text || !VB.isSpeechSupported()) return false;
     const opts = options || {};
     try {
-      global.speechSynthesis.cancel();
+      VB.stopSpeech();
       const utterance = new global.SpeechSynthesisUtterance(String(text));
       utterance.lang = 'en-US';
       utterance.rate = typeof opts.rate === 'number' ? opts.rate : 0.94;
       utterance.pitch = typeof opts.pitch === 'number' ? opts.pitch : 1.0;
       const voice = pickEnglishVoice();
       if (voice) utterance.voice = voice;
+      currentSpeech = utterance;
+      utterance.onstart = () => {
+        if (currentSpeech === utterance) VB.duckMusic(true);
+      };
+      utterance.onend = utterance.onerror = () => {
+        if (currentSpeech === utterance) {
+          currentSpeech = null;
+          VB.duckMusic(false);
+        }
+      };
       global.speechSynthesis.speak(utterance);
       return true;
     } catch (_) {

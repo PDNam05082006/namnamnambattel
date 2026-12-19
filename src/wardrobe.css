@@ -1,0 +1,151 @@
+.closet-open, .closet button, .closet-head, .closet-foot, .closet-colors, .closet-preview-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.closet-open { font-size: 14px; padding: 0 12px 0 6px; }
+.closet-open .chibi { width: 40px; height: 40px; }
+.closet {
+  margin: auto;
+  width: min(1000px, 96vw);
+  max-width: 100%;
+  max-height: 96dvh;
+  padding: 22px;
+  border: 1.5px solid var(--border-main);
+  border-radius: 24px;
+  background: var(--bg-page);
+  color: var(--text-main);
+  overflow-y: auto;
+}
+.closet::backdrop { background: rgb(18 48 27 / 65%); }
+body:has(.closet[open]) { overflow: hidden; }
+.closet button { min-height: 44px; min-width: 44px; cursor: pointer; font-weight: 700; font-size: 14px; }
+.closet-head, .closet-foot { gap: 16px; }
+.closet h1 { margin-right: auto; font-weight: 700; font-size: 28px; letter-spacing: -.04em; }
+.closet-body { margin: 16px 0; display: grid; gap: 12px; grid-template-columns: 2fr 3fr; }
+.closet-preview { overflow: hidden; text-align: center; display: flex; flex-direction: column; }
+.closet-preview h2 { font-size: 21px; padding: 14px; font-weight: 700; }
+.closet .closet-stage { min-height: 330px; height: auto; flex: 1; background-position: center bottom; }
+.closet-stage::before {
+  content: '';
+  position: absolute;
+  left: 24%; bottom: 10%; width: 50%; height: 8%;
+  border-radius: 50%; background: var(--text-muted);
+}
+.closet .closet-stage .chibi { position: absolute; width: 84%; left: 8%; bottom: 12%; height: 82%; }
+.closet-preview-controls { gap: 18px; padding: 14px; }
+.closet-preview-controls button { padding: 0 12px; }
+.closet-preview button:focus-visible { outline-color: var(--text-on-dark); }
+.closet-options { padding: 16px; min-width: 0; }
+.closet-tabs { display: flex; gap: 4px; justify-content: space-between; flex-wrap: wrap; }
+.closet-tabs button { border-radius: 12px; padding: 0 8px; }
+.closet-tabs [aria-pressed=true] { background: var(--bg-accent-dark); color: var(--text-on-dark); }
+.closet-tabs [aria-pressed=false]:hover { background: var(--bg-page); }
+.closet-variant {
+  display: flex;
+  gap: 4px;
+  border-radius: 14px;
+  padding: 3px;
+  margin-top: 12px;
+  background: var(--bg-page);
+}
+.closet-variant button { flex: 1; border-radius: 11px; }
+.closet-variant [aria-pressed=true] { color: var(--text-on-dark); background: var(--bg-accent-dark); }
+.closet-items { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin: 16px 0; }
+.closet-items button {
+  position: relative; flex-direction: column; padding: 10px 4px;
+  border: 1.5px solid var(--border-main); border-radius: 16px;
+  min-height: 142px;
+}
+.closet-items button[aria-pressed=true] { background: var(--bg-page); outline: 2px solid var(--border-main); outline-offset: -2px; }
+.closet-items button:hover { background-color: var(--bg-correct); }
+.closet-items button:focus-visible { outline-offset: 2px; outline-width: 3px; }
+.closet-items .chibi { width: 100%; height: 100px; }
+.closet-items .closet-check { position: absolute; right: 6px; top: 7px; }
+.closet-colors { gap: 0; flex-wrap: wrap; justify-content: flex-start; }
+.closet-colors strong { margin-right: auto; font-size: 14px; }
+.closet-colors i { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--border-main); }
+.closet-colors [aria-pressed=true] i { outline: 2px solid var(--border-main); outline-offset: 2px; }
+.closet-foot { justify-content: space-between; font-size: 14px; }
+.closet-foot .vb-btn-primary { min-height: 48px; padding: 0 20px; }
+.duel-scene .chibi { width: 100%; height: 100%; transform-origin: 50% 96%; }
+.duel-scene .chibi.lost { transform: rotate(15deg) scale(.78); }
+.chibi.attack .chibi-weapon { transform-origin: 211px 220px; animation: chibi-swing 240ms ease-out; }
+.chibi.attack[data-hero="1"] { animation-name: chibi-dash; }
+.chibi.attack[data-hero="2"], .chibi.attack[data-hero="4"] { animation-name: chibi-leap; }
+.chibi.attack[data-hero="3"], .chibi.attack[data-hero="5"] { animation-name: chibi-charge; }
+.chibi.victory .chibi-weapon { transform-origin: 211px 220px; transform: rotate(-22deg); }
+.chibi.victory[data-hero="2"], .chibi.victory[data-hero="5"] { animation-name: chibi-leap; }
+@keyframes chibi-dash { 20% { transform: scaleY(.85); } 60% { transform: translateX(var(--step,20%)) skewX(-8deg); } }
+@keyframes chibi-leap { 50% { transform: translate(var(--step,10%), -12%) rotate(6deg); } }
+@keyframes chibi-charge { 25% { transform: scale(.92); } 55% { transform: translateX(var(--step,12%)) scale(1.06); } }
+@keyframes chibi-swing { 25% { transform: rotate(-38deg); } 60% { transform: rotate(54deg); } }
+.closet-items .duel-shot { position: static; width: 70%; height: 70px; animation: none; border-radius: 12px; }
+.duel-shot.wind { background: #249e85; clip-path: polygon(0 40%,55% 0,38% 39%,100% 20%,49% 100%,59% 60%,6% 90%,24% 46%); }
+.duel-shot.fire { background: #ed6042; clip-path: polygon(0 0,57% 32%,39% 2%,85% 19%,100% 50%,88% 81%,47% 100%,62% 72%,5% 96%,40% 55%); }
+.duel-shot.frost { background: #579de5; clip-path: polygon(2% 47%,38% 36%,30% 0,65% 29%,76% 7%,100% 48%,75% 93%,63% 69%,29% 100%,39% 62%); }
+.duel-shot.star { background: #ffa52f; clip-path: polygon(0 50%,52% 35%,64% 2%,75% 33%,100% 38%,82% 60%,86% 96%,62% 77%,37% 96%,45% 62%); }
+.closet-stage .duel-shot { width: 26%; height: 18%; animation: wardrobe-bolt 250ms ease-out 110ms both; }
+@keyframes wardrobe-bolt { 0% { left: 57%; opacity: 0; } 30%,80% { opacity: 1; } 100% { left: 93%; opacity: 0; } }
+@media (max-width: 900px) {
+  .closet { padding: 14px; }
+  .closet-body { grid-template-columns: 36% 1fr; }
+  .closet-preview-controls { gap: 4px; flex-wrap: wrap; }
+  .closet-preview-controls button { padding: 0 8px; }
+  .closet-tabs button { font-size: 13px; }
+  .closet-options { padding: 12px; }
+}
+@media (max-width: 720px) {
+  .closet-open { padding: 0 9px 0 4px; gap: 4px; font-size: 13px; }
+  .closet-open .chibi { width: 34px; height: 34px; }
+  .closet { width: 100%; max-height: 100dvh; border-radius: 14px; padding: 10px; }
+  .closet-head { gap: 8px; }
+  .closet-head h1 { font-size: 21px; }
+  .closet-body { grid-template-columns: minmax(0,1fr); gap: 8px; margin: 8px 0; }
+  .closet-preview h2 { display: none; }
+  .closet .closet-stage { min-height: clamp(138px,21dvh,190px); }
+  .closet-preview-controls { padding: 6px; gap: 20px; }
+  .closet-options { padding: 8px; }
+  .closet-items { gap: 6px; margin: 8px 0; }
+  .closet-items button { font-size: 12px; min-height: 96px; gap: 2px; padding: 6px 2px; border-radius: 12px; }
+  .closet-items .chibi { height: 66px; }
+  .closet-items .closet-check { width: 14px; right: 3px; top: 2px; }
+  .closet-tabs { gap: 0; justify-content: center; }
+  .closet-tabs button { padding: 0 7px; flex: 1 0 30%; }
+  .closet-colors { justify-content: center; }
+  .closet-colors strong { width: 100%; text-align: center; }
+  .closet-foot { flex-direction: column; gap: 6px; text-align: center; position: sticky; bottom: -10px; background: var(--bg-page); padding: 8px 0; }
+  .closet-foot button { width: 100%; }
+}
+@media (max-width: 448px) {
+  header:has(.closet-open) > div { padding-inline: 10px; gap: 6px; }
+  header:has(.closet-open) > div > div:first-child > div { display: none; }
+  header:has(.closet-open) > div > div:first-child span { font-size: 16px; }
+}
+@media (max-width: 350px) {
+  .closet-open .chibi { display: none; }
+  .closet-open { padding-inline: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .closet-stage .duel-shot { display: none; }
+  .closet-items .duel-shot { display: block; }
+  .chibi.attack .chibi-weapon, .chibi.attack, .chibi.victory { animation: none !important; }
+}
+
+.closet-gear { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
+.closet-gear button { min-height: 108px; font-size: 13px; padding: 6px 2px; gap: 4px; }
+.closet-gear .chibi { height: 74px; }
+.duel-shot.bolt { background: #eaa408; clip-path: polygon(43% 0,95% 0,54% 40%,90% 40%,10% 100%,37% 55%,5% 55%); }
+.duel-shot.leaf { background: #65ae35; clip-path: polygon(5% 96%,17% 77%,12% 52%,19% 32%,36% 19%,95% 4%,86% 54%,71% 75%,54% 83%,28% 82%,76% 26%); }
+.duel-shot.shuriken { background: #576694; clip-path: polygon(0 5%,47% 29%,95% 0,70% 47%,100% 95%,52% 70%,5% 100%,29% 52%); }
+.duel-shot.moon { background: #9674ea; clip-path: polygon(30% 0,60% 4%,81% 16%,92% 35%,92% 65%,81% 84%,60% 96%,30% 100%,8% 90%,38% 84%,55% 68%,59% 50%,55% 32%,38% 16%,8% 10%); }
+.duel-shot.heart { background: #ef5283; clip-path: polygon(50% 23%,65% 7%,84% 7%,98% 24%,98% 46%,90% 60%,50% 98%,10% 60%,2% 46%,2% 24%,16% 7%,35% 7%); }
+.duel-shot.feather { background: #25bfc2; clip-path: polygon(2% 98%,26% 61%,24% 39%,47% 13%,50% 32%,59% 9%,96% 0,86% 41%,60% 49%,78% 52%,60% 71%,34% 73%,69% 29%); }
+.duel-shot.wave { background: #237bd9; clip-path: polygon(0 84%,21% 64%,40% 21%,61% 7%,82% 10%,100% 42%,78% 33%,66% 46%,71% 68%,99% 81%,73% 96%,44% 87%,25% 99%); }
+.duel-shot.bat { background: #643fa4; clip-path: polygon(0 8%,34% 35%,39% 11%,50% 27%,61% 11%,66% 35%,100% 8%,90% 65%,72% 58%,50% 98%,28% 58%,10% 65%); }
+@media (max-width: 900px) {
+  .closet-gear { grid-template-columns: repeat(3,minmax(0,1fr)); max-height: min(222px,30dvh); overflow-y: auto; padding: 4px; gap: 6px; }
+  .closet-gear button { min-height: 94px; font-size: 12px; }
+  .closet-gear .chibi, .closet-gear .duel-shot { height: 60px; }
+}

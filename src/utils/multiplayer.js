@@ -116,7 +116,8 @@
     sourceWords,
   }) {
     const cleanSettings = {
-      mode: (settings && settings.mode) || 'speed_typing',
+      mode: settings?.mode && settings.mode !== 'speed_typing' ? settings.mode : 'arena',
+      duelLanguage: settings?.duelLanguage === 'vi' ? 'vi' : 'en',
       wordLimit: settings && settings.wordLimit !== undefined ? settings.wordLimit : 15,
       shuffle: settings && typeof settings.shuffle === 'boolean' ? settings.shuffle : true,
       autoAdvance: settings && typeof settings.autoAdvance === 'boolean' ? settings.autoAdvance : true,

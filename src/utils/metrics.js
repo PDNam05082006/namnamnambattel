@@ -87,6 +87,38 @@
     }
   };
 
+  VB.getOverallSoloBest = function getOverallSoloBest() {
+    try {
+      const raw = global.localStorage.getItem(SOLO_RECORDS_KEY);
+      if (!raw) return null;
+      const map = JSON.parse(raw);
+      const entries = Object.values(map || {});
+      if (!entries.length) return null;
+      let bestWpm = 0;
+      let bestAccuracy = 0;
+      let bestCombo = 0;
+      entries.forEach((rec) => {
+        if (rec && (rec.bestWpm || 0) > bestWpm) bestWpm = rec.bestWpm || 0;
+        if (rec && (rec.bestAccuracy || 0) > bestAccuracy) bestAccuracy = rec.bestAccuracy || 0;
+        if (rec && (rec.bestCombo || 0) > bestCombo) bestCombo = rec.bestCombo || 0;
+      });
+      return { bestWpm, bestAccuracy, bestCombo };
+    } catch (_) {
+      return null;
+    }
+  };
+
+  VB.longestCombo = function (player, words) {
+    if (player.duel) return player.duel.best;
+    const missed = new Set(player.struggledWordIds);
+    let best = 0, run = 0;
+    for (const word of words.slice(0, player.currentIndex || 0)) {
+      run = missed.has(word.id) ? 0 : run + 1;
+      best = Math.max(best, run);
+    }
+    return best;
+  };
+
   VB.updateSoloPersonalBest = function updateSoloPersonalBest(setKey, stats) {
     if (!setKey || !stats) return { record: null, isNewRecord: false };
     try {
@@ -105,20 +137,16 @@
           elapsedMs > 0 &&
           (!prev.bestElapsedMs || elapsedMs < prev.bestElapsedMs));
 
-      const nextRecord = isBetter
-        ? {
-            bestScore: score,
-            bestWpm: wpm,
-            bestAccuracy: accuracy,
-            bestElapsedMs: elapsedMs,
-            updatedAt: Date.now(),
-          }
-        : prev;
-
-      if (isBetter) {
-        map[setKey] = nextRecord;
-        global.localStorage.setItem(SOLO_RECORDS_KEY, JSON.stringify(map));
-      }
+      const nextRecord = {
+        bestScore: isBetter ? score : prev.bestScore,
+        bestElapsedMs: isBetter ? elapsedMs : prev.bestElapsedMs,
+        bestWpm: Math.max(wpm, prev?.bestWpm || 0),
+        bestAccuracy: Math.max(accuracy, prev?.bestAccuracy || 0),
+        bestCombo: Math.max(stats.combo || 0, prev?.bestCombo || 0),
+        updatedAt: isBetter ? Date.now() : prev.updatedAt,
+      };
+      map[setKey] = nextRecord;
+      global.localStorage.setItem(SOLO_RECORDS_KEY, JSON.stringify(map));
 
       return {
         record: nextRecord,

@@ -35,7 +35,7 @@
     const correct = Math.max(0, correctKeystrokes || 0);
     const err = Math.max(0, mistakes || 0);
     const total = correct + err;
-    if (total === 0) return 100;
+    if (total === 0) return null;
     return Math.max(0, Math.min(100, Math.round((correct / total) * 100)));
   };
 
@@ -176,7 +176,7 @@
     // Equal score & time: compare accuracy
     const hAcc = VB.calculateAccuracy(host && host.correctKeystrokes, host && host.mistakes);
     const gAcc = VB.calculateAccuracy(guest && guest.correctKeystrokes, guest && guest.mistakes);
-    if (hAcc !== gAcc) {
+    if ((hAcc ?? 0) !== (gAcc ?? 0)) {
       return { winner: hAcc > gAcc ? 'host' : 'guest', reason: 'accuracy' };
     }
 

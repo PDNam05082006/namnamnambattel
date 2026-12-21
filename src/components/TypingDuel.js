@@ -114,7 +114,7 @@
             onKeyDown: e => {
               if (e.key === 'Enter' && !composing.current && !e.nativeEvent.isComposing && e.keyCode !== 229 && !locked.current) {
                 e.preventDefault();
-                if (typed.trim()) onWrong(word.id);
+                if (typed.trim()) onWrong(word,typed);
                 setWrong(true);
                 input.current?.select();
               }
@@ -142,6 +142,7 @@
     const winner = leaver ? (leaver === role ? opponent : role)
       : host.hp === guest.hp ? null : host.hp > guest.hp ? 'host' : 'guest';
     const mistakes = React.useRef(new Set());
+    const answers=React.useRef({});
     const time = settings.timeLimitSec ? remainingMs : Math.floor(elapsedMs / 1000) * 1000;
 
     React.useEffect(() => {
@@ -149,7 +150,7 @@
     }, [round, resolved]);
 
     if (finished) return h(VB.ResultsScreen, { roomState, role, onRematch, onLeaveRoom: onLeave,
-      arenaResult: { winner, mine: mine.hp, theirs: other.hp, mistakes: mistakes.current } });
+      arenaResult: { winner, mine: mine.hp, theirs: other.hp, mistakes: mistakes.current, answers:answers.current } });
 
     function player(side) {
       const label = players[side].name;
@@ -168,6 +169,9 @@
       h(TypingRound, { key: round, word: words[round], round, role,
         match: matchSeq, mine, other, resolved, onAnswer,
         language: settings.duelLanguage || 'en', skips: battle.skips || [],
-        onWrong: id => mistakes.current.add(id) }));
+        onWrong: (word,text) => {
+          mistakes.current.add(word.id);
+          answers.current[word.id]={text,answer:VB.grade(word,text,settings.duelLanguage==='vi',true,words).answer};
+        } }));
   };
 })(window);

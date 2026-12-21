@@ -1,0 +1,308 @@
+[
+  {
+    "id": "start_1",
+    "en": "office",
+    "vi": "văn phòng",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_2",
+    "en": "desk",
+    "vi": "bàn làm việc",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_3",
+    "en": "chair",
+    "vi": "ghế",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_4",
+    "en": "pen",
+    "vi": "bút mực",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_5",
+    "en": "paper",
+    "vi": "giấy",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_6",
+    "en": "printer",
+    "vi": "máy in",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_7",
+    "en": "folder",
+    "vi": "thư mục",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_8",
+    "en": "meeting",
+    "vi": "cuộc họp",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_9",
+    "en": "manager",
+    "vi": "quản lý",
+    "acceptedMeanings": [
+      "người quản lý"
+    ]
+  },
+  {
+    "id": "start_10",
+    "en": "employee",
+    "vi": "nhân viên",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_11",
+    "en": "customer",
+    "vi": "khách hàng",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_12",
+    "en": "shop",
+    "vi": "cửa hàng",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_13",
+    "en": "price",
+    "vi": "giá",
+    "acceptedMeanings": [
+      "giá cả"
+    ]
+  },
+  {
+    "id": "start_14",
+    "en": "cash",
+    "vi": "tiền mặt",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_15",
+    "en": "receipt",
+    "vi": "biên lai",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_16",
+    "en": "ticket",
+    "vi": "vé",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_17",
+    "en": "train",
+    "vi": "tàu hỏa",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_18",
+    "en": "flight",
+    "vi": "chuyến bay",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_19",
+    "en": "airport",
+    "vi": "sân bay",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_20",
+    "en": "hotel",
+    "vi": "khách sạn",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_21",
+    "en": "room",
+    "vi": "phòng",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_22",
+    "en": "lunch",
+    "vi": "bữa trưa",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_23",
+    "en": "breakfast",
+    "vi": "bữa sáng",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_24",
+    "en": "dinner",
+    "vi": "bữa tối",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_25",
+    "en": "menu",
+    "vi": "thực đơn",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_26",
+    "en": "water",
+    "vi": "nước",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_27",
+    "en": "coffee",
+    "vi": "cà phê",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_28",
+    "en": "street",
+    "vi": "đường phố",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_29",
+    "en": "station",
+    "vi": "nhà ga",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_30",
+    "en": "bus",
+    "vi": "xe buýt",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_31",
+    "en": "taxi",
+    "vi": "xe taxi",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_32",
+    "en": "driver",
+    "vi": "tài xế",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_33",
+    "en": "door",
+    "vi": "cửa ra vào",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_34",
+    "en": "window",
+    "vi": "cửa sổ",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_35",
+    "en": "floor",
+    "vi": "sàn nhà",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_36",
+    "en": "elevator",
+    "vi": "thang máy",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_37",
+    "en": "building",
+    "vi": "tòa nhà",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_38",
+    "en": "address",
+    "vi": "địa chỉ",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_39",
+    "en": "phone",
+    "vi": "điện thoại",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_40",
+    "en": "email",
+    "vi": "thư điện tử",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_41",
+    "en": "message",
+    "vi": "tin nhắn",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_42",
+    "en": "letter",
+    "vi": "lá thư",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_43",
+    "en": "package",
+    "vi": "bưu kiện",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_44",
+    "en": "date",
+    "vi": "ngày tháng",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_45",
+    "en": "week",
+    "vi": "tuần",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_46",
+    "en": "morning",
+    "vi": "buổi sáng",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_47",
+    "en": "evening",
+    "vi": "buổi tối",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_48",
+    "en": "open",
+    "vi": "mở",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_49",
+    "en": "close",
+    "vi": "đóng",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "start_50",
+    "en": "wait",
+    "vi": "chờ",
+    "acceptedMeanings": [
+      "đợi"
+    ]
+  }
+]

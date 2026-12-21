@@ -73,7 +73,7 @@
       device: device || 'desktop',
       connected: Boolean(connected),
       ready: Boolean(connected),
-      score: 0,
+      score: 0, correctCount: 0, keyErrors: 0, errors: {}, selfAccepted: false,
       currentIndex: 0,
       finishedAt: null,
       elapsedMs: 0,
@@ -92,7 +92,7 @@
   VB.resetPlayerMatchStats = function resetPlayerMatchStats(player) {
     return {
       ...player,
-      score: 0,
+      score: 0, correctCount: 0, keyErrors: 0, errors: {}, selfAccepted: false,
       currentIndex: 0,
       finishedAt: null,
       elapsedMs: 0,

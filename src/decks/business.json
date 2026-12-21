@@ -1,0 +1,322 @@
+[
+  {
+    "id": "business_1",
+    "en": "collaborate",
+    "vi": "hợp tác",
+    "acceptedMeanings": [
+      "cộng tác"
+    ],
+    "phonetic": "/kəˈlæbəreɪt/",
+    "partOfSpeech": "verb",
+    "example": "Our teams collaborate on new products.",
+    "translation": "Các nhóm của chúng tôi hợp tác phát triển sản phẩm mới."
+  },
+  {
+    "id": "business_2",
+    "en": "improve",
+    "vi": "cải thiện",
+    "acceptedMeanings": [
+      "làm tốt hơn"
+    ]
+  },
+  {
+    "id": "business_3",
+    "en": "negotiate",
+    "vi": "đàm phán",
+    "acceptedMeanings": [
+      "thương lượng"
+    ]
+  },
+  {
+    "id": "business_4",
+    "en": "invoice",
+    "vi": "hóa đơn",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_5",
+    "en": "shipment",
+    "vi": "lô hàng",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_6",
+    "en": "inventory",
+    "vi": "hàng tồn kho",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_7",
+    "en": "warehouse",
+    "vi": "nhà kho",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_8",
+    "en": "supplier",
+    "vi": "nhà cung cấp",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_9",
+    "en": "revenue",
+    "vi": "doanh thu",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_10",
+    "en": "profit",
+    "vi": "lợi nhuận",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_11",
+    "en": "expense",
+    "vi": "chi phí",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_12",
+    "en": "budget",
+    "vi": "ngân sách",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_13",
+    "en": "forecast",
+    "vi": "dự báo",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_14",
+    "en": "quarterly",
+    "vi": "hàng quý",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_15",
+    "en": "annual",
+    "vi": "hàng năm",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_16",
+    "en": "merger",
+    "vi": "sự sáp nhập",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_17",
+    "en": "acquisition",
+    "vi": "sự mua lại",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_18",
+    "en": "branch",
+    "vi": "chi nhánh",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_19",
+    "en": "headquarters",
+    "vi": "trụ sở chính",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_20",
+    "en": "subsidiary",
+    "vi": "công ty con",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_21",
+    "en": "vacancy",
+    "vi": "vị trí còn trống",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_22",
+    "en": "applicant",
+    "vi": "ứng viên",
+    "acceptedMeanings": [
+      "người ứng tuyển"
+    ]
+  },
+  {
+    "id": "business_23",
+    "en": "recruitment",
+    "vi": "tuyển dụng",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_24",
+    "en": "interview",
+    "vi": "phỏng vấn",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_25",
+    "en": "qualification",
+    "vi": "trình độ chuyên môn",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_26",
+    "en": "promotion",
+    "vi": "sự thăng chức",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_27",
+    "en": "salary",
+    "vi": "lương",
+    "acceptedMeanings": [
+      "tiền lương"
+    ]
+  },
+  {
+    "id": "business_28",
+    "en": "overtime",
+    "vi": "làm thêm giờ",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_29",
+    "en": "reimburse",
+    "vi": "hoàn trả chi phí",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_30",
+    "en": "resign",
+    "vi": "từ chức",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_31",
+    "en": "retirement",
+    "vi": "sự nghỉ hưu",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_32",
+    "en": "supervisor",
+    "vi": "người giám sát",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_33",
+    "en": "department",
+    "vi": "phòng ban",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_34",
+    "en": "conference",
+    "vi": "hội nghị",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_35",
+    "en": "agenda",
+    "vi": "chương trình nghị sự",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_36",
+    "en": "venue",
+    "vi": "địa điểm tổ chức",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_37",
+    "en": "postpone",
+    "vi": "hoãn",
+    "acceptedMeanings": [
+      "trì hoãn"
+    ]
+  },
+  {
+    "id": "business_38",
+    "en": "confirm",
+    "vi": "xác nhận",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_39",
+    "en": "reservation",
+    "vi": "đặt chỗ",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_40",
+    "en": "itinerary",
+    "vi": "lịch trình chuyến đi",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_41",
+    "en": "departure",
+    "vi": "sự khởi hành",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_42",
+    "en": "destination",
+    "vi": "điểm đến",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_43",
+    "en": "luggage",
+    "vi": "hành lý",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_44",
+    "en": "maintenance",
+    "vi": "bảo trì",
+    "acceptedMeanings": [
+      "bảo dưỡng"
+    ]
+  },
+  {
+    "id": "business_45",
+    "en": "warranty",
+    "vi": "bảo hành",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_46",
+    "en": "refund",
+    "vi": "hoàn tiền",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_47",
+    "en": "discount",
+    "vi": "giảm giá",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_48",
+    "en": "complaint",
+    "vi": "lời phàn nàn",
+    "acceptedMeanings": [
+      "khiếu nại"
+    ]
+  },
+  {
+    "id": "business_49",
+    "en": "contract",
+    "vi": "hợp đồng",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "business_50",
+    "en": "deadline",
+    "vi": "hạn chót",
+    "acceptedMeanings": []
+  }
+]

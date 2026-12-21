@@ -19,6 +19,7 @@
         h('h1', { id: 'home-title' }, 'Chọn chế độ chơi'),
         h('button', { type: 'button', className: 'vb-btn-secondary', onClick: onDemo },
           h(VB.Icon, { name: 'swords', size: 21 }), 'Chơi thử đấu trường')),
+      h(VB.ReviewHistory),
       h('div', { className: 'vb-modes' },
         h('section', { className: 'vb-tile-dark vb-tile-enter vb-solo' },
           h('div', { className: 'vb-keys', 'aria-hidden': true },
@@ -120,17 +121,21 @@
       if (VB.savePrefs) VB.savePrefs(patch);
     }
 
+    const [custom,setCustom]=useState(()=>wordLimit!=='all'&&![5,10,15,20,30,50,100].includes(wordLimit));
     function handleWordsLoaded(newWords, meta) {
-      setWords(newWords);
+      setCustom(wordLimit!=='all'&&wordLimit<=newWords.length&&![5,10,15,20,30,50,100].includes(wordLimit));
+      const deck=JSON.stringify([meta?.fileName,meta?.sheetName]);
+      setWords(newWords.map(w=>({...w,deck})));
       setFileMeta(meta);
       setHostError('');
-      if (newWords.length > 0 && newWords.length <= 10 && wordLimit === 15) {
+      if (newWords.length && (!wordLimit || wordLimit > newWords.length)) {
         setWordLimit('all');
       }
     }
 
     function handleRemoveWord(idx) {
       setWords((prev) => prev.filter((_, i) => i !== idx));
+      if(wordLimit!=='all' && wordLimit>=words.length){setWordLimit('all');setCustom(false);}
     }
 
     function handleSaveFirebase(e) {
@@ -159,7 +164,12 @@
         setHostError('Chọn tệp hoặc dùng bộ từ mẫu để bắt đầu.');
         return;
       }
+      if(wordLimit!=='all' && (!Number.isInteger(wordLimit)||wordLimit<1||wordLimit>words.length)){
+        setHostError('Chọn số nguyên từ 1 đến '+words.length+'.');return;
+      }
       setHostError('');
+      const personal=VB.readData('meanings',{});
+      const playWords=words.map(w=>VB.withMeanings(w,isSoloTab,personal));
       const currentSettings = {
         mode,
         duelLanguage,
@@ -177,14 +187,14 @@
       if (isSoloTab) {
         onStartSolo({
           playerName: cleanName,
-          sourceWords: words,
+          sourceWords: playWords,
           fileMeta,
           settings: currentSettings,
         });
       } else {
         onCreateRoom({
           hostName: cleanName,
-          sourceWords: words,
+          sourceWords: playWords,
           settings: currentSettings,
         });
       }
@@ -215,8 +225,10 @@
       { value: 10, label: '10 từ' },
       { value: 15, label: '15 từ' },
       { value: 20, label: '20 từ' },
+      ...[30,50,100].map(value=>({value,label:value+' từ'})),
+      {value:'custom',label:'Tùy chỉnh'},
       { value: 'all', label: words.length > 0 ? `Tất cả (${words.length})` : 'Tất cả' },
-    ];
+    ].filter(o=>!words.length||typeof o.value==='string'||o.value<=words.length);
 
     const isSoloTab = activeTab === 'solo';
     const isHostOrSolo = activeTab === 'host' || activeTab === 'solo';
@@ -278,9 +290,11 @@
           ),
           h('section', { className: 'vb-tile vb-tile-enter vb-deck' },
             h('h2', null, h(VB.Icon, { name: 'bookOpen', size: 22 }), 'Bộ từ vựng'),
-            h(VB.ExcelUploader, { words, fileMeta, onWordsLoaded: handleWordsLoaded, onRemoveWord: handleRemoveWord })
+            h(VB.Library,{choose:handleWordsLoaded}),
+            h(VB.ExcelUploader, { key:fileMeta?.library||'upload', words, fileMeta, onWordsLoaded: handleWordsLoaded, onRemoveWord: handleRemoveWord })
           )
         ),
+        words.length>0 && h(VB.MeaningEditor,{words,setWords,isSolo:isSoloTab}),
         h('section', { className: 'vb-tile vb-tile-enter vb-games' },
           h('h2', null, 'Chọn chế độ chơi'),
           h('div', { className: isSoloTab ? 'vb-choices duel-modes' : 'vb-choices' }, modes.map(([id, icon, title, description]) =>
@@ -297,23 +311,26 @@
             h('summary', null, h(VB.Icon, { name: 'settings' }), 'Tùy chỉnh ván chơi', h(VB.Icon, { name: 'chevronDown' })),
             h('div', { className: 'vb-pair' },
               h('label', null, 'Số từ mỗi ván',
-                h('select', { className: 'vb-input', value: wordLimit,
-                  onChange: e => setWordLimit(e.target.value === 'all' ? 'all' : Number(e.target.value)) },
-                  limitOptions.map(opt => h('option', { key: opt.value, value: opt.value }, opt.label)))),
+                h('select', { className: 'vb-input', value: custom?'custom':wordLimit,
+                  onChange: e => {const v=e.target.value;setCustom(v==='custom');setWordLimit(v==='custom'?1:v==='all'?'all':Number(v));} },
+                  limitOptions.map(opt => h('option', { key: opt.value, value: opt.value }, opt.label))),
+                custom&&h('input',{type:'number',className:'vb-input',min:1,max:words.length||100,step:1,required:true,
+                  'aria-label':'Số từ tùy chỉnh',value:wordLimit,onChange:e=>setWordLimit(e.target.value===''?'':Number(e.target.value))})),
               h('label', null, 'Thời gian',
                 h('select', { className: 'vb-input', value: timeLimitSec, onChange: e => setTimeLimitSec(Number(e.target.value)) },
                   [0, 120, 180, 300].map(sec => h('option', { key: sec, value: sec }, sec ? sec / 60 + ' phút' : 'Không giới hạn'))))
             ),
             toggle('Trộn thứ tự từ', shuffle, setShuffle),
             mode === 'speed_typing' && toggle('Tự chuyển từ khi gõ đúng', autoAdvance, setAutoAdvance),
-            mode === 'en_to_vi_meaning' && toggle('Chấp nhận câu trả lời không dấu hoặc khớp từ 80%', !strictVietnameseAccents, value => setStrictVietnameseAccents(!value))
+            mode === 'en_to_vi_meaning' && toggle('Cho phép gõ không dấu', !strictVietnameseAccents, value => setStrictVietnameseAccents(!value))
           ),
           h('details', null,
             h('summary', null, h(VB.Icon, { name: 'info' }), 'Xem luật chơi và cách tính điểm', h(VB.Icon, { name: 'chevronDown' })),
             !isSoloTab && h('p', null, 'Trong đấu trường, cả hai cùng dịch theo chiều chủ phòng chọn. Người gõ đúng trước ra đòn. Nếu hai đáp án đến cách nhau tối đa 120 mili giây, cả hai cùng đánh. Cứ 3 lượt đánh liên tiếp, sát thương tăng gấp đôi. Hết từ hoặc hết giờ, bên còn nhiều máu hơn thắng.'),
             isSoloTab && h('p', null, 'Đấu trường cộng 10 điểm cho mỗi đáp án đúng. Mỗi câu đúng thứ ba liên tiếp nhân đôi điểm và sát thương. Chọn sai sẽ bị phản công. Hết từ hoặc hết giờ, bên còn nhiều máu hơn thắng.'),
-            isSoloTab && h('p', null, 'Đua tốc độ gõ được 10 điểm mỗi từ. Gõ sai ký tự sẽ tính một lỗi.'),
+            isSoloTab && h('p', null, 'Đua tốc độ gõ được 10 điểm mỗi từ. Độ chính xác phím tính cả ký tự gõ sai đã sửa. Độ chính xác đáp án chỉ tính khi chốt, mỗi lần thêm, xóa hoặc thay một ký tự là một lỗi.'),
             h('p', null, 'Trí nhớ và Dịch nghĩa được 20 điểm nếu trả lời đúng ngay. Dùng 1, 2 hoặc từ 3 gợi ý trở lên sẽ còn lần lượt 10, 5 hoặc 2 điểm. Từ bỏ qua được lưu để ôn và không tính điểm.'),
+            h('p',null,'Độ chính xác = 100% × (1 − tổng lỗi / tổng độ dài). Mỗi cặp lấy độ dài chuỗi dài hơn. Ván dừng sớm, hết giờ, tự công nhận hoặc ôn tập không xét kỷ lục.'),
             h('p', null, 'Hết giờ, ván chơi kết thúc. Khi bằng điểm, người nhanh hơn thắng. Nếu thời gian ngang nhau, độ chính xác quyết định kết quả.')
           )
         )

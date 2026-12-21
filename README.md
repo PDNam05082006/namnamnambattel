@@ -1,4 +1,4 @@
-# VocabBattle — Đấu Trường Từ Vựng Tiếng Anh 2 Người
+# NamBattle — Đấu Trường Từ Vựng Tiếng Anh 2 Người
 
 Ứng dụng web thi đấu từ vựng tiếng Anh thời gian thực cho 2 người chơi trên **máy tính và điện thoại (kể cả khác mạng Wi-Fi / 4G / 5G)**, hỗ trợ nhập file Excel (`.xlsx`, `.xls`, `.csv`), phát âm `en-US` và 3 chế độ chơi đối kháng.
 

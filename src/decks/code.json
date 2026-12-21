@@ -1,0 +1,306 @@
+[
+  {
+    "id": "code_1",
+    "en": "variable",
+    "vi": "biến",
+    "acceptedMeanings": [
+      "biến số"
+    ]
+  },
+  {
+    "id": "code_2",
+    "en": "constant",
+    "vi": "hằng số",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_3",
+    "en": "function",
+    "vi": "hàm",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_4",
+    "en": "parameter",
+    "vi": "tham số",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_5",
+    "en": "argument",
+    "vi": "đối số",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_6",
+    "en": "return value",
+    "vi": "giá trị trả về",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_7",
+    "en": "loop",
+    "vi": "vòng lặp",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_8",
+    "en": "condition",
+    "vi": "điều kiện",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_9",
+    "en": "statement",
+    "vi": "câu lệnh",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_10",
+    "en": "expression",
+    "vi": "biểu thức",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_11",
+    "en": "operator",
+    "vi": "toán tử",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_12",
+    "en": "integer",
+    "vi": "số nguyên",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_13",
+    "en": "string",
+    "vi": "chuỗi ký tự",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_14",
+    "en": "boolean",
+    "vi": "kiểu logic",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_15",
+    "en": "array",
+    "vi": "mảng",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_16",
+    "en": "list",
+    "vi": "danh sách",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_17",
+    "en": "dictionary",
+    "vi": "từ điển",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_18",
+    "en": "index",
+    "vi": "chỉ số",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_19",
+    "en": "object",
+    "vi": "đối tượng",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_20",
+    "en": "class",
+    "vi": "lớp",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_21",
+    "en": "method",
+    "vi": "phương thức",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_22",
+    "en": "property",
+    "vi": "thuộc tính",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_23",
+    "en": "inheritance",
+    "vi": "kế thừa",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_24",
+    "en": "interface",
+    "vi": "giao diện",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_25",
+    "en": "module",
+    "vi": "mô-đun",
+    "acceptedMeanings": [
+      "phân hệ"
+    ]
+  },
+  {
+    "id": "code_26",
+    "en": "library",
+    "vi": "thư viện",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_27",
+    "en": "framework",
+    "vi": "khung phát triển",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_28",
+    "en": "source code",
+    "vi": "mã nguồn",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_29",
+    "en": "compiler",
+    "vi": "trình biên dịch",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_30",
+    "en": "interpreter",
+    "vi": "trình thông dịch",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_31",
+    "en": "syntax",
+    "vi": "cú pháp",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_32",
+    "en": "exception",
+    "vi": "ngoại lệ",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_33",
+    "en": "debugging",
+    "vi": "gỡ lỗi",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_34",
+    "en": "breakpoint",
+    "vi": "điểm dừng",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_35",
+    "en": "algorithm",
+    "vi": "thuật toán",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_36",
+    "en": "recursion",
+    "vi": "đệ quy",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_37",
+    "en": "data structure",
+    "vi": "cấu trúc dữ liệu",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_38",
+    "en": "stack",
+    "vi": "ngăn xếp",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_39",
+    "en": "queue",
+    "vi": "hàng đợi",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_40",
+    "en": "linked list",
+    "vi": "danh sách liên kết",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_41",
+    "en": "binary tree",
+    "vi": "cây nhị phân",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_42",
+    "en": "sorting",
+    "vi": "sắp xếp",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_43",
+    "en": "search",
+    "vi": "tìm kiếm",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_44",
+    "en": "pointer",
+    "vi": "con trỏ",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_45",
+    "en": "memory",
+    "vi": "bộ nhớ",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_46",
+    "en": "thread",
+    "vi": "luồng",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_47",
+    "en": "process",
+    "vi": "tiến trình",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_48",
+    "en": "unit test",
+    "vi": "kiểm thử đơn vị",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_49",
+    "en": "version control",
+    "vi": "quản lý phiên bản",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "code_50",
+    "en": "repository",
+    "vi": "kho mã nguồn",
+    "acceptedMeanings": []
+  }
+]

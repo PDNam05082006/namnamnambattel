@@ -14,6 +14,7 @@
       relayActive: false,
       cloudActive: false,
     });
+    const [confirmEnd,setConfirmEnd]=useState(false);
     const [look, setLook] = useState(() => VB.readWardrobe().look);
     const [wardrobeOpen, setWardrobeOpen] = useState(
       () => new URLSearchParams(global.location.search).get('wardrobe') === '1'
@@ -121,44 +122,22 @@
           if (roleRef.current === 'host') {
             hostEndMatchByTimeout(nowElapsed);
           } else if (roleRef.current === 'solo') {
-            soloEndMatchByTimeout(nowElapsed);
+            finishSolo(nowElapsed, {}, 'TIMEOUT');
           }
         }
       }, 150);
     }
 
-    function soloEndMatchByTimeout(nowElapsed) {
+    function finishSolo(elapsed, patch, reason) {
       const st = roomStateRef.current;
-      if (!st || st.status === 'finished') return;
-      if (clockIntervalRef.current) {
-        clearInterval(clockIntervalRef.current);
-        clockIntervalRef.current = null;
-      }
-      const hostPlayer = st.players.host;
-      const finalElapsed = hostPlayer.elapsedMs || Math.round(nowElapsed);
-      const wpm = st.settings.mode === 'arena' ? 0 : VB.calculateWPM(hostPlayer.correctKeystrokes, finalElapsed);
-      const accuracy = hostPlayer.correctKeystrokes ? VB.calculateAccuracy(hostPlayer.correctKeystrokes, hostPlayer.mistakes) : 0;
-      const setKey = VB.getSoloSetKey(st.fileMeta, st.settings.mode, st.words.length);
-      const soloRecordInfo = VB.updateSoloPersonalBest(setKey, {
-        score: hostPlayer.score || 0,
-        combo: VB.longestCombo(hostPlayer, st.words),
-        elapsedMs: finalElapsed,
-        wpm,
-        accuracy,
-      });
-      setRoomState({
-        ...st,
-        status: 'finished',
-        soloRecordInfo,
-        players: {
-          ...st.players,
-          host: {
-            ...hostPlayer,
-            finishedAt: hostPlayer.finishedAt || Date.now(),
-            elapsedMs: finalElapsed,
-          },
-        },
-      });
+      if (!st?.isSolo || st.status !== 'playing') return;
+      clearTimers();
+      const limit = st.settings.timeLimitSec * 1000;
+      const timeout = limit && elapsed >= limit;
+      const result = VB.soloResult(st, timeout ? {} : patch, Math.round(timeout ? limit : elapsed), timeout ? 'TIMEOUT' : reason);
+      roomStateRef.current = result;
+      setConfirmEnd(false);
+      setRoomState(result);
     }
 
     function runCountdownSequence(onDone) {
@@ -188,12 +167,12 @@
         clockIntervalRef.current = null;
       }
       if (st.settings.mode === 'arena') {
-        finishDuel();
+        finishDuel(null,'TIMEOUT');
         return;
       }
       const nextState = {
         ...st,
-        status: 'finished',
+        status: 'finished', endReason: 'TIMEOUT',
         players: {
           host: {
             ...st.players.host,
@@ -207,10 +186,7 @@
           },
         },
       };
-      setRoomState(nextState);
-      if (transportRef.current) {
-        transportRef.current.send('ROOM_STATE', { state: nextState });
-      }
+      commitHostState(nextState);
     }
 
     function commitHostState(updater) {
@@ -226,14 +202,17 @@
     }
 
     // Only the host settles a round. A short window allows simultaneous strikes.
-    function finishDuel(leaver) {
+    function finishDuel(leaver, endReason) {
       const st = roomStateRef.current;
+      if (!st || st.status==='finished') return;
       const final = pendingDuel.current ? VB.resolveDuel(st, pendingDuel.current.sides) : st;
       clearDuel();
       clearInterval(clockIntervalRef.current);
       clearInterval(countdownTimerRef.current);
-      commitHostState({ ...final, status: 'finished', leaver,
-        players: leaver ? { ...final.players, [leaver]: { ...final.players[leaver], connected: false } } : final.players });
+      const elapsedMs = st.status==='playing' ? Math.round(performance.now()-matchStartPerfRef.current) : 0;
+      const players={};
+      for(const id of ['host','guest']) players[id]={...final.players[id],elapsedMs,connected:leaver!==id&&final.players[id].connected};
+      commitHostState({ ...final, status:'finished', leaver, endReason, players });
     }
 
     function receiveDuelWord(side, packet) {
@@ -245,7 +224,7 @@
           !VB.matchesDuelAnswer(packet.text, st.words[packet.round], st.settings.duelLanguage))) return;
       const now = performance.now();
       if (st.settings.timeLimitSec && now - matchStartPerfRef.current >= st.settings.timeLimitSec * 1000) {
-        finishDuel();
+        finishDuel(null,'TIMEOUT');
         return;
       }
       if (skip) {
@@ -380,6 +359,7 @@
       }
 
       if (type === 'GUEST_PROGRESS') {
+        if (senderId !== st.players.guest.clientId || payload.matchSeq!==st.matchSeq || st.players.guest.finishedAt || payload.currentIndex < st.players.guest.currentIndex) return;
         if (st.status !== 'playing') return;
         commitHostState((prev) => ({
           ...prev,
@@ -396,7 +376,7 @@
       }
 
       if (type === 'GUEST_FINISHED') {
-        if (st.status !== 'playing' && st.status !== 'finished') return;
+        if (senderId !== st.players.guest.clientId || payload.matchSeq!==st.matchSeq || st.status !== 'playing' || st.players.guest.finishedAt) return;
         commitHostState((prev) => {
           const isSpeedMode = prev.settings.mode === 'speed_typing';
           const guestFinishedFirst = isSpeedMode && !prev.speedBonusWinner;
@@ -635,9 +615,10 @@
       setupHostTransport(roomId);
     }
 
-    function handleStartSolo({ playerName, sourceWords: loadedWords, fileMeta, settings }) {
+    function handleStartSolo({ playerName, sourceWords: loadedWords, fileMeta, settings, pool }) {
       teardownTransport();
       const cleanSettings = {
+        review: Boolean(settings?.review),
         mode: (settings && settings.mode) || 'speed_typing',
         wordLimit: settings && settings.wordLimit !== undefined ? settings.wordLimit : 15,
         shuffle: settings && settings.shuffle !== undefined ? Boolean(settings.shuffle) : true,
@@ -652,6 +633,8 @@
       const matchWords = VB.prepareMatchWords(loadedWords, cleanSettings);
       const initState = {
         roomId: 'SOLO',
+        pool: pool || loadedWords,
+        deckKey: loadedWords.map(w=>[w.id,w.en,w.vi,w.note,w.example,w.viAccepted]),
         isSolo: true,
         status: 'countdown',
         matchSeq: 1,
@@ -735,6 +718,7 @@
     }
 
     function handleLeaveRoom() {
+      setConfirmEnd(false);
       teardownTransport();
       setScreen('home');
       setRole(null);
@@ -794,7 +778,7 @@
 
       commitHostState((prev) => ({
         ...prev,
-        status: 'countdown',
+        status: 'countdown', endReason:null,
         battle: st.settings.mode === 'arena' ? VB.nextDuelRound() : null,
         leaver: null,
         speedBonusWinner: null,
@@ -861,7 +845,7 @@
             : prev
         );
         if (transportRef.current) {
-          transportRef.current.send('GUEST_PROGRESS', statsPatch);
+          transportRef.current.send('GUEST_PROGRESS', {...statsPatch, matchSeq:current.matchSeq});
         }
       }
     }
@@ -876,37 +860,9 @@
         finishedAt: Date.now(),
       };
 
+      if (current.status !== 'playing' || current.players[roleRef.current==='guest'?'guest':'host'].finishedAt) return;
       if (roleRef.current === 'solo') {
-        if (clockIntervalRef.current) {
-          clearInterval(clockIntervalRef.current);
-          clockIntervalRef.current = null;
-        }
-        setRoomState((prev) => {
-          if (!prev) return prev;
-          const updatedHost = {
-            ...prev.players.host,
-            ...finalPatch,
-          };
-          const wpm = prev.settings.mode === 'arena' ? 0 : VB.calculateWPM(updatedHost.correctKeystrokes, finishElapsed);
-          const accuracy = updatedHost.correctKeystrokes ? VB.calculateAccuracy(updatedHost.correctKeystrokes, updatedHost.mistakes) : 0;
-          const setKey = VB.getSoloSetKey(prev.fileMeta, prev.settings.mode, prev.words.length);
-          const soloRecordInfo = VB.updateSoloPersonalBest(setKey, {
-            score: updatedHost.score || 0,
-            combo: VB.longestCombo(updatedHost, prev.words),
-            elapsedMs: finishElapsed,
-            wpm,
-            accuracy,
-          });
-          return {
-            ...prev,
-            status: 'finished',
-            soloRecordInfo,
-            players: {
-              ...prev.players,
-              host: updatedHost,
-            },
-          };
-        });
+        finishSolo(finishElapsed, finalPatch);
         return;
       }
 
@@ -951,17 +907,19 @@
             : prev
         );
         if (transportRef.current) {
-          transportRef.current.send('GUEST_FINISHED', finalPatch);
+          transportRef.current.send('GUEST_FINISHED', {...finalPatch, matchSeq:current.matchSeq});
         }
       }
     }
 
     function handleFinishEarlyIfDisconnected() {
       if (roleRef.current === 'solo') {
-        soloEndMatchByTimeout(elapsedMs);
+        setConfirmEnd(true);
       } else if (roleRef.current === 'host') {
-        hostEndMatchByTimeout(elapsedMs);
+        clearTimers();
+        commitHostState(prev=>({...prev,status:'finished'}));
       } else {
+        clearTimers();
         setRoomState((prev) => (prev ? { ...prev, status: 'finished' } : prev));
       }
     }
@@ -975,7 +933,7 @@
           return {
             ...prev,
             status: 'countdown',
-            soloRecordInfo: null,
+            soloRecordInfo: null, endReason:null,
             matchSeq: (prev.matchSeq || 0) + 1,
             words: matchWords,
             players: {
@@ -1036,8 +994,8 @@
         : 0;
 
     return h(
-      'div',
-      { className: 'min-h-[100dvh] flex flex-col' },
+      VB.PracticeContext.Provider, { value: handleStartSolo },
+      h('div', { className: 'min-h-[100dvh] flex flex-col' },
       wardrobeOpen && !activeRoomId && h(VB.Wardrobe, {
         look, onSave: setLook, onClose: () => setWardrobeOpen(false),
       }),
@@ -1053,7 +1011,11 @@
             return !s;
           });
         },
-        onLeaveRoom: handleLeaveRoom,
+        onLeaveRoom: roomState?.isSolo && roomState.status==='playing' ? ()=>setConfirmEnd(true) : handleLeaveRoom,
+      }),
+      confirmEnd && roomState?.status==='playing' && h(VB.EndDialog,{
+        cancel:()=>{ setConfirmEnd(false); requestAnimationFrame(()=>document.querySelector('.vb-answer')?.focus()); },
+        confirm:()=>finishSolo(performance.now()-matchStartPerfRef.current,{},'EARLY_EXIT')
       }),
       h(
         'main',
@@ -1105,7 +1067,7 @@
               onRematch: handleRematch,
               onLeaveRoom: handleLeaveRoom,
             })
-      )
+      ))
     );
   }
 

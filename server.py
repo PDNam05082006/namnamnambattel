@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Zero-dependency static server + local SSE/REST room-sync relay for VocabBattle.
+Zero-dependency static server + local SSE/REST room-sync relay for NamBattle.
 Allows two browsers on the same machine or same Wi-Fi LAN to sync rooms in real time
 even without internet access, while static builds continue working via PeerJS online.
 """
@@ -262,7 +262,7 @@ def main():
     mimetypes.add_type("text/css", ".css")
     mimetypes.add_type("text/csv; charset=utf-8", ".csv")
 
-    parser = argparse.ArgumentParser(description="VocabBattle Server")
+    parser = argparse.ArgumentParser(description="NamBattle Server")
     parser.add_argument("--host", default="0.0.0.0", help="Bind host (default: 0.0.0.0)")
     parser.add_argument("--port", type=int, default=8765, help="Bind port (default: 8765)")
     args = parser.parse_args()
@@ -270,7 +270,7 @@ def main():
     server = ThreadingHTTPServer((args.host, args.port), VocabBattleHandler)
     lan_ip = get_lan_ip()
     print("=" * 56)
-    print("  VocabBattle Server is running!")
+    print("  NamBattle Server is running!")
     print(f"  Local URL : http://localhost:{args.port}")
     print(f"  LAN URL   : http://{lan_ip}:{args.port}")
     print("  Press Ctrl+C to stop.")

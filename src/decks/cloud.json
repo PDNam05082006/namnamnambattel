@@ -1,0 +1,304 @@
+[
+  {
+    "id": "cloud_1",
+    "en": "cloud computing",
+    "vi": "điện toán đám mây",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_2",
+    "en": "virtual machine",
+    "vi": "máy ảo",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_3",
+    "en": "container",
+    "vi": "bộ chứa",
+    "acceptedMeanings": [
+      "vùng chứa"
+    ]
+  },
+  {
+    "id": "cloud_4",
+    "en": "server",
+    "vi": "máy chủ",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_5",
+    "en": "storage",
+    "vi": "lưu trữ",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_6",
+    "en": "network",
+    "vi": "mạng",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_7",
+    "en": "bandwidth",
+    "vi": "băng thông",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_8",
+    "en": "latency",
+    "vi": "độ trễ",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_9",
+    "en": "throughput",
+    "vi": "thông lượng",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_10",
+    "en": "availability",
+    "vi": "tính sẵn sàng",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_11",
+    "en": "reliability",
+    "vi": "độ tin cậy",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_12",
+    "en": "scalability",
+    "vi": "khả năng mở rộng",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_13",
+    "en": "elasticity",
+    "vi": "khả năng co giãn",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_14",
+    "en": "load balancer",
+    "vi": "bộ cân bằng tải",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_15",
+    "en": "auto scaling",
+    "vi": "tự động điều chỉnh quy mô",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_16",
+    "en": "region",
+    "vi": "khu vực",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_17",
+    "en": "availability zone",
+    "vi": "vùng sẵn sàng",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_18",
+    "en": "data center",
+    "vi": "trung tâm dữ liệu",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_19",
+    "en": "backup",
+    "vi": "bản sao lưu",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_20",
+    "en": "restore",
+    "vi": "khôi phục",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_21",
+    "en": "snapshot",
+    "vi": "ảnh chụp nhanh",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_22",
+    "en": "replication",
+    "vi": "sao chép dữ liệu",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_23",
+    "en": "disaster recovery",
+    "vi": "khôi phục sau thảm họa",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_24",
+    "en": "failover",
+    "vi": "chuyển đổi dự phòng",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_25",
+    "en": "cluster",
+    "vi": "cụm máy",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_26",
+    "en": "node",
+    "vi": "nút",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_27",
+    "en": "deployment",
+    "vi": "triển khai",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_28",
+    "en": "orchestration",
+    "vi": "điều phối",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_29",
+    "en": "virtualization",
+    "vi": "ảo hóa",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_30",
+    "en": "hypervisor",
+    "vi": "trình quản lý máy ảo",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_31",
+    "en": "public cloud",
+    "vi": "đám mây công cộng",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_32",
+    "en": "private cloud",
+    "vi": "đám mây riêng",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_33",
+    "en": "hybrid cloud",
+    "vi": "đám mây lai",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_34",
+    "en": "managed service",
+    "vi": "dịch vụ được quản lý",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_35",
+    "en": "serverless computing",
+    "vi": "điện toán không máy chủ",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_36",
+    "en": "object storage",
+    "vi": "lưu trữ đối tượng",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_37",
+    "en": "block storage",
+    "vi": "lưu trữ khối",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_38",
+    "en": "file storage",
+    "vi": "lưu trữ tệp",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_39",
+    "en": "content delivery network",
+    "vi": "mạng phân phối nội dung",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_40",
+    "en": "edge computing",
+    "vi": "điện toán biên",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_41",
+    "en": "monitoring",
+    "vi": "giám sát",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_42",
+    "en": "logging",
+    "vi": "ghi nhật ký",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_43",
+    "en": "billing",
+    "vi": "tính phí",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_44",
+    "en": "resource quota",
+    "vi": "hạn ngạch tài nguyên",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_45",
+    "en": "access control",
+    "vi": "kiểm soát truy cập",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_46",
+    "en": "identity management",
+    "vi": "quản lý danh tính",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_47",
+    "en": "authentication",
+    "vi": "xác thực",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_48",
+    "en": "authorization",
+    "vi": "phân quyền",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_49",
+    "en": "encryption",
+    "vi": "mã hóa",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "cloud_50",
+    "en": "firewall",
+    "vi": "tường lửa",
+    "acceptedMeanings": []
+  }
+]

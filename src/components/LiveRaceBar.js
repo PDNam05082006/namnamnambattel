@@ -45,13 +45,8 @@
     const finished = !!player.finishedAt || index >= total;
     const timed = settings.timeLimitSec > 0;
     const urgent = timed && remainingMs < 5000;
-    const [liveKeys, setLiveKeys] = React.useState(0);
-    const keys = Math.max(player.correctKeystrokes || 0, liveKeys);
     const combo = React.useMemo(() => streak(words, index, player.struggledWordIds),
       [words, index, player.struggledWordIds]);
-    const Game = settings.mode === 'speed_typing' ? VB.SpeedTypingGame
-      : settings.mode === 'memory_spelling' ? VB.MemorySpellingGame : VB.EnToViMeaningGame;
-
     function stat(label, value, cls = '') {
       return h('div', { className: 'vb-tile vb-stat vb-tile-enter ' + cls },
         h('span', null, label), h('strong', null, value));
@@ -76,9 +71,10 @@
         h(VB.Icon, { name: 'checkCircle', size: 40 }), h('h2', null, 'Hoàn thành!'),
         other && h('p', null, other.connected ? 'Đang chờ đối thủ hoàn thành' : 'Đối thủ đã mất kết nối'))
         : h('div', { className: 'vb-tile-enter vb-round' },
-            h(Game, { words, localPlayer: player, settings, soundEnabled, onProgress, onFinishAll, onLiveKeys: setLiveKeys })),
+            h(VB.PracticeRound, { key: index, isSolo, words, localPlayer: player, settings, soundEnabled, onProgress, onFinishAll })),
       h('div', { className: 'vb-metrics' },
-        stat('Độ chính xác', VB.calculateAccuracy(keys, player.mistakes) + '%'),
+        stat('Độ chính xác', player.correctKeystrokes || player.mistakes ? VB.calculateAccuracy(player.correctKeystrokes, player.mistakes) + '%' : '—'),
+        settings.mode==='speed_typing' && stat('Chính xác phím',player.keystrokes ? Math.round(100*(1-player.keyErrors/player.keystrokes))+'%' : '—'),
         stat('Từ còn lại', total - index)),
       (isSolo || (other && !other.connected && finished)) &&
         h('button', { type: 'button', className: 'vb-end', onClick: onFinishEarly },

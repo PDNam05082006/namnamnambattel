@@ -5,7 +5,7 @@
 
   function optionsFor(word, words) {
     const key = text => text.trim().normalize('NFC').toLowerCase();
-    const used = new Set([key(word.vi), ...word.viAccepted.map(key)]);
+    const used = new Set([key(word.vi), ...(word.viAccepted||[]).map(key)]);
     const choices = [word.vi];
     for (const item of [...VB.shuffleWords(words), ...VB.shuffleWords(VB.SAMPLE_WORDS)]) {
       if (key(word.en) === key(item.en)) continue;
@@ -62,10 +62,10 @@
     const timer = React.useRef(null);
     const index = turn ? turn.index : me.currentIndex;
     const word = words[index];
-    const answers = React.useMemo(() => word ? optionsFor(word, words) : [], [word, words]);
+    const answers = React.useMemo(() => word ? optionsFor(word, roomState.pool || words) : [], [word, words, roomState.pool]);
     const correct = turn?.right;
     const { combo = 0, best = 0, dealt = 0, taken = 0 } = me.duel || {};
-    const capacity = Math.ceil(words.length * 0.65);
+    const capacity = settings.review ? words.length + Math.floor(words.length/3) : Math.ceil(words.length * 0.65);
     const hp = hits => Math.max(0, Math.ceil(100 * (capacity - hits) / capacity));
     const mine = hp(taken);
     const theirs = hp(dealt);
@@ -86,12 +86,13 @@
         dealt: dealt + (right ? power : 0), taken: taken + (right ? 0 : 1),
       };
       const update = {
+        errors:right?me.errors:{...me.errors,[word.id]:{answer:word.vi,text:choice}},
         duel, score: me.score + points, currentIndex: index + 1,
         correctKeystrokes: me.correctKeystrokes + Number(right),
         mistakes: me.mistakes + Number(!right),
         struggledWordIds: right ? me.struggledWordIds : [...me.struggledWordIds, word.id],
       };
-      const end = update.currentIndex >= words.length || duel.dealt >= capacity || duel.taken >= capacity;
+      const end = update.currentIndex >= words.length || (!settings.review && (duel.dealt >= capacity || duel.taken >= capacity));
       if (soundEnabled && right) VB.playCorrect();
       setTurn({ choice, right, index, special, points,
         damage: right ? theirs - hp(duel.dealt) : mine - hp(duel.taken) });

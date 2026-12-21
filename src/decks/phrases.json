@@ -1,0 +1,302 @@
+[
+  {
+    "id": "phrases_1",
+    "en": "make a reservation",
+    "vi": "đặt chỗ",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_2",
+    "en": "attend a meeting",
+    "vi": "tham dự cuộc họp",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_3",
+    "en": "meet a deadline",
+    "vi": "hoàn thành đúng hạn",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_4",
+    "en": "sign a contract",
+    "vi": "ký hợp đồng",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_5",
+    "en": "place an order",
+    "vi": "đặt hàng",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_6",
+    "en": "pay an invoice",
+    "vi": "thanh toán hóa đơn",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_7",
+    "en": "submit a report",
+    "vi": "nộp báo cáo",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_8",
+    "en": "apply for a job",
+    "vi": "ứng tuyển việc làm",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_9",
+    "en": "take a break",
+    "vi": "nghỉ giải lao",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_10",
+    "en": "make a decision",
+    "vi": "đưa ra quyết định",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_11",
+    "en": "reach an agreement",
+    "vi": "đạt được thỏa thuận",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_12",
+    "en": "launch a product",
+    "vi": "ra mắt sản phẩm",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_13",
+    "en": "conduct a survey",
+    "vi": "tiến hành khảo sát",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_14",
+    "en": "increase sales",
+    "vi": "tăng doanh số",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_15",
+    "en": "reduce costs",
+    "vi": "cắt giảm chi phí",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_16",
+    "en": "raise funds",
+    "vi": "gây quỹ",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_17",
+    "en": "provide feedback",
+    "vi": "đưa ra phản hồi",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_18",
+    "en": "file a complaint",
+    "vi": "gửi đơn khiếu nại",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_19",
+    "en": "issue a refund",
+    "vi": "hoàn tiền cho khách",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_20",
+    "en": "book a flight",
+    "vi": "đặt vé máy bay",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_21",
+    "en": "check in at a hotel",
+    "vi": "làm thủ tục nhận phòng khách sạn",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_22",
+    "en": "rent a car",
+    "vi": "thuê xe",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_23",
+    "en": "catch a train",
+    "vi": "bắt tàu",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_24",
+    "en": "miss a flight",
+    "vi": "lỡ chuyến bay",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_25",
+    "en": "arrange transportation",
+    "vi": "thu xếp phương tiện đi lại",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_26",
+    "en": "schedule an appointment",
+    "vi": "đặt lịch hẹn",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_27",
+    "en": "cancel a meeting",
+    "vi": "hủy cuộc họp",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_28",
+    "en": "give a presentation",
+    "vi": "thuyết trình",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_29",
+    "en": "take notes",
+    "vi": "ghi chép",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_30",
+    "en": "answer the phone",
+    "vi": "nghe điện thoại",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_31",
+    "en": "leave a message",
+    "vi": "để lại lời nhắn",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_32",
+    "en": "send an attachment",
+    "vi": "gửi tệp đính kèm",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_33",
+    "en": "update a schedule",
+    "vi": "cập nhật lịch trình",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_34",
+    "en": "attend a workshop",
+    "vi": "tham dự hội thảo",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_35",
+    "en": "complete a form",
+    "vi": "điền đầy đủ biểu mẫu",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_36",
+    "en": "open a bank account",
+    "vi": "mở tài khoản ngân hàng",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_37",
+    "en": "transfer money",
+    "vi": "chuyển tiền",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_38",
+    "en": "pay in advance",
+    "vi": "trả trước",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_39",
+    "en": "offer a discount",
+    "vi": "đề nghị giảm giá",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_40",
+    "en": "make a profit",
+    "vi": "thu lợi nhuận",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_41",
+    "en": "run a business",
+    "vi": "điều hành doanh nghiệp",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_42",
+    "en": "hire staff",
+    "vi": "tuyển nhân viên",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_43",
+    "en": "work overtime",
+    "vi": "làm thêm giờ",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_44",
+    "en": "request leave",
+    "vi": "xin nghỉ phép",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_45",
+    "en": "receive a promotion",
+    "vi": "được thăng chức",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_46",
+    "en": "gain experience",
+    "vi": "tích lũy kinh nghiệm",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_47",
+    "en": "expand operations",
+    "vi": "mở rộng hoạt động",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_48",
+    "en": "inspect equipment",
+    "vi": "kiểm tra thiết bị",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_49",
+    "en": "follow instructions",
+    "vi": "làm theo hướng dẫn",
+    "acceptedMeanings": []
+  },
+  {
+    "id": "phrases_50",
+    "en": "comply with regulations",
+    "vi": "tuân thủ quy định",
+    "acceptedMeanings": []
+  }
+]

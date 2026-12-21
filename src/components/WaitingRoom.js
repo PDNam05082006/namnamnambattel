@@ -168,14 +168,14 @@
           settings.timeLimitSec > 0 ? settings.timeLimitSec / 60 + ' phút' : 'Không giới hạn thời gian'),
         owner ? h('div', { className: 'lobby-fields' },
           field('Chế độ chơi', 'mode', modes.map(id => [id, VB.modeTitles[id]])),
-          field('Số lượng từ','wordLimit', [...new Set([5,10,15,20,settings.wordLimit,'all'])].map(n =>
+          field('Số lượng từ','wordLimit', [...new Set([...[5,10,15,20,30,50,100].filter(n=>n<=totalAvailable),settings.wordLimit,'all'])].map(n =>
             [n, n === 'all' ? 'Tất cả (' + totalAvailable + ' từ)' : n + ' từ'])),
           arena && h(VB.DuelDirection, { value: settings.duelLanguage, onChange: duelLanguage => onUpdateSettings({ duelLanguage }) }),
           toggle('Trộn từ', settings.shuffle, shuffle => onUpdateSettings({ shuffle })),
-          meaning && toggle('Chấp nhận câu trả lời không dấu hoặc khớp từ 80%', !settings.strictVietnameseAccents,
+          meaning && toggle('Cho phép gõ không dấu', !settings.strictVietnameseAccents,
             value => onUpdateSettings({ strictVietnameseAccents: !value })))
           : h('div', null, h('strong', null, VB.modeTitles[settings.mode]), settings.shuffle ? ' · Trộn từ' : ' · Theo thứ tự',
-            meaning && (settings.strictVietnameseAccents ? ' · Đúng dấu' : ' · Chấm thoáng'),
+            meaning && (settings.strictVietnameseAccents ? ' · Đúng dấu' : ' · Cho phép gõ không dấu'),
             arena && h(VB.DuelDirection, { value: settings.duelLanguage })),
         arena && h('p', { className: 'lobby-hint' }, 'Gõ đúng trước để ra đòn. Cứ 3 đòn liên tiếp, sát thương tăng gấp đôi. Nếu cả hai bỏ qua, đáp án sẽ hiện và không ai mất máu.')));
   };

@@ -44,7 +44,7 @@
   VB.colIndexToLetter = colIndexToLetter;
 
   /**
-   * Splits Column B meanings separated by ';' or ',' into accepted answer variants.
+   * Split only on semicolons. Commas can be part of one explanation.
    * Also cleans optional part-of-speech prefixes like "(v) trải qua" -> "trải qua".
    */
   VB.buildViAccepted = function buildViAccepted(viText) {
@@ -52,7 +52,7 @@
     if (!raw) return [];
 
     const parts = raw
-      .split(/[;,]/)
+      .split(';')
       .map((s) => s.trim())
       .filter(Boolean);
 
@@ -158,9 +158,13 @@
 
       let enCol = -1;
       let viCol = -1;
-      let noteCol = -1;
+      let noteCol = -1, acceptedCol = -1, exampleCol = -1, posCol = -1;
 
       for (let c = 0; c < row.length; c++) {
+        const title=cleanCell(row[c]).toLowerCase();
+        if(title==='accepted meanings'){acceptedCol=c;continue;}
+        if(['example','ví dụ','example sentence'].includes(title)){exampleCol=c;continue;}
+        if(['part of speech','loại từ','pos'].includes(title)){posCol=c;continue;}
         const kind = classifyHeaderCell(row[c]);
         if (kind === 'en' && enCol === -1) enCol = c;
         else if (kind === 'vi' && viCol === -1) viCol = c;
@@ -171,7 +175,7 @@
         return {
           enCol,
           viCol,
-          noteCol,
+          noteCol, acceptedCol, exampleCol, posCol,
           startRow: r + 1,
           headerRowIndex: r,
           headerSkipped: true,
@@ -202,7 +206,8 @@
     return {
       enCol: 0,
       viCol: 1,
-      noteCol: maxCols > 2 ? 2 : -1,
+      noteCol: maxCols > 2 && cleanCell(headerSrc[2]).toLowerCase()!=='accepted meanings' ? 2 : -1,
+      acceptedCol: headerSrc.findIndex(cell=>cleanCell(cell).toLowerCase()==='accepted meanings'),
       startRow: firstRowHeader ? 1 : 0,
       headerRowIndex: firstRowHeader ? 0 : -1,
       headerSkipped: firstRowHeader,
@@ -243,7 +248,9 @@
         id: words.length + 1,
         en,
         vi,
-        viAccepted: VB.buildViAccepted(vi),
+        acceptedMeanings: VB.meanings(cleanCell(row[layout.acceptedCol],'; ')),
+        viAccepted: VB.meanings(VB.buildViAccepted(vi),cleanCell(row[layout.acceptedCol],'; ')),
+        example: cleanCell(row[layout.exampleCol]), partOfSpeech: cleanCell(row[layout.posCol]),
         note,
       });
     }
@@ -361,10 +368,11 @@
       const { words, skippedEmpty } = extractWordsFromRows(s.rows, s.layout);
       totalSkipped += skippedEmpty;
       words.forEach((w) => {
-        const key = `${w.en.toLowerCase()}||${w.vi.toLowerCase()}`;
+        const key = JSON.stringify([w.en,w.vi,w.note,w.example,w.partOfSpeech,w.acceptedMeanings]);
         if (!seen.has(key)) {
           seen.add(key);
           combined.push({
+            ...w,
             id: combined.length + 1,
             en: w.en,
             vi: w.vi,
@@ -413,7 +421,7 @@
       );
     }
 
-    const buffer = await file.arrayBuffer();
+    const buffer = new Uint8Array(await file.arrayBuffer());
     const workbook = global.XLSX.read(buffer, { type: 'array' });
     if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
       throw new Error('File Excel không chứa trang tính (sheet) nào.');
@@ -476,13 +484,8 @@
 
   VB.prepareMatchWords = function prepareMatchWords(sourceWords, settings) {
     let list = sourceWords.map((w, idx) => ({
-      id: w.id || idx + 1,
-      en: w.en,
-      vi: w.vi,
-      viAccepted: Array.isArray(w.viAccepted) && w.viAccepted.length > 0
-        ? w.viAccepted
-        : VB.buildViAccepted(w.vi),
-      note: w.note || '',
+      ...w, id: w.id ?? idx + 1,
+      viAccepted: VB.meanings(VB.buildViAccepted(w.vi),w.viAccepted,w.acceptedMeanings),
     }));
 
     if (settings.shuffle) {
@@ -497,28 +500,22 @@
       }
     }
 
-    return list.map((w, idx) => ({
-      id: idx + 1,
-      en: w.en,
-      vi: w.vi,
-      viAccepted: w.viAccepted,
-      note: w.note,
-    }));
+    return list;
   };
 
   VB.downloadSampleExcel = function downloadSampleExcel() {
     const sample = VB.SAMPLE_WORDS || [];
     const data = [
-      ['English Word', 'Vietnamese Meaning', 'Phonetic / Note'],
-      ...sample.map((item) => [item.en, item.vi, item.note || '']),
+      ['English Word', 'Vietnamese Meaning', 'Phonetic / Note', 'Accepted Meanings'],
+      ...sample.map((item) => [item.en, item.vi, item.note || '', (item.viAccepted || []).join('; ')]),
     ];
 
     if (global.XLSX) {
       const ws = global.XLSX.utils.aoa_to_sheet(data);
-      ws['!cols'] = [{ wch: 22 }, { wch: 38 }, { wch: 24 }];
+      ws['!cols'] = [{ wch: 22 }, { wch: 38 }, { wch: 24 }, { wch: 40 }];
       const wb = global.XLSX.utils.book_new();
       global.XLSX.utils.book_append_sheet(wb, ws, 'Vocabulary');
-      global.XLSX.writeFile(wb, 'vocab-battle-sample.xlsx');
+      global.XLSX.writeFile(wb, 'nambattle-sample.xlsx');
       return;
     }
 
@@ -533,7 +530,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'vocab-battle-sample.csv';
+    a.download = 'nambattle-sample.csv';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

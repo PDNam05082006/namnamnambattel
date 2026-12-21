@@ -49,7 +49,7 @@
               className: 'font-bold text-xl tracking-tight truncate',
               style: { color: 'var(--text-main)' },
             },
-            'VocabBattle'
+            'NamBattle'
           )
         ),
         h(

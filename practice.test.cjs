@@ -65,3 +65,20 @@ assert.equal(VB.calculateAccuracy(final.correctKeystrokes,final.mistakes),94);
 assert.equal(final.score,10);
 assert.equal(VB.reviewWords(list,{currentIndex:3,struggledWordIds:[1,2,3]}).length,2);
 console.log('Weighted accuracy and deduplication OK');
+VB.modeTitles = {};
+require('./src/components/Duel.js');
+require('./src/components/TypingDuel.js');
+assert.deepEqual(VB.duelStrike(2,true),{combo:3,hits:1,points:20});
+assert.deepEqual(VB.duelStrike(5,false),{combo:0,hits:0,points:0});
+let duelState={battle:VB.nextDuelRound(),words:Array.from({length:20},(_,id)=>({id})),
+  players:{host:{score:0},guest:{score:0}}};
+for(let i=1;i<=9;i++){
+  duelState=VB.resolveDuel(duelState,new Set(['host','guest']));
+  for(const side of ['host','guest']){
+    assert.equal(duelState.battle[side].hp,100-10*i);
+    assert.equal(duelState.battle[side].combo,i);
+    assert.equal(duelState.players[side].score,10*(i+Math.floor(i/3)));
+  }
+  duelState.battle=VB.nextDuelRound(duelState.battle);
+}
+console.log('Arena combo damage OK');

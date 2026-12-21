@@ -177,6 +177,6 @@
           : h('div', null, h('strong', null, VB.modeTitles[settings.mode]), settings.shuffle ? ' · Trộn từ' : ' · Theo thứ tự',
             meaning && (settings.strictVietnameseAccents ? ' · Đúng dấu' : ' · Cho phép gõ không dấu'),
             arena && h(VB.DuelDirection, { value: settings.duelLanguage })),
-        arena && h('p', { className: 'lobby-hint' }, 'Gõ đúng trước để ra đòn. Cứ 3 đòn liên tiếp, sát thương tăng gấp đôi. Nếu cả hai bỏ qua, đáp án sẽ hiện và không ai mất máu.')));
+        arena && h('p', { className: 'lobby-hint' }, 'Gõ đúng trước để ra đòn. Cứ 3 đòn liên tiếp, bạn được thưởng 10 điểm. Combo không tăng sát thương. Nếu cả hai bỏ qua, đáp án sẽ hiện và không ai mất máu.')));
   };
 })(window);

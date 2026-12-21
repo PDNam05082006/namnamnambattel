@@ -21,7 +21,7 @@
   };
 
   function ready(fighter) {
-    return { hp: 100, hits: 0, combo: 0, best: 0, ...fighter, attack: 0, special: false };
+    return { hp: 100, hits: 0, combo: 0, best: 0, ...fighter, attack: 0 };
   }
 
   VB.nextDuelRound = function (previous) {
@@ -37,21 +37,20 @@
     const next = { ...battle, resolved: true };
     const results = { ...players };
     for (const side of ['host', 'guest']) {
-      const combo = sides.has(side) ? battle[side].combo + 1 : 0;
-      const special = combo > 0 && combo % 3 === 0;
-      const power = !combo ? 0 : special ? 2 : 1;
+      const strike = VB.duelStrike(battle[side].combo, sides.has(side));
+      const { combo, points } = strike;
       const rival = side === 'host' ? 'guest' : 'host';
-      const hits = battle[side].hits + power;
+      const hits = battle[side].hits + strike.hits;
       const hp = Math.max(0, 100 - Math.round(hits * 100 / capacity));
       next[rival] = { ...next[rival], hp };
       next[side] = {
-        ...next[side], combo, best: Math.max(combo, battle[side].best), special, hits,
+        ...next[side], combo, best: Math.max(combo, battle[side].best), hits,
         attack: battle[rival].hp - hp,
       };
-      results[side] = { ...players[side], score: players[side].score + 10 * power,
+      results[side] = { ...players[side], score: players[side].score + points,
         currentIndex: battle.round + 1 };
       const player = results[side];
-      next[side].strikes = (battle[side].strikes || 0) + Number(Boolean(combo));
+      next[side].strikes = hits;
       if (!combo) {
         const id = words[battle.round].id;
         player.struggledWordIds = [...player.struggledWordIds, id];
@@ -92,7 +91,7 @@
 
     const message = resolved
       ? mine.attack && other.attack ? 'Cả hai cùng ra đòn'
-        : mine.attack ? (mine.special ? 'Đòn đặc biệt · ' : 'Bạn tấn công · ') + '−' + mine.attack + ' máu đối thủ'
+        : mine.attack ? (mine.combo % 3 === 0 ? 'Thưởng combo +10 điểm · ' : 'Bạn tấn công · ') + '−' + mine.attack + ' máu đối thủ'
         : other.attack ? 'Bạn trúng đòn · −' + other.attack + ' máu' : 'Hai người đã bỏ qua từ này'
       : sent ? 'Đã gõ đúng, đang chờ kết quả'
       : wrong ? 'Chưa đúng. Bạn có thể sửa và thử lại.'

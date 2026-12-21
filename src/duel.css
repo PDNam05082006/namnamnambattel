@@ -110,7 +110,6 @@
   padding: 2px 8px;
   animation: duel-number 240ms ease-out both;
 }
-.duel-scene b.critical { background: var(--color-battle); font-size: 32px; }
 .duel-shot {
   position: absolute;
   top: 43%;
@@ -121,7 +120,6 @@
   animation: duel-bolt 240ms ease-out 60ms both;
 }
 .duel-shot.back { transform: scaleX(-1); background: var(--color-battle); animation-direction: reverse; }
-.duel-shot.power { background: var(--color-battle); height: 34%; top: 36%; }
 .duel-scene .attack { animation: duel-slash 240ms ease-out; }
 .duel-scene .victory { animation: duel-jump 250ms ease-out 2; }
 @keyframes duel-jump { 45% { transform: translateY(-9%) rotate(-4deg); } }

@@ -45,6 +45,13 @@
 .music-panel .music-song { flex:1; justify-content:flex-start; gap:10px; font-size:14px; min-width:0; padding:0 8px; }
 .music-song span:first-child { color:#416b51; font:500 13px var(--font-mono); }
 .music-song span:nth-child(2) { flex:1; text-align:left; }
+.music-rename { display:flex; align-items:center; width:100%; gap:4px; padding:4px 0; }
+.music-rename input {
+  flex:1; min-width:0; height:40px; padding:0 10px; border:1.5px solid var(--border-main);
+  border-radius:10px; background:var(--bg-tile); color:var(--text-main); font-size:16px;
+}
+.music-panel .music-rename button[type=submit] { background:#194b34; color:white; }
+.music-rename button:disabled { opacity:.45; cursor:default; }
 .music-panel .music-add { width:100%; min-height:46px; gap:8px; font-weight:700; font-size:14px; border:1.5px dashed #467257; }
 .music-panel p { color:var(--text-muted); font-size:12px; margin-top:9px; text-align:center; }
 .music-panel p[role=alert] { color:var(--text-battle); }

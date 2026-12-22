@@ -35,6 +35,10 @@
   VB.MusicButton=React.memo(function MusicButton(){
     const [prefs]=useState(VB.loadSavedPrefs);
     const [tracks,setTracks]=useState(library);
+    // Keep display names separate so renaming never reloads the audio source.
+    const [titles,setTitles]=useState(()=>VB.readData('musicTitles',{}));
+    const [editing,setEditing]=useState(null);
+    const titleOf=song=>titles[song.id]||song.title;
     const [id,setId]=useState(prefs.musicTrack||library[0].id);
     const [ready,setReady]=useState(false);
     const [playing,setPlaying]=useState(false);
@@ -240,6 +244,37 @@
       try{await musicStore(store=>{items.forEach(song=>store.put(song));});}
       catch{setNotice('Không đủ quyền hoặc dung lượng lưu. Nhạc vừa thêm chỉ dùng được trong lần mở này.');}
     }
+    function saveTitle(song,name){
+      const next={...VB.readData('musicTitles',titles)};
+      if(name && name!==song.title)next[song.id]=name;
+      else delete next[song.id];
+      const saved=VB.writeData('musicTitles',next);
+      setTitles(next);
+      if(!saved)setNotice('Không lưu được tên bài hát. Thay đổi chỉ có hiệu lực đến khi tải lại trang.');
+    }
+    function trackRow(song,i){
+      if(editing?.id===song.id){
+        const name=editing.value.trim();
+        return h('form',{className:'music-rename',onSubmit:e=>{
+          e.preventDefault();
+          if(!name)return;
+          saveTitle(song,name);
+          setEditing(null);
+        }},
+          h('input',{type:'text','aria-label':'Tên bản nhạc',placeholder:'Tên bản nhạc',autoFocus:true,
+            onFocus:e=>e.target.select(),value:editing.value,
+            onChange:e=>setEditing({id:song.id,value:e.target.value})}),
+          h('button',{type:'submit',disabled:!name,title:'Lưu tên','aria-label':'Lưu tên'},icon('check')),
+          control('close','Hủy đổi tên',()=>setEditing(null)));
+      }
+      const title=titleOf(song);
+      return h(React.Fragment,null,
+        h('button',{type:'button',className:'music-song',title,onClick:()=>choose(song),'aria-current':song===current?'true':undefined},
+          h('span',null,song===current?icon('music',17):String(i+1).padStart(2,'0')),
+          h('span',null,title),song===current&&icon('check',17)),
+        control('pencil','Đổi tên '+title,()=>setEditing({id:song.id,value:title})),
+        song.file&&control('trash','Bỏ '+title+' khỏi danh sách',()=>remove(song)));
+    }
     async function remove(song){
       if(song===current){
         const next=tracks[index+1]||library[0];
@@ -248,6 +283,7 @@
       setTracks(old=>old.filter(t=>t!==song));
       history.current=history.current.filter(key=>key!==song.id);
       setNotice('Đã bỏ bài khỏi danh sách. Tệp gốc trên thiết bị vẫn còn.');
+      if(titles[song.id])saveTitle(song,null);
       try{await musicStore(store=>store.delete(song.id));}
       catch{setNotice('Không thể cập nhật danh sách đã lưu trên thiết bị.');}
     }
@@ -265,7 +301,8 @@
       return ()=>{delete VB.openMusic;};
     },[]);
     const panel=h('dialog',{ref:dialog,className:'music-panel','aria-label':'Nhạc nền',
-      onClose:()=>{dragging.current=false;},
+      onClose:()=>{dragging.current=false;setEditing(null);},
+      onCancel:e=>{if(editing){e.preventDefault();setEditing(null);}},
       onClick:e=>{if(e.target===dialog.current)dialog.current.close();}},
       h('div',{className:'music-inside'},
         h('div',{className:'music-heading'},h('h2',null,icon('music'),'Nhạc nền'),
@@ -273,7 +310,7 @@
         h('div',{className:'music-player'},
           h('div',{className:'music-now'},
             h('div',{className:'music-disc'+(playing?' spinning':''),'aria-hidden':true}),
-            h('div',null,h('strong',null,current.title),h('span',null,current.style))),
+            h('div',null,h('strong',null,titleOf(current)),h('span',null,current.style))),
           h('input',{type:'range','aria-label':'Tua nhạc',min:0,max:duration,step:.1,disabled:!duration,
             value:Math.min(position,duration),'aria-valuetext':time(position)+' / '+time(duration),
             onPointerDown:e=>{
@@ -295,11 +332,7 @@
             onChange:e=>{setVolume(+e.target.value);VB.savePrefs({musicVolume:+e.target.value});}}),volume+'%'),
         failed&&h('p',{role:'alert'},'Không phát được bài này. Hãy thử bài khác hoặc chọn tệp MP3.'),
         h('h3',null,'Danh sách phát · '+tracks.length),
-        h('ol',null,tracks.map((song,i)=>h('li',{key:song.id,className:song===current?'selected':''},
-          h('button',{type:'button',className:'music-song',onClick:()=>choose(song),'aria-current':song===current?'true':undefined},
-            h('span',null,song===current?icon('music',17):String(i+1).padStart(2,'0')),
-            h('span',null,song.title),song===current&&icon('check',17)),
-          song.file&&control('trash','Bỏ '+song.title+' khỏi danh sách',()=>remove(song))))),
+        h('ol',null,tracks.map((song,i)=>h('li',{key:song.id,className:song===current?'selected':''},trackRow(song,i)))),
         h('input',{ref:picker,type:'file',accept:'audio/*,.mp3,.m4a,.wav',hidden:true,multiple:true,onChange:add}),
         h('button',{className:'music-add',type:'button',disabled:!ready,onClick:()=>picker.current.click()},icon('upload',18),'Thêm nhạc từ thiết bị'),
         h('p',{role:'status'},notice||'Nhạc bạn thêm chỉ lưu trong trình duyệt này.')));
@@ -317,7 +350,7 @@
         onDurationChange:e=>{if(Number.isFinite(e.currentTarget.duration))setDuration(e.currentTarget.duration);},
         onEnded:()=>move(1)}),
       h('button',{type:'button',className:'vb-btn-secondary vb-music','aria-haspopup':'dialog',
-        title:'Nhạc nền · '+current.title,'aria-label':'Nhạc nền','data-playing':playing,onClick:open},
+        title:'Nhạc nền · '+titleOf(current),'aria-label':'Nhạc nền','data-playing':playing,onClick:open},
         icon(playing?'music':'musicOff')),
       ReactDOM.createPortal(panel,document.getElementById('root')));
   });

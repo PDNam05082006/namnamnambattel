@@ -699,7 +699,10 @@ main > .vb-ready { max-width: 640px; margin: 8vh auto; }
 .result-score { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; font-size: 20px; }
 .result-score strong { font-size: clamp(54px,8vw,84px); letter-spacing: -.05em; line-height: 1.08; }
 .result-record { width: fit-content; font-size: 12px; font-weight: 700; color: var(--text-battle); background: var(--color-battle); border-radius: 20px; padding: 5px 10px; gap: 4px; }
-.result-metrics, .result-compare { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.result-metrics, .result-compare { display: grid; gap: 14px; }
+@media (min-width: 640px) {
+  .result-metrics { grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); }
+}
 .result-metric, .result-review, .result-compare { padding: 20px; }
 .result-metric { animation-delay: 40ms; }
 .result-metric:nth-child(2) { animation-delay: 80ms; }
@@ -737,7 +740,7 @@ main > .vb-ready { max-width: 640px; margin: 8vh auto; }
   .result-bar button { font-size: 13px; padding-inline: 10px; }
   .result-review li { grid-template-columns: 44px 1fr auto; gap: 0 8px; }
   .result-review li button { grid-row: span 2; }
-  .result-review li span { grid-column: 2/-1; grid-row: 2; }
+  .result-review li > .review-meaning { grid-column: 2/-1; grid-row: 2; }
   .result-review small { font-size: 12px; }
 }
 
@@ -864,7 +867,8 @@ select.vb-input:focus-visible {
 .learn-actions select.vb-input { width:auto; padding-inline:12px; margin:0; max-width:100%; }
 .study-row, .study-history section { padding:12px 0; border-top:1px solid var(--bg-page); }
 .study-history { margin-bottom: 14px; }
-.correction { display:grid; gap:3px; font-size:14px; margin-top:4px; }
+.result-review li > strong, .review-meaning { min-width:0; overflow-wrap:anywhere; }
+.correction { display:grid; gap:4px; font-size:14px; line-height:1.6; margin-top:4px; overflow-wrap:anywhere; }
 .vb-deck > button { width:100%; margin-bottom:12px; }
 .vb-setup .meanings summary { display:flex; }
 .meanings .vb-toggle { display:flex; align-items:center; gap:8px; }

@@ -9,7 +9,6 @@
       ['guest', 'user', 'Vào phòng', 'Nhập mã để tham gia trận đấu'],
     ];
     const stats = [
-      ['WPM cao nhất', best?.bestWpm],
       ['Độ chính xác', best && best.bestAccuracy + '%'],
       ['Combo dài nhất', best?.bestCombo || null],
     ];

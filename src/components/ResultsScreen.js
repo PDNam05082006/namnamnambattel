@@ -30,7 +30,7 @@
       h('ul', null, (all ? entries : review).map(({ word, status }) =>
         h('li', { key: word.id },
           h('button', { onClick: () => VB.speakEnglish(word.en), 'aria-label': 'Nghe phát âm ' + word.en }, icon('volume2')),
-          h('strong', { lang: 'en' }, word.en), h('span', null, word.vi,
+          h('strong', { lang: 'en' }, word.en), h('div', { className: 'review-meaning' }, word.vi,
             h('small',{style:{display:'block'}},[word.phonetic,word.note,word.example].filter(Boolean).join(' · ')),
             (player.errors?.[word.id]||arena?.answers?.[word.id]) && h(VB.Correction,{error:player.errors?.[word.id]||arena?.answers?.[word.id]})),
           h('small', null, status || 'Đúng')))));
@@ -68,7 +68,6 @@
     const count = Math.min(words.length, me.currentIndex || 0);
     const correct=pvp?battle[side].strikes||0:arena?me.correctKeystrokes:me.correctCount||0;
     const combo = pvp ? battle[side].best : VB.longestCombo(me, words);
-    const wpm = p => VB.calculateWPM(p.correctKeystrokes, p.elapsedMs);
     const acc = p => p.correctKeystrokes || p.mistakes ? VB.calculateAccuracy(p.correctKeystrokes, p.mistakes) : null;
     const rate = p => acc(p) == null ? '—' : acc(p) + '%';
     const record = (key, n) => previous && n > (previous[key] || 0);
@@ -93,7 +92,7 @@
           h('strong', null, p.name, id === side && ' (bạn)'), outcome.winner === id && icon('trophy')),
         h('b', null, p.score + ' điểm'),
         h('p', null, arena ? battle[id].hp + ' máu · ' + (battle[id].strikes || 0) + ' lượt ra đòn · Combo ×' + battle[id].best
-          : rate(p) + ' chính xác · ' + wpm(p) + ' WPM · ' + VB.formatDuration(p.elapsedMs)),
+          : rate(p) + ' chính xác · ' + VB.formatDuration(p.elapsedMs)),
         !arena && h('p', null, p.mistakes + ' lỗi · ' + p.hintsUsed + ' gợi ý · ' + p.skippedCount + ' lần bỏ qua'));
     }
 
@@ -114,8 +113,7 @@
           info?.record && h('p', null, 'Kỷ lục cá nhân · ' + info.record.bestScore + ' điểm')),
         h(VB.Chibi, { look: VB.cleanLook(me.look), pose: won ? 'victory' : '' })),
       h('div', { className: 'result-metrics' },
-        arena ? metric('swords', pvp ? 'Lượt ra đòn' : 'Câu đúng', (pvp ? battle[side].strikes || 0 : me.correctKeystrokes) + '/' + count)
-          : metric('zap', 'Tốc độ gõ', wpm(me) + ' WPM', record('bestWpm', wpm(me))),
+        arena && metric('swords', pvp ? 'Lượt ra đòn' : 'Câu đúng', (pvp ? battle[side].strikes || 0 : me.correctKeystrokes) + '/' + count),
         pvp ? metric('target', 'Sát thương', 100 - arena.theirs)
           : metric('target', 'Độ chính xác', rate(me), record('bestAccuracy', acc(me))),
         metric('award', 'Combo dài nhất', '×' + combo, record('bestCombo', combo))),

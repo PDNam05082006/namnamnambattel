@@ -3,13 +3,13 @@
   const { useState } = React;
   const h = VB.h;
 
-  function Landing({ best, onChoose, onDemo }) {
+  function Landing({ best, onChoose, onDemo, onBank }) {
     const rooms = [
       ['host', 'crown', 'Tạo phòng', 'Mời bạn đấu bằng mã hoặc QR'],
       ['guest', 'user', 'Vào phòng', 'Nhập mã để tham gia trận đấu'],
     ];
     const stats = [
-      ['Độ chính xác', best && best.bestAccuracy + '%'],
+      ['Độ chính xác', best?.bestAccuracy == null ? null : best.bestAccuracy + '%'],
       ['Combo dài nhất', best?.bestCombo || null],
     ];
 
@@ -18,7 +18,7 @@
         h('h1', { id: 'home-title' }, 'Chọn chế độ chơi'),
         h('button', { type: 'button', className: 'vb-btn-secondary', onClick: onDemo },
           h(VB.Icon, { name: 'swords', size: 21 }), 'Chơi thử đấu trường')),
-      h(VB.ReviewHistory),
+      h(VB.WordBank,{home:true,choose:onBank}),
       h('div', { className: 'vb-modes' },
         h('section', { className: 'vb-tile-dark vb-tile-enter vb-solo' },
           h('div', { className: 'vb-keys', 'aria-hidden': true },
@@ -53,7 +53,8 @@
             )
           ))
         )
-      )
+      ),
+      h(VB.ReviewHistory)
     );
   }
 
@@ -82,16 +83,13 @@
     const [hostName, setHostName] = useState(savedPrefs.playerName || '');
     const [words, setWords] = useState([]);
     const [fileMeta, setFileMeta] = useState(null);
-    const [preferredMode, setMode] = useState(savedPrefs.mode || 'speed_typing');
+    const [preferredMode, setMode] = useState(VB.practiceMode(savedPrefs.mode));
     const [duelLanguage, setDuelLanguage] = useState(savedPrefs.duelLanguage === 'vi' ? 'vi' : 'en');
     const [wordLimit, setWordLimit] = useState(
       savedPrefs.wordLimit !== undefined ? savedPrefs.wordLimit : 15
     );
     const [shuffle, setShuffle] = useState(
       savedPrefs.shuffle !== undefined ? Boolean(savedPrefs.shuffle) : true
-    );
-    const [autoAdvance, setAutoAdvance] = useState(
-      savedPrefs.autoAdvance !== undefined ? Boolean(savedPrefs.autoAdvance) : true
     );
     const [strictVietnameseAccents, setStrictVietnameseAccents] = useState(
       savedPrefs.strictVietnameseAccents !== undefined
@@ -127,6 +125,11 @@
       setWords(newWords.map(w=>({...w,deck})));
       setFileMeta(meta);
       setHostError('');
+      if(meta?.bank){
+        setWordLimit('all');
+        setCustom(false);
+        return;
+      }
       if (newWords.length && (!wordLimit || wordLimit > newWords.length)) {
         setWordLimit('all');
       }
@@ -174,7 +177,6 @@
         duelLanguage,
         wordLimit,
         shuffle,
-        autoAdvance,
         strictVietnameseAccents,
         timeLimitSec,
       };
@@ -236,10 +238,11 @@
       ['en_to_vi_meaning', 'languages', 'Dịch nghĩa Anh–Việt', 'Gõ nghĩa tiếng Việt của từ đã cho'],
     ];
 
-    if (isSoloTab) modes.unshift(['speed_typing', 'zap', 'Đua tốc độ gõ', 'Gõ lại từ tiếng Anh thật nhanh']);
+    modes.unshift(['listening', 'volume2', 'Nghe và gõ', 'Nghe phát âm rồi gõ từ tiếng Anh']);
     modes.push(['arena', 'swords', 'Đấu trường từ vựng',
       isSoloTab ? 'Chọn đúng nghĩa để đánh quái' : 'Gõ đúng trước để đánh đối thủ']);
 
+    modes.push(['castle','castle',VB.modeTitles.castle,'Gõ từ tiếng Anh để đánh quái và hạ Boss']);
     const mode = modes.some(([id]) => id === preferredMode) ? preferredMode : 'arena';
 
     function toggle(label, checked, change) {
@@ -250,6 +253,10 @@
     if (view === 'landing') {
       return h(Landing, {
         best: overallBest,
+        onBank:(items,meta)=>{
+          if(items)handleWordsLoaded(items,meta);
+          setView('solo');
+        },
         onDemo: () => onStartSolo({
           playerName: hostName.trim() || 'Bạn', sourceWords: VB.SAMPLE_WORDS,
           fileMeta: { fileName: 'Bộ từ mẫu', isSample: true },
@@ -289,14 +296,15 @@
           ),
           h('section', { className: 'vb-tile vb-tile-enter vb-deck' },
             h('h2', null, h(VB.Icon, { name: 'bookOpen', size: 22 }), 'Bộ từ vựng'),
+            h(VB.WordBank,{choose:handleWordsLoaded,words,meta:fileMeta}),
             h(VB.Library,{choose:handleWordsLoaded}),
-            h(VB.ExcelUploader, { key:fileMeta?.library||'upload', words, fileMeta, onWordsLoaded: handleWordsLoaded, onRemoveWord: handleRemoveWord })
+            h(VB.ExcelUploader, { key:fileMeta?.bank?'bank':fileMeta?.library||'upload', words, fileMeta, onWordsLoaded: handleWordsLoaded, onRemoveWord: handleRemoveWord })
           )
         ),
         words.length>0 && h(VB.MeaningEditor,{words,setWords,isSolo:isSoloTab}),
         h('section', { className: 'vb-tile vb-tile-enter vb-games' },
           h('h2', null, 'Chọn chế độ chơi'),
-          h('div', { className: isSoloTab ? 'vb-choices duel-modes' : 'vb-choices' }, modes.map(([id, icon, title, description]) =>
+          h('div', { className: 'vb-choices duel-modes' }, modes.map(([id, icon, title, description]) =>
             h('button', {
               key: id, type: 'button', 'aria-pressed': mode === id, onClick: () => setMode(id),
             },
@@ -306,6 +314,9 @@
             )
           )),
           !isSoloTab && mode === 'arena' && h(VB.DuelDirection, { value: duelLanguage, onChange: setDuelLanguage }),
+          mode === 'castle' && h('p', {className:'castle-rules'},
+            'Gõ đúng từ tiếng Anh để tự động tấn công. ',
+            'Quái xuất hiện ngẫu nhiên, tối đa 2 con cùng lúc. Từ dài có thêm thời gian để gõ. Chạm vào quái để mở gợi ý. Quái chạm thành làm mất 1 máu. Boss có thể hỏi lại từ đã gặp hoặc đưa ra từ mới. Mỗi từ đúng được 20 điểm, chỉ tính một lần trong ván.', !isSoloTab && ' '+VB.castleRules),
           h('details', null,
             h('summary', null, h(VB.Icon, { name: 'settings' }), 'Tùy chỉnh ván chơi', h(VB.Icon, { name: 'chevronDown' })),
             h('div', { className: 'vb-pair' },
@@ -320,17 +331,16 @@
                   [0, 120, 180, 300].map(sec => h('option', { key: sec, value: sec }, sec ? sec / 60 + ' phút' : 'Không giới hạn'))))
             ),
             toggle('Trộn thứ tự từ', shuffle, setShuffle),
-            mode === 'speed_typing' && toggle('Tự chuyển từ khi gõ đúng', autoAdvance, setAutoAdvance),
             mode === 'en_to_vi_meaning' && toggle('Cho phép gõ không dấu', !strictVietnameseAccents, value => setStrictVietnameseAccents(!value))
           ),
           h('details', null,
             h('summary', null, h(VB.Icon, { name: 'info' }), 'Xem luật chơi và cách tính điểm', h(VB.Icon, { name: 'chevronDown' })),
             !isSoloTab && h('p', null, 'Trong đấu trường, cả hai cùng dịch theo chiều chủ phòng chọn. Người gõ đúng trước ra đòn. Nếu hai đáp án đến cách nhau tối đa 120 mili giây, cả hai cùng đánh. Cứ 3 lượt ra đòn liên tiếp, bạn được thưởng 10 điểm. Combo không tăng sát thương. Hết từ hoặc hết giờ, bên còn nhiều máu hơn thắng.'),
             isSoloTab && h('p', null, 'Đấu trường cộng 10 điểm cho mỗi đáp án đúng. Cứ 3 câu đúng liên tiếp, bạn được thưởng 10 điểm. Combo không tăng sát thương. Chọn sai sẽ bị phản công. Hết từ hoặc hết giờ, bên còn nhiều máu hơn thắng.'),
-            isSoloTab && h('p', null, 'Đua tốc độ gõ được 10 điểm mỗi từ. Độ chính xác phím tính cả ký tự gõ sai đã sửa. Độ chính xác đáp án chỉ tính khi chốt, mỗi lần thêm, xóa hoặc thay một ký tự là một lỗi.'),
-            h('p', null, 'Trí nhớ và Dịch nghĩa được 20 điểm nếu trả lời đúng ngay. Dùng 1, 2 hoặc từ 3 gợi ý trở lên sẽ còn lần lượt 10, 5 hoặc 2 điểm. Từ bỏ qua được lưu để ôn và không tính điểm.'),
-            h('p',null,'Độ chính xác = 100% × (1 − tổng lỗi / tổng độ dài). Mỗi cặp lấy độ dài chuỗi dài hơn. Ván dừng sớm, hết giờ, tự công nhận hoặc ôn tập không xét kỷ lục.'),
-            h('p', null, 'Hết giờ, ván chơi kết thúc. Khi bằng điểm, người nhanh hơn thắng. Nếu thời gian ngang nhau, độ chính xác quyết định kết quả.')
+            h('p', null, 'Ở chế độ Nghe và gõ, bạn có thể nghe lại hoặc nghe chậm mà không mất điểm.'),
+            h('p', null, 'Các chế độ gõ đáp án được 20 điểm nếu trả lời đúng ngay. Dùng 1, 2 hoặc từ 3 gợi ý trở lên sẽ còn lần lượt 10, 5 hoặc 2 điểm. Từ bỏ qua được lưu để ôn và không tính điểm.'),
+            h('p',null,'Độ chính xác tính theo số từ đúng trên tổng số từ đã chơi, gồm cả từ bỏ qua. Từ bỏ qua không tính lỗi chính tả. Ván dừng sớm, hết giờ, tự công nhận hoặc ôn tập không xét kỷ lục.'),
+            mode !== 'castle' && h('p', null, 'Hết giờ, ván chơi kết thúc. Khi bằng điểm, người nhanh hơn thắng. Nếu thời gian ngang nhau, độ chính xác quyết định kết quả.')
           )
         )
       ),

@@ -31,12 +31,9 @@
     return Math.round(correctKeystrokes / 5 / minutes);
   };
 
-  VB.calculateAccuracy = function calculateAccuracy(correctKeystrokes, mistakes) {
-    const correct = Math.max(0, correctKeystrokes || 0);
-    const err = Math.max(0, mistakes || 0);
-    const total = correct + err;
-    if (total === 0) return null;
-    return Math.max(0, Math.min(100, Math.round((correct / total) * 100)));
+  VB.wordAccuracy = function wordAccuracy(player) {
+    if (!player?.currentIndex) return null;
+    return Math.round(100 * (player.correctCount || 0) / player.currentIndex);
   };
 
   VB.calculateSecPerWord = function calculateSecPerWord(elapsedMs, completedCount) {
@@ -72,7 +69,7 @@
   VB.getSoloSetKey = function getSoloSetKey(fileMeta, mode, wordCount) {
     const name = (fileMeta && fileMeta.fileName) || 'custom';
     const sheet = (fileMeta && fileMeta.sheetName) || '';
-    return `${name}::${sheet}::${mode || 'speed_typing'}::${wordCount || 0}`;
+    return `${name}::${sheet}::${mode || 'listening'}::${wordCount || 0}`;
   };
 
   VB.getSoloPersonalBest = function getSoloPersonalBest(setKey) {
@@ -95,11 +92,11 @@
       const entries = Object.values(map || {});
       if (!entries.length) return null;
       let bestWpm = 0;
-      let bestAccuracy = 0;
+      let bestAccuracy = null;
       let bestCombo = 0;
       entries.forEach((rec) => {
         if (rec && (rec.bestWpm || 0) > bestWpm) bestWpm = rec.bestWpm || 0;
-        if (rec && (rec.bestAccuracy || 0) > bestAccuracy) bestAccuracy = rec.bestAccuracy || 0;
+        if (rec?.bestWordAccuracy != null) bestAccuracy = Math.max(bestAccuracy ?? 0, rec.bestWordAccuracy);
         if (rec && (rec.bestCombo || 0) > bestCombo) bestCombo = rec.bestCombo || 0;
       });
       return { bestWpm, bestAccuracy, bestCombo };
@@ -141,7 +138,7 @@
         bestScore: isBetter ? score : prev.bestScore,
         bestElapsedMs: isBetter ? elapsedMs : prev.bestElapsedMs,
         bestWpm: Math.max(wpm, prev?.bestWpm || 0),
-        bestAccuracy: Math.max(accuracy, prev?.bestAccuracy || 0),
+        bestWordAccuracy: Math.max(accuracy, prev?.bestWordAccuracy || 0),
         bestCombo: Math.max(stats.combo || 0, prev?.bestCombo || 0),
         updatedAt: isBetter ? Date.now() : prev.updatedAt,
       };
@@ -174,8 +171,8 @@
     }
 
     // Equal score & time: compare accuracy
-    const hAcc = VB.calculateAccuracy(host && host.correctKeystrokes, host && host.mistakes);
-    const gAcc = VB.calculateAccuracy(guest && guest.correctKeystrokes, guest && guest.mistakes);
+    const hAcc = VB.wordAccuracy(host);
+    const gAcc = VB.wordAccuracy(guest);
     if ((hAcc ?? 0) !== (gAcc ?? 0)) {
       return { winner: hAcc > gAcc ? 'host' : 'guest', reason: 'accuracy' };
     }

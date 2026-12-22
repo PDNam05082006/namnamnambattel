@@ -2,7 +2,7 @@
   const h=VB.h;
   VB.ReviewLaunch=function ReviewLaunch({entry}){
     const start=React.useContext(VB.PracticeContext);
-    const [mode,setMode]=React.useState(entry.settings.mode);
+    const [mode,setMode]=React.useState(VB.practiceMode(entry.settings.mode));
     const [shuffle,setShuffle]=React.useState(false);
     return h('div',{className:'learn-actions'},
       h('button',{className:'vb-btn-primary',onClick:()=>start({
@@ -20,7 +20,7 @@
     return h('details',{className:'vb-tile study-history'},
       h('summary',null,'Lịch sử ôn tập · '+entries.length+' lượt gần nhất'),
       entries.map((entry,i)=>h('section',{key:i},
-        h('strong',null,new Date(entry.date).toLocaleString('vi-VN')+' · '+(entry.fileMeta?.fileName||VB.modeTitles[entry.settings.mode])),
+        h('strong',null,new Date(entry.date).toLocaleString('vi-VN')+' · '+(entry.fileMeta?.fileName||VB.modeTitles[VB.practiceMode(entry.settings.mode)])),
         h('p',null,entry.words.map(w=>w.en).join(', ')),
         entry.words.length?h(VB.ReviewLaunch,{entry}):'Đã ôn đúng tất cả')),
       h('button',{className:'vb-btn-secondary',onClick:()=>{

@@ -2,7 +2,7 @@
   const VB = global.VB;
   const h = VB.h;
   VB.modeTitles = {
-    speed_typing: 'Đua tốc độ gõ',
+    listening: 'Nghe và gõ',
     memory_spelling: 'Trí nhớ và chính tả',
     en_to_vi_meaning: 'Dịch nghĩa Anh–Việt',
   };
@@ -68,13 +68,12 @@
             : meter(index, total, 'Tiến độ')),
         stat('Combo', '×' + combo, 'vb-combo')),
       finished ? h('section', { className: 'vb-tile-dark vb-ready', role: 'status' },
-        h(VB.Icon, { name: 'checkCircle', size: 40 }), h('h2', null, 'Hoàn thành!'),
+        h(VB.Icon, { name: 'checkCircle', size: 40 }), h('h2', null, player.castle?.hp===0 ? 'Lâu đài đã thất thủ!' : 'Hoàn thành!'),
         other && h('p', null, other.connected ? 'Đang chờ đối thủ hoàn thành' : 'Đối thủ đã mất kết nối'))
         : h('div', { className: 'vb-tile-enter vb-round' },
             h(VB.PracticeRound, { key: index, isSolo, words, localPlayer: player, settings, soundEnabled, onProgress, onFinishAll })),
       h('div', { className: 'vb-metrics' },
-        stat('Độ chính xác', player.correctKeystrokes || player.mistakes ? VB.calculateAccuracy(player.correctKeystrokes, player.mistakes) + '%' : '—'),
-        settings.mode==='speed_typing' && stat('Chính xác phím',player.keystrokes ? Math.round(100*(1-player.keyErrors/player.keystrokes))+'%' : '—'),
+        stat('Độ chính xác', index ? VB.wordAccuracy(player) + '%' : '—'),
         stat('Từ còn lại', total - index)),
       (isSolo || (other && !other.connected && finished)) &&
         h('button', { type: 'button', className: 'vb-end', onClick: onFinishEarly },
@@ -99,7 +98,7 @@
     } catch (_) { /* Audio can be unavailable in a restricted browser. */ }
   };
 
-  VB.WordCard = function WordCard({ word, index, total, points, inputRef, wrong, success, children }) {
+  VB.WordCard = function WordCard({ word, index, total, points, inputRef, wrong, success, listening, children }) {
     const panel = React.useRef(null);
     React.useEffect(() => {
       if (!wrong && !success) return;
@@ -118,7 +117,7 @@
       onClick: e => { if (!e.target.closest('button,input')) inputRef.current?.focus(); } },
       h('div', { className: 'vb-card-head' },
         h('span', null, 'Từ ' + (index + 1) + '/' + total + ' · ' + points + ' điểm'),
-        h('button', { type: 'button', 'aria-label': 'Nghe phát âm',
+        !listening && h('button', { type: 'button', 'aria-label': 'Nghe phát âm',
           onClick: () => { VB.speakEnglish(word.en); inputRef.current?.focus(); } },
           h(VB.Icon, { name: 'volume2', size: 22 }))),
       children);

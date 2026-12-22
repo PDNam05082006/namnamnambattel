@@ -66,10 +66,11 @@
       utterance.onstart = () => {
         if (currentSpeech === utterance) VB.duckMusic(true);
       };
-      utterance.onend = utterance.onerror = () => {
+      utterance.onend = utterance.onerror = (event) => {
         if (currentSpeech === utterance) {
           currentSpeech = null;
           VB.duckMusic(false);
+          if (event.type === 'error') opts.onError?.();
         }
       };
       global.speechSynthesis.speak(utterance);

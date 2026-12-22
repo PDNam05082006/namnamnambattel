@@ -27,6 +27,14 @@
     }
     return cached.get(deck.id);
   }
+  VB.previousLibraryWords=async()=>{
+    const progress=VB.readData('progress',{});
+    return Promise.all(decks.filter(d=>progress[d.id]?.seen?.length).map(async deck=>{
+      const seen=new Set(progress[deck.id].seen);
+      const words=await load(deck);
+      return {name:deck.name,words:words.filter(w=>seen.has(w.id)).map(w=>({...w,deck:JSON.stringify([deck.name,null])}))};
+    }));
+  };
   VB.storeProgress=(words,count)=>{
     const id=words[0]?.library;
     if(!id||!count)return;

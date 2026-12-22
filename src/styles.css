@@ -576,6 +576,8 @@ main > .vb-ready { max-width: 640px; margin: 8vh auto; }
 .vb-memorize { animation: vb-fade 200ms ease-out 1800ms forwards; }
 @keyframes vb-fade { to { opacity: 0; } }
 .vb-prompt p { font-size: 18px; }
+.listen-controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.listen-controls button { min-height: 48px; padding-inline: 16px; }
 .vb-answer {
   display: block;
   width: 100%;
@@ -745,7 +747,7 @@ main > .vb-ready { max-width: 640px; margin: 8vh auto; }
 }
 
 .vb-music { width: 44px; height: 44px; display: grid; place-items: center; }
-.vb-music[aria-pressed=true] { background: var(--bg-accent-dark); color: var(--text-on-dark); }
+.vb-music[data-playing=true] { background: var(--bg-accent-dark); color: var(--text-on-dark); }
 @media (max-width: 510px) {
   header:has(.vb-music) .closet-open { padding: 0; width: 44px; }
   header:has(.vb-music) .closet-open span { display: none; }
@@ -866,7 +868,7 @@ select.vb-input:focus-visible {
 .learn-actions { margin-block:12px; }
 .learn-actions select.vb-input { width:auto; padding-inline:12px; margin:0; max-width:100%; }
 .study-row, .study-history section { padding:12px 0; border-top:1px solid var(--bg-page); }
-.study-history { margin-bottom: 14px; }
+.study-history { margin-top: 12px; }
 .result-review li > strong, .review-meaning { min-width:0; overflow-wrap:anywhere; }
 .correction { display:grid; gap:4px; font-size:14px; line-height:1.6; margin-top:4px; overflow-wrap:anywhere; }
 .vb-deck > button { width:100%; margin-bottom:12px; }

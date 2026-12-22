@@ -13,11 +13,12 @@
    - Đồng bộ đa lớp: **Firebase Realtime Database (tùy chọn Cloud Relay)** cho Wi-Fi ↔ 4G/5G siêu ổn định, **PeerJS (WebRTC) + OpenRelay STUN/TURN (port 443/80)** cho kết nối P2P xuyên NAT, **Local HTTP Relay (`server.py`)** cho mạng LAN/cùng máy và **BroadcastChannel** cho nhiều tab.
    - Tự động kết nối lại (`SYNC_REQUEST`) khi người chơi điện thoại chuyển mạng hoặc mở lại tab, kèm biểu tượng thiết bị (`Máy tính` / `Điện thoại`).
 3. **Ba chế độ chơi:**
-   - **Chế độ 1 — Đua Tốc Độ Gõ (`speed_typing`):** Hiển thị từ tiếng Anh & nghĩa tiếng Việt, tô màu xanh/đỏ theo từng ký tự, rung khi sai, tự động chuyển từ (tùy chọn), `+10đ/từ` và `+20đ` thưởng về đích đầu tiên.
+   - **Chế độ 1 — Nghe và gõ (`listening`)** dành cho tự luyện. Nghe phát âm rồi nhập từ tiếng Anh. Nghe lại hoặc nghe chậm không bị trừ điểm.
    - **Chế độ 2 — Thử Thách Trí Nhớ & Chính Tả (`memory_spelling`):** Ẩn từ tiếng Anh, hiển thị nghĩa tiếng Việt + ô ký tự gợi ý độ dài + phát âm `en-US`, có **Gợi ý (+1 chữ cái)** và **Bỏ qua** (hiện đáp án 1.5s).
    - **Chế độ 3 — Thử Thách Dịch Nghĩa (`en_to_vi_meaning`):** Hiển thị từ tiếng Anh & phiên âm/phát âm, ẩn nghĩa tiếng Việt; người chơi nhập nghĩa tiếng Việt (hỗ trợ gõ Telex/VNI, nhiều nghĩa đồng nghĩa `viAccepted` tách bởi `;` hoặc `,`), tùy chọn **Chế độ chấm thoáng (≥80% / bỏ qua dấu)** vs **Chính xác dấu tiếng Việt**, kèm **Gợi ý (+1 chữ cái)** và **Bỏ qua** (1.5s).
 4. **Thanh tiến độ trực tiếp & Tổng kết:**
-   - Đường đua `0% → 100%`, pháo hoa `canvas-confetti`, bảng so sánh Tổng điểm, Thời gian, WPM, Độ chính xác (%), bảng ôn tập từ sai/bỏ qua và **Chơi lại (Rematch)**.
+   - Đường đua `0% → 100%`, pháo hoa `canvas-confetti`, bảng so sánh Tổng điểm, Thời gian, Độ chính xác (%), bảng ôn tập từ sai/bỏ qua và **Chơi lại (Rematch)**.
+   - Độ chính xác bằng số từ đúng chia cho tổng số từ đã chơi, tính cả từ bỏ qua. Từ bỏ qua không cộng lỗi chính tả.
 
 ## Cách chạy ứng dụng
 

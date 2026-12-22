@@ -64,7 +64,7 @@
   VB.writeData = (key,data) => {
     try {localStorage.setItem('vb11_'+key,JSON.stringify(data));return true;} catch {return false;}
   };
-  VB.personalKey = w => JSON.stringify([w.deck,w.id,w.en,w.vi,w.example,w.note,w.partOfSpeech]);
+  VB.personalKey = w => w.origin || JSON.stringify([w.deck,w.id,w.en,w.vi,w.example,w.note,w.partOfSpeech]);
   VB.personal = w => VB.readData('meanings',{})[VB.personalKey(w)] || [];
   VB.savePersonal = (w,items) => {
     const data=VB.readData('meanings',{}), key=VB.personalKey(w);
@@ -72,6 +72,7 @@
     else delete data[key];
     return VB.writeData('meanings',data);
   };
+  VB.practiceMode = mode => !mode || mode === 'speed_typing' ? 'listening' : mode;
   VB.reviewWords = (words,p,extra) => {
     const ids=new Set([...(p.struggledWordIds||[]),...(p.skippedWordIds||[]),...(p.hintedWordIds||[]),...(extra||[])]);
     const seen=new Set();
@@ -81,36 +82,45 @@
       seen.add(key);return true;
     });
   };
-  VB.commitAnswer = (p,w,grade,{points,skip,hints,error,manual,keys,keyErrors}) => {
+  VB.commitAnswer = (p,w,grade,{points,skip,hints,error,manual}) => {
     const add=(list,flag)=>flag ? [...new Set([...(list||[]),w.id])] : list||[];
     const wrong=skip||grade.d>0;
     return {currentIndex:p.currentIndex+1,score:p.score+(wrong?0:points),
       correctCount:(p.correctCount||0)+Number(!wrong),
-      mistakes:p.mistakes+grade.d, correctKeystrokes:p.correctKeystrokes+grade.L-grade.d,
-      keystrokes:p.keystrokes+keys, keyErrors:(p.keyErrors||0)+keyErrors,
+      mistakes:p.mistakes+(skip?0:grade.d),
       skippedCount:p.skippedCount+Number(skip),hintsUsed:p.hintsUsed+hints,
       selfAccepted:!!(p.selfAccepted||manual),
       struggledWordIds:add(p.struggledWordIds,wrong||error||hints),
       skippedWordIds:add(p.skippedWordIds,skip), hintedWordIds:add(p.hintedWordIds,hints),
       errors:error?{...p.errors,[w.id]:{...error,corrected:!wrong}}:p.errors||{}};
   };
+  VB.castleWordOrder = (words,order) => {
+    if(!order)return words;
+    const done=new Set(order);
+    return [...order.map(i=>words[i]),...words.filter((_,i)=>!done.has(i))];
+  };
+  VB.castleWinner = ({host,guest}) => {
+    const diff=host.score-guest.score || (host.castle?.hp??5)-(guest.castle?.hp??5);
+    return {winner:diff>0?'host':diff<0?'guest':'draw'};
+  };
   VB.soloResult = (state, patch, elapsed, reason) => {
     if(state.status!=='playing') return state;
-    const {settings,words,fileMeta}=state;
+    const {settings,fileMeta}=state;
     const player={...state.players.host,...patch,elapsedMs:elapsed,finishedAt:Date.now()};
+    // Targets can be defeated out of order. Keep completed words first for review and progress.
+    const words=VB.castleWordOrder(state.words,player.castle?.order);
     const full=player.currentIndex===words.length;
-    const endReason=reason || (full?'COMPLETED':'KNOCKOUT');
+    const endReason=reason || (player.castle?.hp===0?'BREACH':full?'COMPLETED':'KNOCKOUT');
     let soloRecordInfo=null;
     if(full && endReason==='COMPLETED' && !settings.review && !player.selfAccepted){
       const rules=[settings.mode,settings.timeLimitSec,settings.shuffle,settings.autoAdvance,settings.strictVietnameseAccents];
       const key=VB.getSoloSetKey(fileMeta,JSON.stringify([rules,state.deckKey]),words.length);
       soloRecordInfo=VB.updateSoloPersonalBest(key,{
         score:player.score, elapsedMs:elapsed, combo:VB.longestCombo(player,words),
-        wpm:settings.mode==='arena'?0:VB.calculateWPM(player.correctKeystrokes,elapsed),
-        accuracy:player.correctKeystrokes?VB.calculateAccuracy(player.correctKeystrokes,player.mistakes):0
+        accuracy:VB.wordAccuracy(player) ?? 0
       });
     }
-    return {...state,status:'finished',endReason,soloRecordInfo,players:{...state.players,host:player}};
+    return {...state,words,status:'finished',endReason,soloRecordInfo,players:{...state.players,host:player}};
   };
   VB.PracticeContext=typeof React==='undefined'?null:React.createContext(null);
   VB.EndDialog=function EndDialog({cancel,confirm}){

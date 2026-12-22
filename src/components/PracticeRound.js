@@ -7,16 +7,23 @@
 
   function PracticeRound({words,localPlayer:p,settings:s,isSolo,soundEnabled,onProgress,onFinishAll}){
     const index=p.currentIndex, w=words[index];
-    const speed=s.mode==='speed_typing', memory=s.mode==='memory_spelling', translation=!speed&&!memory;
+    const listening=s.mode==='listening', memory=s.mode==='memory_spelling', translation=!listening&&!memory;
     const [text,setText]=React.useState(''), [hints,setHints]=React.useState(0);
     const [preview,setPreview]=React.useState(memory), [pending,setPending]=React.useState(null);
-    const [message,setMessage]=React.useState(''), [editing,setEditing]=React.useState(false);
+    const [message,setMessage]=React.useState(''), [speechError,setSpeechError]=React.useState(false);
     const locked=React.useRef(false), composing=React.useRef(false), input=React.useRef(null);
-    const history=React.useRef({keys:0,keyErrors:0,last:'',error:null});
-    const points=speed?10:[20,10,5][hints]??2;
+    const history=React.useRef({error:null});
+    const points=[20,10,5][hints]??2;
     const reference=translation?w.vi:w.en;
-    const [aligned,setAligned]=React.useState(()=>speed ? VB.align(w.en,'',true) : null);
-    const live=editing ? null : aligned;
+    function play(rate){
+      setSpeechError(false);
+      if(!VB.speakEnglish(w.en,{rate,onError:()=>setSpeechError(true)}))setSpeechError(true);
+    }
+    React.useEffect(()=>{
+      if(!listening)return;
+      play();
+      return VB.stopSpeech;
+    },[listening,w.en]);
     React.useEffect(()=>{
       if(!memory)return;
       const timer=setTimeout(()=>setPreview(false),2000);
@@ -36,28 +43,6 @@
         history.current.error={text,answer:pending.answer};
       }
       setText(raw);setPreview(false);setMessage('');setPending(null);
-      if(composing.current||!speed)return;
-      const log=history.current, next=VB.normalizeViStrict(raw);
-      if(log.last===next)return;
-      const grade=VB.align(w.en,next,true);
-      setAligned(grade);
-      let prefix=0, suffix=0;
-      while(prefix<Math.min(next.length,log.last.length)&&next[prefix]===log.last[prefix])prefix++;
-      while(suffix<Math.min(next.length,log.last.length)-prefix&&next.at(-1-suffix)===log.last.at(-1-suffix))suffix++;
-      const added=next.length-prefix-suffix;
-      log.keys+=added;
-      // Replacing a wrong key by another wrong key is still a failed keystroke.
-      let position=0, insertedErrors=0;
-      for(const [,ch,state] of grade.parts){
-        if(!ch||ch==='_')continue;
-        if(position>=prefix&&position<prefix+added&&state==='bad')insertedErrors++;
-        position++;
-      }
-      log.keyErrors+=Math.min(added,Math.max(insertedErrors,grade.d-(log.distance||0)));
-      log.distance=grade.d;
-      log.last=next;
-      if(grade.d)log.error={text:raw,answer:w.en};
-      if(s.autoAdvance&&next===VB.normalizeViStrict(w.en))finish(VB.align(w.en,next));
     }
     function submit(e){
       e.preventDefault();
@@ -86,19 +71,25 @@
     const placeholder=translation?'Gõ nghĩa tiếng Việt':'Gõ từ tiếng Anh';
     let revealed=0;
     const masked=Array.from(reference).map(ch=>ch===' '||revealed++<hints?ch:'_').join(' ');
-    return h(VB.WordCard,{word:w,index,total:words.length,points,inputRef:input},
+    return h(VB.WordCard,{word:w,index,total:words.length,points,inputRef:input,listening},
       h('div',{className:'vb-prompt'},
-        h('h2',{className:'vb-target'},live?h(VB.Difference,{grade:live}):memory&&!preview&&!pending?masked:w.en),
-        !translation&&h('p',null,w.vi),
-        (translation||speed||pending)&&h('small',null,[w.phonetic,w.partOfSpeech,w.example,w.note].filter(Boolean).join(' · ')),
+        listening ? h(React.Fragment,null,
+          h('div',{className:'listen-controls'},
+            h('button',{type:'button',className:'vb-btn-primary',onClick:()=>{play();input.current.focus();}},
+              h(VB.Icon,{name:'volume2'}),'Nghe lại'),
+            action('Nghe chậm',()=>{play(0.65);input.current.focus();})),
+          speechError && h('small',{role:'alert'},'Không phát được giọng đọc. Hãy thử Nghe lại hoặc dùng nghĩa bên dưới.'),
+          hints>0 && !pending && h('h2',{className:'vb-target'},masked))
+          : h('h2',{className:'vb-target'},memory&&!preview&&!pending?masked:w.en),
+        (memory||pending||listening&&(speechError||hints>0))&&h('p',null,w.vi),
+        (translation||pending)&&h('small',null,[w.phonetic,w.partOfSpeech,w.example,w.note].filter(Boolean).join(' · ')),
         translation&&hints>0&&h('p',null,masked)),
       h('form',{onSubmit:submit},
         h('input',{...VB.answerProps,value:text,ref:input,placeholder,maxLength:1024,'aria-label':placeholder,
-          onCompositionStart:()=>{composing.current=true;setEditing(true);},
-          onCompositionEnd:e=>{composing.current=false;setEditing(false);change(e.currentTarget.value);},
+          onCompositionStart:()=>{composing.current=true;},
+          onCompositionEnd:()=>{composing.current=false;},
           onKeyDown:e=>{
             if(e.key==='Enter'&&(composing.current||e.nativeEvent.isComposing||e.keyCode===229||e.repeat))e.preventDefault();
-            if(speed&&!s.autoAdvance&&!composing.current&&e.key===' '&&VB.normalizeViStrict(text)===VB.normalizeViStrict(w.en))submit(e);
           },
           onChange:e=>change(e.target.value)}),
         message&&h('p',{role:'alert'},message),
@@ -113,11 +104,10 @@
             h('p',null,'Bạn nhập “'+text+'”. Ván tự công nhận không xét kỷ lục. Chỉ lưu trên trình duyệt này.'),
             action('Công nhận lần này',()=>accept(false)),action('Công nhận và lưu trên máy này',()=>accept(true)))),
         h('div',{className:'vb-commands'},
-          !speed&&action('Gợi ý',()=>{setPreview(false);setHints(n=>n+1);input.current.focus();},hints>=reference.replace(/\s/g,'').length-1),
+          action('Gợi ý',()=>{setPreview(false);setHints(n=>n+1);input.current.focus();},hints>=reference.replace(/\s/g,'').length-1),
           pending?action('Giữ kết quả sai',()=>keep()):action('Bỏ qua',()=>keep(true)),
           pending?action('Thử lại',()=>{history.current.error={text,answer:pending.answer};setPending(null);input.current.select();})
             :h('button',{type:'submit',className:'vb-btn-primary'},'Kiểm tra'))),
-      speed&&h('small',null,(s.autoAdvance?'Tự chuyển khi đúng':'Nhấn Enter để chốt')+' · '+(live?.d||0)+' lỗi trên phần đã gõ'),
       translation&&h('small',null,s.strictVietnameseAccents?'Nhập đúng dấu tiếng Việt':'Có thể gõ không dấu'));
   }
   VB.PracticeRound=React.memo(PracticeRound,(a,b)=>a.localPlayer===b.localPlayer&&a.settings===b.settings&&a.words===b.words&&a.soundEnabled===b.soundEnabled);

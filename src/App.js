@@ -7,6 +7,7 @@
     const [screen, setScreen] = useState('home'); // 'home' | 'room'
     const [role, setRole] = useState(null); // 'host' | 'guest'
     const [roomState, setRoomState] = useState(null);
+    const bankError=VB.useWordBank(roomState,role);
     const [sourceWords, setSourceWords] = useState([]);
     const [transportStatus, setTransportStatus] = useState({
       channels: [],
@@ -425,6 +426,13 @@
       }
 
       if (type === 'LEAVE') {
+        if (senderId !== st.players.guest.clientId) return;
+        if (['castle','listening'].includes(st.settings.mode) && ['playing','countdown'].includes(st.status)) {
+          clearTimers();
+          commitHostState({ ...st, status:'finished', leaver:'guest',
+            players:{ ...st.players, guest:{ ...st.players.guest, connected:false } } });
+          return;
+        }
         commitHostState((prev) => {
           if (prev.status === 'waiting') {
             return {
@@ -464,13 +472,19 @@
       }
 
       if (type === 'ROOM_STATE' && payload && payload.state) {
-        const next = payload.state;
+        let next = payload.state;
         const prev = roomStateRef.current;
         const arena = next.settings.mode === 'arena';
-        if (arena || prev?.settings.mode === 'arena') {
+        const parallel = ['castle','listening'].includes(next.settings.mode);
+        if (arena || parallel || prev?.settings.mode === 'arena') {
           if (next.players.guest.clientId !== clientIdRef.current ||
               envelope.senderId !== next.players.host.clientId ||
               (prev && (next.revision || 0) <= (prev.revision || 0))) return;
+          // An incoming score update can still contain an old copy of our answers.
+          if (parallel && prev?.status === 'playing' && next.status === 'playing' &&
+              prev.matchSeq === next.matchSeq && prev.players.guest.currentIndex >= next.players.guest.currentIndex) {
+            next = { ...next, players:{ ...next.players, guest:prev.players.guest } };
+          }
           roomStateRef.current = next;
         }
 
@@ -487,7 +501,7 @@
         setJoinError('');
         setScreen('room');
 
-        if (arena) {
+        if (arena || parallel) {
           if (next.status === 'countdown' && prev?.status !== 'countdown') {
             runCountdownSequence(() => {}); // Wait for the host's start message.
           }
@@ -548,7 +562,7 @@
 
       if (type === 'LEAVE' && payload && payload.role === 'host') {
         const st = roomStateRef.current;
-        if (st?.settings.mode === 'arena' && st.status !== 'waiting') {
+        if (['arena','castle','listening'].includes(st?.settings.mode) && st.status !== 'waiting') {
           if (envelope.senderId !== st.players.host.clientId) return;
           clearTimers();
           const next = { ...st, status: 'finished', leaver: st.status === 'finished' ? st.leaver : 'host',
@@ -615,11 +629,26 @@
       setupHostTransport(roomId);
     }
 
+    const defending=roomState?.isSolo && roomState.settings.mode==='castle' &&
+      ['countdown','playing'].includes(roomState.status);
+    function enterCastle(mode){
+      if(mode==='castle' && document.fullscreenEnabled && !document.fullscreenElement){
+        rootEl.requestFullscreen?.().catch(()=>{}); // Embedded browsers still get the viewport layout.
+      }
+    }
+    useEffect(()=>{
+      if(!defending)return;
+      return ()=>{
+        if(document.fullscreenElement===rootEl)document.exitFullscreen().catch(()=>{});
+      };
+    },[defending]);
+
     function handleStartSolo({ playerName, sourceWords: loadedWords, fileMeta, settings, pool }) {
+      enterCastle(settings?.mode);
       teardownTransport();
       const cleanSettings = {
         review: Boolean(settings?.review),
-        mode: (settings && settings.mode) || 'speed_typing',
+        mode: VB.practiceMode(settings?.mode),
         wordLimit: settings && settings.wordLimit !== undefined ? settings.wordLimit : 15,
         shuffle: settings && settings.shuffle !== undefined ? Boolean(settings.shuffle) : true,
         autoAdvance:
@@ -779,6 +808,7 @@
       commitHostState((prev) => ({
         ...prev,
         status: 'countdown', endReason:null,
+        castlePlan: st.settings.mode === 'castle' ? VB.castlePlan(matchWords) : null,
         battle: st.settings.mode === 'arena' ? VB.nextDuelRound() : null,
         leaver: null,
         speedBonusWinner: null,
@@ -927,6 +957,7 @@
     function handleRematch() {
       if (!roomStateRef.current) return;
       if (roleRef.current === 'solo') {
+        enterCastle(roomStateRef.current.settings.mode);
         setRoomState((prev) => {
           if (!prev) return prev;
           const matchWords = VB.prepareMatchWords(sourceWordsRef.current, prev.settings);
@@ -940,6 +971,7 @@
               host: {
                 ...VB.resetPlayerMatchStats(prev.players.host),
                 duel: null,
+                castle: null,
                 ready: true,
               },
               guest: null,
@@ -955,7 +987,7 @@
       if (roleRef.current === 'host') {
         commitHostState((prev) => ({
           ...prev,
-          status: 'waiting',
+          status: 'waiting', castlePlan:null, leaver:null,
           speedBonusWinner: null,
           words: VB.prepareMatchWords(sourceWordsRef.current, prev.settings),
           players: {
@@ -996,6 +1028,7 @@
     return h(
       VB.PracticeContext.Provider, { value: handleStartSolo },
       h('div', { className: 'min-h-[100dvh] flex flex-col' },
+      bankError&&h('p',{role:'alert'},'Không lưu được từ đã học. Kiểm tra dung lượng và quyền lưu dữ liệu trên trình duyệt.'),
       wardrobeOpen && !activeRoomId && h(VB.Wardrobe, {
         look, onSave: setLook, onClose: () => setWardrobeOpen(false),
       }),
@@ -1054,6 +1087,13 @@
               key: roomState.matchSeq, roomState, soundEnabled, elapsedMs, remainingMs,
               onProgress: handleLocalProgress, onFinishAll: handleLocalFinishAll,
               onRematch: handleRematch, onLeave: handleLeaveRoom,
+            })
+          : roomState.settings.mode === 'castle' && roomState.status === 'playing' &&
+            !roomState.players[role==='guest'?'guest':'host'].finishedAt
+          ? h(VB.Castle, {
+              key: roomState.matchSeq, role, roomState, elapsedMs, remainingMs, soundEnabled, paused:confirmEnd,
+              onProgress:handleLocalProgress, onFinishAll:handleLocalFinishAll,
+              onFinishEarly:roomState.isSolo?handleFinishEarlyIfDisconnected:handleLeaveRoom,
             })
           : roomState.status === 'playing'
           ? h(VB.GameBoard, {

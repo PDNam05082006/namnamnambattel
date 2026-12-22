@@ -91,7 +91,7 @@
       const update = {
         errors:right?me.errors:{...me.errors,[word.id]:{answer:word.vi,text:choice}},
         duel, score: me.score + points, currentIndex: index + 1,
-        correctKeystrokes: me.correctKeystrokes + Number(right),
+        correctCount: (me.correctCount || 0) + Number(right),
         mistakes: me.mistakes + Number(!right),
         struggledWordIds: right ? me.struggledWordIds : [...me.struggledWordIds, word.id],
       };

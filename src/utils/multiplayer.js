@@ -1,6 +1,8 @@
 (function (global) {
   const VB = (global.VB = global.VB || {});
 
+  VB.roomModes = ['listening', 'memory_spelling', 'en_to_vi_meaning', 'arena', 'castle'];
+  VB.castleRules = 'Mỗi người giữ một lâu đài với cùng đợt quái và Boss. Ai nhiều điểm hơn thắng. Nếu bằng điểm, ai còn nhiều máu hơn thắng. Bằng cả hai thì hòa.';
   const ROOM_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const PEER_PREFIX = 'vocabbattle-v2-';
   const FIREBASE_STORAGE_KEY = 'vb_firebase_rtdb_url';
@@ -92,6 +94,7 @@
   VB.resetPlayerMatchStats = function resetPlayerMatchStats(player) {
     return {
       ...player,
+      castle: null,
       score: 0, correctCount: 0, keyErrors: 0, errors: {}, selfAccepted: false,
       currentIndex: 0,
       finishedAt: null,
@@ -116,7 +119,7 @@
     sourceWords,
   }) {
     const cleanSettings = {
-      mode: settings?.mode && settings.mode !== 'speed_typing' ? settings.mode : 'arena',
+      mode: VB.roomModes.includes(settings?.mode) ? settings.mode : 'arena',
       duelLanguage: settings?.duelLanguage === 'vi' ? 'vi' : 'en',
       wordLimit: settings && settings.wordLimit !== undefined ? settings.wordLimit : 15,
       shuffle: settings && typeof settings.shuffle === 'boolean' ? settings.shuffle : true,

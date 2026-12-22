@@ -10,6 +10,7 @@ import json
 import mimetypes
 import os
 import queue
+import re
 import socket
 import sys
 import threading
@@ -181,10 +182,50 @@ class VocabBattleHandler(SimpleHTTPRequestHandler):
                 self._send_json(HTTPStatus.OK, HUB.poll(room_id, role, since))
                 return
 
+        # Media players request byte ranges for metadata and seeking.
+        if re.fullmatch(r"/src/audio/[a-zA-Z0-9_-]+\.mp3", path):
+            filename = self.translate_path(path)
+            if os.path.isfile(filename):
+                self._serve_music(filename)
+                return
+
         # Serve static files; fall back to index.html only for root
         if path == "/":
             self.path = "/index.html"
         super().do_GET()
+
+    def _serve_music(self, filename):
+        with open(filename, "rb") as song:
+            size = os.fstat(song.fileno()).st_size
+            start, end = 0, size - 1
+            match = re.fullmatch(r"bytes=(\d{0,18})-(\d{0,18})", self.headers.get("Range", ""))
+            if match and any(match.groups()):
+                left, right = match.groups()
+                start = int(left) if left else max(0, size - int(right))
+                if left and right:
+                    end = min(end, int(right))
+                if start > end:
+                    self.send_response(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
+                    self.send_header("Content-Range", f"bytes */{size}")
+                    self.end_headers()
+                    return
+                self.send_response(HTTPStatus.PARTIAL_CONTENT)
+                self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+            else:
+                self.send_response(HTTPStatus.OK)
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Content-Type", "audio/mpeg")
+            self.send_header("Content-Length", str(end - start + 1))
+            self.end_headers()
+            song.seek(start)
+            try:
+                while song.tell() <= end:
+                    chunk = song.read(min(65536, end - song.tell() + 1))
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+            except ConnectionError:
+                pass  # The listener changed tracks or sought elsewhere.
 
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)

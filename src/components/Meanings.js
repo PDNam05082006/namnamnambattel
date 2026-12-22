@@ -5,8 +5,10 @@
     return w.edited ?? VB.meanings(w.acceptedMeanings,w.viAccepted).filter(s=>!original.includes(VB.normalizeViStrict(s))).join('; ');
   }
   VB.withMeanings=(w,solo,personal)=>{
-    const acceptedMeanings=VB.meanings(extras(w),(solo||w.share)?(personal ? personal[VB.personalKey(w)] || [] : VB.personal(w)):[]);
-    return {...w,acceptedMeanings,viAccepted:VB.meanings(VB.buildViAccepted(w.vi),acceptedMeanings)};
+    const bankAccepted=VB.meanings(extras(w));
+    const acceptedMeanings=VB.meanings(bankAccepted,(solo||w.share)?(personal ? personal[VB.personalKey(w)] || [] : VB.personal(w)):[]);
+    const {origin,...publicWord}=w;
+    return {...(solo?{...w,bankAccepted}:publicWord),acceptedMeanings,viAccepted:VB.meanings(VB.buildViAccepted(w.vi),acceptedMeanings)};
   };
   function Personal({word,changed}){
     const [text,set]=React.useState(()=>VB.personal(word).join('; '));

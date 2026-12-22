@@ -106,7 +106,7 @@
     const owner = role === 'host';
     const arena = settings.mode === 'arena';
     const meaning = settings.mode === 'en_to_vi_meaning';
-    const modes = ['memory_spelling', 'en_to_vi_meaning', 'arena'];
+    const modes = VB.roomModes;
     const icon = (name, size = 18) => h(VB.Icon, { name, size });
     const hint = !guest.connected ? 'Chờ người thứ hai vào phòng'
       : !guest.ready ? (owner ? 'Chờ đối thủ sẵn sàng' : 'Bấm sẵn sàng để tiếp tục')
@@ -177,6 +177,8 @@
           : h('div', null, h('strong', null, VB.modeTitles[settings.mode]), settings.shuffle ? ' · Trộn từ' : ' · Theo thứ tự',
             meaning && (settings.strictVietnameseAccents ? ' · Đúng dấu' : ' · Cho phép gõ không dấu'),
             arena && h(VB.DuelDirection, { value: settings.duelLanguage })),
+        settings.mode === 'castle' && h('p', { className: 'lobby-hint' }, VB.castleRules),
+        settings.mode === 'listening' && h('p', { className: 'lobby-hint' }, 'Nghe phát âm rồi gõ từ tiếng Anh. Bạn có thể nghe lại hoặc nghe chậm mà không mất điểm.'),
         arena && h('p', { className: 'lobby-hint' }, 'Gõ đúng trước để ra đòn. Cứ 3 đòn liên tiếp, bạn được thưởng 10 điểm. Combo không tăng sát thương. Nếu cả hai bỏ qua, đáp án sẽ hiện và không ai mất máu.')));
   };
 })(window);

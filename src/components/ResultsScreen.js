@@ -11,6 +11,8 @@
     const errors = arena?.mistakes;
     function label(word, i) {
       if (i>=player.currentIndex) return 'Chưa làm';
+      if (player.castle?.bossMissed?.includes(word.id)) return 'Chưa hạ Boss';
+      if (player.castle && missed.has(word.id)) return 'Đã tới thành';
       if (skipped.has(word.id)) return 'Bỏ qua';
       if (player.errors?.[word.id]?.corrected) return 'Đã sửa đúng';
       if (hinted.has(word.id)) return 'Dùng gợi ý';
@@ -37,18 +39,23 @@
   }
 
   VB.ResultsScreen = function ResultsScreen({ roomState, role, onRematch, onLeaveRoom, arenaResult: arena }) {
-    const { players, words, settings, battle, isSolo, soloRecordInfo: info, leaver } = roomState;
+    const { players, words:sourceWords, settings, battle, isSolo, soloRecordInfo: info, leaver } = roomState;
     const side = role === 'guest' ? 'guest' : 'host';
     const rival = side === 'host' ? 'guest' : 'host';
     const me = players[side];
     const other = players[rival];
+    const castleMatch = !isSolo && settings.mode === 'castle';
+    const words = React.useMemo(() => castleMatch ? VB.castleWordOrder(sourceWords,me.castle?.order) : sourceWords,
+      [sourceWords,castleMatch,me.castle]);
     const pvp = arena && !isSolo;
-    const outcome = arena || (isSolo ? { winner: side } : VB.determineWinner(players.host, players.guest));
+    const outcome = arena || (isSolo ? { winner: side } : leaver ? { winner:leaver==='host'?'guest':'host' }
+      : castleMatch ? VB.castleWinner(players) : VB.determineWinner(players.host, players.guest));
     const early=roomState.endReason==='EARLY_EXIT', timed=roomState.endReason==='TIMEOUT';
-    const won = !early && !timed && outcome.winner === side;
+    const breach=roomState.endReason==='BREACH';
+    const won = !early && !timed && !breach && outcome.winner === side;
     const [entry]=React.useState(()=>({
       date:Date.now(),name:me.name,fileMeta:roomState.fileMeta,settings,
-      words:VB.reviewWords(words,me,arena?.mistakes),pool:roomState.pool||words
+      words:VB.reviewWords(words,me,me.castle?.bossMissed||arena?.mistakes),pool:roomState.pool||words
     }));
     const [storageError,setStorageError]=React.useState(false);
     React.useEffect(()=>{
@@ -59,6 +66,7 @@
       }
     },[entry]);
     const title = early?'Bạn đã kết thúc ván chơi sớm':timed?'Hết thời gian!':
+      breach?'Lâu đài đã thất thủ!':isSolo && me.castle?'Bạn đã hạ Boss và bảo vệ lâu đài!':
       settings.review&&!entry.words.length&&me.currentIndex===words.length?'Tuyệt vời! Bạn đã ôn đúng tất cả từ vựng.':
       isSolo && !arena ? 'Chúc mừng! Bạn đã hoàn thành' : won ? 'Bạn thắng!'
       : !outcome.winner || outcome.winner === 'draw' ? 'Hòa' : isSolo ? 'Quỷ Lửa thắng' : 'Đối thủ thắng';
@@ -66,13 +74,14 @@
     const waiting = side === 'guest' && request;
     const previous = info?.previousBest;
     const count = Math.min(words.length, me.currentIndex || 0);
-    const correct=pvp?battle[side].strikes||0:arena?me.correctKeystrokes:me.correctCount||0;
+    const correct=pvp?battle[side].strikes||0:me.correctCount||0;
     const combo = pvp ? battle[side].best : VB.longestCombo(me, words);
-    const acc = p => p.correctKeystrokes || p.mistakes ? VB.calculateAccuracy(p.correctKeystrokes, p.mistakes) : null;
+    const acc = VB.wordAccuracy;
     const rate = p => acc(p) == null ? '—' : acc(p) + '%';
     const record = (key, n) => previous && n > (previous[key] || 0);
     const summary = leaver ? 'Đối thủ đã rời phòng.'
       : arena ? 'Máu còn lại · Bạn ' + arena.mine + ' · ' + (isSolo ? 'Quỷ Lửa ' : 'Đối thủ ') + arena.theirs
+      : castleMatch && me.score===other.score ? 'Hai bên bằng điểm. So sánh máu còn lại của hai lâu đài.'
       : outcome.reason === 'time' ? 'Hai bên bằng điểm. Người hoàn thành nhanh hơn thắng.'
       : outcome.reason === 'accuracy' ? 'Độ chính xác quyết định kết quả.'
       : null;
@@ -93,7 +102,7 @@
         h('b', null, p.score + ' điểm'),
         h('p', null, arena ? battle[id].hp + ' máu · ' + (battle[id].strikes || 0) + ' lượt ra đòn · Combo ×' + battle[id].best
           : rate(p) + ' chính xác · ' + VB.formatDuration(p.elapsedMs)),
-        !arena && h('p', null, p.mistakes + ' lỗi · ' + p.hintsUsed + ' gợi ý · ' + p.skippedCount + ' lần bỏ qua'));
+        castleMatch ? h('p',null,(p.castle?.hp??5)+'/5 máu · '+p.hintsUsed+' gợi ý') : !arena && h('p', null, p.mistakes + ' ký tự cần sửa · ' + p.hintsUsed + ' gợi ý · ' + p.skippedCount + ' lần bỏ qua'));
     }
 
     return h('section', { className: 'results' },
@@ -106,23 +115,24 @@
           summary && h('p', null, summary),
           h('p',null,count+'/'+words.length+' từ · '+VB.formatDuration(me.elapsedMs)),
           h('p',null,correct+' '+(pvp?'lượt ra đòn':'đúng')+' · '+(pvp?(count-correct)+' chưa ra đòn':(count-correct-(me.skippedCount||0))+' sai · '+(me.skippedCount||0)+' bỏ qua')+' · '+(words.length-count)+' chưa làm'),
-          !arena&&h('p',null,me.mistakes+' lỗi chính tả',settings.mode==='speed_typing'&&me.keystrokes>0?' · Chính xác phím '+Math.round(100*(1-me.keyErrors/me.keystrokes))+'%':''),
-          (early||settings.review||me.selfAccepted||timed)&&h('p',null,'Ván này không xét kỷ lục.'),
+          !arena && me.mistakes > 0 && h('p',null,me.mistakes+' ký tự cần sửa trong các câu sai'),
+          me.castle && h('p',null,'Máu lâu đài · '+me.castle.hp+'/5'),
+          (early||settings.review||me.selfAccepted||timed||breach)&&h('p',null,'Ván này không xét kỷ lục.'),
           storageError&&h('p',{role:'alert'},'Không lưu được lịch sử ôn trên máy này.'),
           roomState.endReason==='KNOCKOUT'&&h('p',null,'Trận đấu kết thúc khi hết máu. Chưa đủ số từ để xét kỷ lục.'),
           info?.record && h('p', null, 'Kỷ lục cá nhân · ' + info.record.bestScore + ' điểm')),
         h(VB.Chibi, { look: VB.cleanLook(me.look), pose: won ? 'victory' : '' })),
       h('div', { className: 'result-metrics' },
-        arena && metric('swords', pvp ? 'Lượt ra đòn' : 'Câu đúng', (pvp ? battle[side].strikes || 0 : me.correctKeystrokes) + '/' + count),
+        arena && metric('swords', pvp ? 'Lượt ra đòn' : 'Câu đúng', (pvp ? battle[side].strikes || 0 : correct) + '/' + count),
         pvp ? metric('target', 'Sát thương', 100 - arena.theirs)
-          : metric('target', 'Độ chính xác', rate(me), record('bestAccuracy', acc(me))),
+          : metric('target', 'Độ chính xác', rate(me), record('bestWordAccuracy', acc(me))),
         metric('award', 'Combo dài nhất', '×' + combo, record('bestCombo', combo))),
       !isSolo && h('section', { className: 'vb-tile result-compare vb-tile-enter', 'aria-label': 'So sánh hai người chơi' },
         comparison(side), comparison(rival)),
       h('div', { className: 'result-actions' },
         !isSolo && side === 'host' && request && h('p', { role: 'status' }, 'Đối thủ muốn chơi lại.'),
         h('button', { className: 'vb-btn-secondary', onClick: onLeaveRoom }, icon('logOut'), 'Về trang chủ'),
-        (isSolo || !arena || other.connected) && h('button', { className: 'vb-btn-primary', disabled: waiting, onClick: onRematch },
+        (isSolo || other.connected || (!arena && !leaver)) && h('button', { className: 'vb-btn-primary', disabled: waiting, onClick: onRematch },
           icon('rotateCcw'), waiting ? 'Đang chờ chủ phòng' : 'Chơi lại')),
       h(Review, { words, player: me, arena, entry }));
   };

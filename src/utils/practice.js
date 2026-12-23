@@ -11,6 +11,56 @@
     }
     return [...unique.values()];
   };
+  // Expand at grading time so existing decks and review history work without re-import.
+  VB.translationAnswers = word => {
+    const saved=VB.meanings(word.vi,word.viAccepted,word.acceptedMeanings);
+    const parts=[];
+    for(const value of saved){
+      let depth=0,start=0;
+      for(let i=0;i<value.length;i++){
+        const ch=value[i];
+        if('([{'.includes(ch))depth++;
+        else if(')]}'.includes(ch))depth=Math.max(0,depth-1);
+        else if(!depth && ',，/|'.includes(ch)){
+          if(/\d/.test(value[i-1]) && /\d/.test(value[i+1]))continue;
+          parts.push(value.slice(start,i));
+          start=i+1;
+        }
+      }
+      parts.push(value.slice(start));
+    }
+    const answers=VB.meanings(parts,saved);
+    if(word.vi?.includes(';') && answers.length>1)answers.push(word.vi);
+    return answers;
+  };
+  // Compare complete phrases, allowing one leading classifier on either side.
+  const groups=['buổi cuộc','cái chiếc','quyển cuốn','sự việc','tấm bức','bài','con','chuyến','trận','lần','bản','quả trái'];
+  const prefixes=new Map(), plainPrefixes=new Map();
+  groups.forEach(group=>group.split(' ').forEach(prefix=>{
+    prefixes.set(prefix,group);
+    plainPrefixes.set(VB.stripViDiacritics(prefix),group);
+  }));
+  function phrase(text,plain){
+    const tokens=text.split(' ');
+    if(tokens.length>1 && tokens[0]===(plain?'mot':'một'))tokens.shift();
+    const group=tokens.length>1 && (plain?plainPrefixes:prefixes).get(tokens[0]);
+    if(group)tokens.shift();
+    return {group,core:tokens.join(' ')};
+  }
+  VB.matchTranslation = (answers,guess,plain=false) => {
+    const input=phrase(guess,plain);
+    const compare=plain?VB.stripViDiacritics:s=>s;
+    const matches=new Set();
+    for(const answer of answers){
+      const value=vi(answer);
+      const saved=phrase(value,false);
+      if(compare(value)===guess || (compare(saved.core)===input.core &&
+          (!saved.group || !input.group || saved.group===input.group))){
+        matches.add(saved.core);
+      }
+    }
+    return matches;
+  };
   // Rows consume input, columns consume reference. During typing the suffix is free.
   VB.align = (answer, text, live = false) => {
     const a = Array.from(norm(answer)), b = Array.from(norm(text));
@@ -40,17 +90,16 @@
   VB.grade = (word, text, translation, strict, words) => {
     if(!translation) return VB.align(word.en,text);
     const guess=vi(text), fold=VB.stripViDiacritics;
-    const list=VB.meanings(word.vi,word.viAccepted,word.acceptedMeanings);
-    const exact=list.find(s=>vi(s)===guess);
-
-    if(!strict && fold(guess)===guess && list.some(s=>fold(vi(s))===guess)){
-      const matches=new Set();
-      for(const w of words) for(const s of VB.meanings(w.vi,w.viAccepted,w.acceptedMeanings))
-        if(fold(vi(s))===guess) matches.add(vi(s));
-      if(matches.size>1) return {ambiguous:true};
+    const list=VB.translationAnswers(word);
+    const plain=!strict && fold(guess)===guess;
+    const matches=VB.matchTranslation(list,guess,plain);
+    if(matches.size){
+      if(plain)for(const w of words){
+        if(w!==word)for(const core of VB.matchTranslation(VB.translationAnswers(w),guess,true))matches.add(core);
+        if(matches.size>1)return {ambiguous:true};
+      }
       return VB.align(guess,guess);
     }
-    if(exact) return VB.align(vi(exact),guess);
     let best;
     for(const s of list){
       const candidate=VB.align(vi(s),guess);
@@ -86,6 +135,7 @@
     const add=(list,flag)=>flag ? [...new Set([...(list||[]),w.id])] : list||[];
     const wrong=skip||grade.d>0;
     return {currentIndex:p.currentIndex+1,score:p.score+(wrong?0:points),
+      retryQueue:wrong&&!skip?[...(p.retryQueue||[]),p.currentIndex]:p.retryQueue||[],
       correctCount:(p.correctCount||0)+Number(!wrong),
       mistakes:p.mistakes+(skip?0:grade.d),
       skippedCount:p.skippedCount+Number(skip),hintsUsed:p.hintsUsed+hints,
@@ -94,6 +144,12 @@
       skippedWordIds:add(p.skippedWordIds,skip), hintedWordIds:add(p.hintedWordIds,hints),
       errors:error?{...p.errors,[w.id]:{...error,corrected:!wrong}}:p.errors||{}};
   };
+  VB.commitRetry = (p,w,correct) => ({
+    currentIndex:p.currentIndex, score:p.score, retryQueue:p.retryQueue,
+    retryIndex:(p.retryIndex||0)+1,
+    errors:{...p.errors,[w.id]:{...p.errors[w.id],corrected:correct}}
+  });
+  VB.hasRetry = p => (p.retryIndex||0)<(p.retryQueue?.length||0);
   VB.castleWordOrder = (words,order) => {
     if(!order)return words;
     const done=new Set(order);

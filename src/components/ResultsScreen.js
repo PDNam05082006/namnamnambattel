@@ -116,6 +116,7 @@
           h('p',null,count+'/'+words.length+' từ · '+VB.formatDuration(me.elapsedMs)),
           h('p',null,correct+' '+(pvp?'lượt ra đòn':'đúng')+' · '+(pvp?(count-correct)+' chưa ra đòn':(count-correct-(me.skippedCount||0))+' sai · '+(me.skippedCount||0)+' bỏ qua')+' · '+(words.length-count)+' chưa làm'),
           !arena && me.mistakes > 0 && h('p',null,me.mistakes+' ký tự cần sửa trong các câu sai'),
+          me.retryIndex>0 && h('p',null,'Cơ hội cuối · Sửa đúng '+Object.values(me.errors||{}).filter(e=>e.corrected).length+'/'+me.retryIndex+' từ'),
           me.castle && h('p',null,'Máu lâu đài · '+me.castle.hp+'/5'),
           (early||settings.review||me.selfAccepted||timed||breach)&&h('p',null,'Ván này không xét kỷ lục.'),
           storageError&&h('p',{role:'alert'},'Không lưu được lịch sử ôn trên máy này.'),

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 250">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#363682"/><stop offset=".54" stop-color="#c57cce"/><stop offset="1" stop-color="#ffbf85"/></linearGradient>
+ <pattern id="stars" width="171" height="83" patternUnits="userSpaceOnUse"><path fill="#fffbd3" d="M30 26q1 8 7 8-6 0-7 9-1-9-7-9 6 0 7-8M130 8l3 4-3 4-3-4"/><circle cx="98" cy="51" r="2" fill="white"/></pattern>
+ <path id="note" fill="#ffe990" d="M0 0v-36l45-10v39c0 15-28 18-25 4q2-9 18-9v-20L7-25V0c0 16-29 18-25 4Q-15-5 0 0"/>
+</defs>
+<path fill="url(#sky)" d="M0 0H960V250H0Z"/>
+<path fill="url(#stars)" d="M0 0H960V190H0Z"/>
+<circle cx="370" cy="118" r="79" fill="#ffddac" opacity=".26"/><circle cx="370" cy="118" r="62" fill="#fff2c4"/>
+<path fill="#ffc3ce" d="M0 140Q60 33 143 100Q202 52 234 122Q292 91 330 151H633Q662 107 701 117Q730 54 789 87Q873 10 960 86V250H0"/>
+<path fill="#8750a4" d="M0 100Q130 97 267 172T528 190Q720 175 810 130T960 134V250H0"/>
+<path fill="#493d84" d="M0 173Q130 111 329 191T762 174Q861 147 960 166V250H0"/>
+<path fill="#292c62" d="M0 185Q140 144 256 206Q450 249 675 205T960 198V250H0"/>
+<use href="#note" transform="translate(416 93) rotate(-16) scale(.8)"/><use href="#note" transform="translate(680 133) rotate(20) scale(.74)"/>
+<use href="#note" transform="translate(196 92) rotate(12)"/><use href="#note" transform="translate(772 66) rotate(-14) scale(.54)"/>
+</svg>

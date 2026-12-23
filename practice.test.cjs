@@ -34,6 +34,33 @@ const w={en:'improve',vi:'cải thiện',id:1};
 assert.equal(VB.grade(w,'cai thien',true,false,[w]).d,0);
 assert.ok(VB.grade(w,'cai thien',true,true,[w]).d>0);
 assert.ok(VB.grade(w,'cải thiên',true,false,[w]).d>0);
+const reuse={en:'reuse',vi:'tái sử dụng, dùng lại',viAccepted:['tái sử dụng, dùng lại']};
+const interview={en:'interview',vi:'phỏng vấn'};
+for(const [word,answers] of [[reuse,['tái sử dụng','dùng lại',reuse.vi]],[interview,['buổi phỏng vấn','phỏng vấn','cuộc phỏng vấn']]]){
+  for(const answer of answers){
+    assert.equal(VB.grade(word,answer,true,true,[word]).d,0);
+    assert.equal(VB.grade(word,VB.stripViDiacritics(answer),true,false,[word]).d,0);
+    assert.equal(VB.checkVietnameseAnswer(answer,word,true).matched,true);
+    assert.ok(VB.grade(word,'không '+answer,true,false,[word]).d>0);
+  }
+}
+assert.equal(VB.translationAnswers(reuse)[0],'tái sử dụng');
+for(const [vi,answer] of [
+  ['họp','buổi họp'],['cuộc họp','một buổi họp'],['quyển sách','cuốn sách'],
+  ['chiếc xe đạp','xe đạp'],['thành công, thắng lợi','sự thành công'],['mèo','một con mèo']
+]){
+  const custom={en:'custom',vi};
+  assert.equal(VB.grade(custom,answer,true,true,[custom]).d,0);
+  assert.equal(VB.grade(custom,VB.stripViDiacritics(answer),true,false,[custom]).d,0);
+  assert.ok(VB.checkVietnameseAnswer(answer,custom,true).matched);
+  assert.ok(VB.grade(custom,'không '+answer,true,true,[custom]).d>0);
+}
+assert.ok(VB.grade({vi:'quyển sách'},'buổi sách',true,true,[]).d>0);
+assert.equal(VB.grade({vi:'gặp mặt',acceptedMeanings:['hội nghị, họp']},'cuộc họp',true,true,[]).d,0);
+assert.ok(VB.grade(reuse,'sử dụng',true,false,[reuse]).d>0);
+assert.ok(VB.grade(reuse,'tai su dung',true,true,[reuse]).d>0);
+assert.deepEqual(VB.translationAnswers({vi:'một nửa (1/2, 0,5)'}),['một nửa (1/2, 0,5)']);
+assert.equal(VB.grade({vi:'hỏng / bị lỗi'},'bị lỗi',true,true,[]).d,0);
 const ma=[{vi:'má'},{vi:'mã'}];
 assert.ok(VB.grade(ma[0],'ma',true,false,ma).ambiguous);
 const bank={id:1,deck:'banks',en:'bank',vi:'bờ sông',example:'river'};
@@ -46,6 +73,9 @@ assert(VB.savePersonal(bank,[]));assert.deepEqual(VB.personal(bank),[]);
 const normal=localStorage.setItem; localStorage.setItem=()=>{throw Error()};
 assert.equal(VB.savePersonal(bank,['bờ']),false);localStorage.setItem=normal;
 (async()=>{
+ const imported=await VB.parseVocabularyFile({name:'new.csv',text:async()=> 'English,Vietnamese\nmeeting,"họp, gặp mặt"'});
+ for(const answer of ['buổi họp','cuộc gặp mặt','họp','gặp mặt'])
+   assert.equal(VB.grade(imported.words[0],answer,true,true,imported.words).d,0);
  for(const csv of ['English,Vietnamese,Accepted Meanings\ncollaborate,hợp tác,cộng tác','English,Vietnamese\ncollaborate,hợp tác; cộng tác']){
    const {words}=await VB.parseVocabularyFile({name:'check.csv',text:async()=>csv});
    for(const answer of ['hợp tác','  CỘNG   TÁC! '.normalize('NFD')])assert.equal(VB.grade(words[0],answer,true,true,words).d,0);
@@ -95,7 +125,8 @@ for(let n=1;n<=150;n++){
   assert.ok(n===1||[2,3].includes(plan.find(l=>l.boss).ids.length));
   assert.ok(plan.every(l=>l.boss || (l.gap>=5000 && l.gap<=9000)));
 }
-const schedule=VB.castlePlan([{en:'a long phrase'},{en:'a'},{en:'b'},{en:'c'},{en:'d'},{en:'e'}]);
+// Even if the boss takes the first three words, the first regular target is longer.
+const schedule=VB.castlePlan(['a very long phrase','a long phrase','long phrase','phrase','word','a'].map(en=>({en})));
 const ordinary=schedule.filter(l=>!l.boss);
 const king=schedule.find(l=>l.boss);
 const empty={index:0,lanes:[],readyAt:0};
@@ -136,6 +167,22 @@ const lost=VB.soloResult({...game,words:list},breach,8000);
 assert.equal(lost.endReason,'BREACH');
 assert.equal(lost.soloRecordInfo,null);
 require('./src/utils/multiplayer.js');
+let attempts=VB.resetPlayerMatchStats({});
+for(const [id,skip,d] of [[1,false,1],[2,false,0],[3,true,0],[4,false,1]]){
+  attempts={...attempts,...VB.commitAnswer(attempts,{id},{d},{
+    skip,points:20,hints:0,error:d?{text:'x',answer:'y'}:null
+  })};
+}
+assert.deepEqual(attempts.retryQueue,[0,3]);
+attempts={...attempts,...VB.commitRetry(attempts,{id:1},true)};
+assert.ok(VB.hasRetry(attempts));
+attempts={...attempts,...VB.commitRetry(attempts,{id:4},false)};
+assert.ok(!VB.hasRetry(attempts));
+assert.equal(attempts.errors[1].corrected,true);
+assert.equal(attempts.errors[4].corrected,false);
+assert.deepEqual([attempts.score,attempts.currentIndex,attempts.correctCount],[20,4,1]);
+assert.ok(!VB.hasRetry(VB.resetPlayerMatchStats(attempts)));
+console.log('Final retry queue and first-attempt scoring OK');
 for(const mode of ['listening','castle']){
   const room=VB.createInitialRoomState({settings:{mode,shuffle:false},sourceWords:list});
   assert.equal(room.settings.mode,mode);

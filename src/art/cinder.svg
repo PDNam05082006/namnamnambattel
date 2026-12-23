@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 160 140" stroke="#241934" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="hot" x2="0" y2="1"><stop stop-color="#ffdb51"/><stop offset=".45" stop-color="#ff7e22"/><stop offset="1" stop-color="#c42148"/></linearGradient>
+    <g id="stone"><path fill="#733651" d="M19 84L33 97 28 115 9 110 6 96Z"/><path fill="#ff9151" stroke="none" d="M19 89L27 96 12 99Z"/></g>
+  </defs>
+  <style>@media(prefers-reduced-motion:no-preference){.flare{transform-origin:80px 80px;animation:flame .28s infinite alternate ease-in-out}@keyframes flame{to{transform:skewX(-5deg) scaleY(.92)}}}</style>
+  <g class="flare">
+    <path fill="url(#hot)" d="M29 95Q15 57 48 30L46 55Q83 38 74 4Q110 17 108 50L123 31Q147 73 127 100Z"/>
+    <path fill="#fff07b" stroke="none" d="M41 79Q91 53 85 23Q101 40 89 70L117 54 104 87Z"/>
+    <path fill="#ffb022" stroke-width="3" d="M14 27Q42 45 21 54Q10 54 14 27ZM133 19Q134 6 147 6Q148 20 133 19Z"/>
+  </g>
+  <use xlink:href="#stone"/><use xlink:href="#stone" transform="translate(160) scale(-1 1)"/>
+  <path fill="#47223b" d="M38 75L19 59 46 62 63 53 80 70 99 53 114 62 141 59 122 75 131 96 105 126 80 133 55 126 29 96Z"/>
+  <path fill="#98374a" stroke="none" d="M43 76L58 60 76 76ZM117 76L102 60 84 76Z"/>
+  <path fill="#ff9d23" stroke="none" d="M41 76L72 87Q46 114 41 76ZM119 76L88 87Q114 114 119 76Z"/>
+  <path stroke="#fffbb0" d="M50 84L60 88M110 84L100 88"/>
+  <path fill="#ff6147" stroke="none" d="M38 100L62 108 58 119ZM122 100L98 108 102 119Z"/>
+  <path d="M68 105L80 99 92 105 81 122Z" fill="#ffce49" stroke-width="2"/>
+  <path d="M80 102L85 107 80 115 75 107Z" fill="white" stroke="none"/>
+</svg>

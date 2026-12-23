@@ -95,6 +95,7 @@
     return {
       ...player,
       castle: null,
+      retryIndex:0, retryQueue:[],
       score: 0, correctCount: 0, keyErrors: 0, errors: {}, selfAccepted: false,
       currentIndex: 0,
       finishedAt: null,

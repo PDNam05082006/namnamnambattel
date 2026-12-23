@@ -3,10 +3,26 @@
   const { useState } = React;
   const h = VB.h;
 
-  function Landing({ best, onChoose, onDemo, onBank }) {
+  function modeArt(icon){
+    return h('img',{className:'vb-mode-art',src:'./src/art/mode-'+icon+'.svg',alt:'',draggable:false});
+  }
+
+  const companions = { listening:'ocean', memory_spelling:'sprout', en_to_vi_meaning:'plum', arena:'ember', castle:'king' };
+
+  function lights(index) {
+    return h('span',{className:'mode-lights'},Array.from({length:8},(_,n)=>
+      h('i',{key:n,style:{left:(6+n*41%90)+'%',bottom:(8+n*29%72)+'%',
+        animationDelay:-(n*.83+index*.57)+'s'}})));
+  }
+
+  function scenery(name, className) {
+    return h('img',{className,src:'./src/art/'+name+'.svg',alt:'',draggable:false});
+  }
+
+  function Landing({ look, best, onChoose, onDemo, onBank }) {
     const rooms = [
-      ['host', 'crown', 'Tạo phòng', 'Mời bạn đấu bằng mã hoặc QR'],
-      ['guest', 'user', 'Vào phòng', 'Nhập mã để tham gia trận đấu'],
+      ['host', 'keep', 'mode-swords', 'Tạo phòng', 'Mời bạn bằng mã hoặc QR', 'Tạo mới'],
+      ['guest', 'portal', 'mode-brain', 'Vào phòng', 'Nhập mã để chơi cùng bạn', 'Nhập mã'],
     ];
     const stats = [
       ['Độ chính xác', best?.bestAccuracy == null ? null : best.bestAccuracy + '%'],
@@ -20,30 +36,34 @@
           h(VB.Icon, { name: 'swords', size: 21 }), 'Chơi thử đấu trường')),
       h(VB.WordBank,{home:true,choose:onBank}),
       h('div', { className: 'vb-modes' },
-        h('section', { className: 'vb-tile-dark vb-tile-enter vb-solo' },
-          h('div', { className: 'vb-keys', 'aria-hidden': true },
-            ...['A', 'B', 'C'].map(letter => h('span', { key: letter }, letter))
-          ),
-          h(VB.Icon, { name: 'zap', size: 36 }),
-          h('h2', null, 'Tự luyện'),
-          h('p', null, 'Chơi một mình, tự lưu kỷ lục'),
-          h('button', {
-            type: 'button', className: 'vb-btn-on-dark', onClick: () => onChoose('solo'),
-          }, h(VB.Icon, { name: 'play', size: 18 }), 'Bắt đầu')
+        h('section', { className: 'vb-tile-enter vb-solo' },
+          h('div', { className:'home-scene', 'aria-hidden':true },
+            h('div', { className: 'vb-keys' },
+              ...['A', 'B', 'C'].map(letter => h('span', { key: letter }, letter))),
+            h(VB.Chibi, {look}),
+            scenery('sprout','home-friend'), lights(0)),
+          h('div', {className:'home-caption'},
+            h('h2', null, 'Tự luyện'),
+            h('p', null, 'Chơi một mình, tự lưu kỷ lục'),
+            h('button', {
+              type: 'button', className: 'home-action', onClick: () => onChoose('solo'),
+            }, h(VB.Icon, { name: 'play', size: 16 }), 'Bắt đầu'))
         ),
-        rooms.map(([mode, icon, title, hint]) =>
+        rooms.map(([mode, building, friend, title, hint, action],index) =>
           h('button', {
-            key: mode, type: 'button', className: 'vb-tile vb-tile-enter vb-room',
+            key: mode, type: 'button', className: 'vb-tile-enter vb-room vb-room-'+mode,
             onClick: () => onChoose(mode),
           },
-            h('span', { className: 'vb-mode-icon' }, h(VB.Icon, { name: icon, size: 26 })),
-            h('span', null, h('strong', null, title), h('span', null, hint)),
-            h(VB.Icon, { name: 'arrowRight', size: 22 })
+            h('span', {className:'home-scene','aria-hidden':true},
+              scenery(building,'home-building'), scenery(friend,'home-friend'), lights(index+1)),
+            h('span', {className:'home-caption'},
+              h('strong', null, title), h('span', {className:'home-hint'}, hint),
+              h('span',{className:'home-action'},action,h(VB.Icon,{name:'arrowRight',size:16})))
           )
         ),
         h('section', { className: 'vb-tile vb-tile-enter vb-records' },
           h('div', null,
-            h('h2', null, h(VB.Icon, { name: 'trophy', size: 24 }), 'Kỷ lục của bạn'),
+            h('h2', null, 'Kỷ lục của bạn'),
             !best && h('p', null, 'Chơi ván đầu tiên để có kỷ lục')
           ),
           h('dl', null, stats.map(([label, value]) =>
@@ -59,6 +79,7 @@
   }
 
   VB.HomeSetup = function HomeSetup({
+    look,
     initialRoomCode,
     onStartSolo,
     onCreateRoom,
@@ -234,7 +255,7 @@
     const isSoloTab = activeTab === 'solo';
     const isHostOrSolo = activeTab === 'host' || activeTab === 'solo';
     const modes = [
-      ['memory_spelling', 'brain', 'Trí nhớ và chính tả', 'Nhìn nghĩa, nhớ và gõ từ tiếng Anh'],
+      ['memory_spelling', 'brain', 'Trí nhớ và chính tả', 'Xem nghĩa tiếng Việt rồi gõ từ tiếng Anh'],
       ['en_to_vi_meaning', 'languages', 'Dịch nghĩa Anh–Việt', 'Gõ nghĩa tiếng Việt của từ đã cho'],
     ];
 
@@ -243,7 +264,12 @@
       isSoloTab ? 'Chọn đúng nghĩa để đánh quái' : 'Gõ đúng trước để đánh đối thủ']);
 
     modes.push(['castle','castle',VB.modeTitles.castle,'Gõ từ tiếng Anh để đánh quái và hạ Boss']);
-    const mode = modes.some(([id]) => id === preferredMode) ? preferredMode : 'arena';
+    const [mode,modeIcon,modeTitle] = modes.find(([id])=>id===preferredMode) || modes.find(([id])=>id==='arena');
+
+    function closeModes(panel) {
+      panel.open=false;
+      panel.querySelector('summary').focus();
+    }
 
     function toggle(label, checked, change) {
       return h('label', { className: 'vb-toggle' },
@@ -252,6 +278,7 @@
 
     if (view === 'landing') {
       return h(Landing, {
+        look,
         best: overallBest,
         onBank:(items,meta)=>{
           if(items)handleWordsLoaded(items,meta);
@@ -292,7 +319,9 @@
               value: hostName, placeholder: 'Minh Anh', onChange: e => setHostName(e.target.value),
               'aria-describedby': 'vb-name-hint',
             }),
-            h('p', { id: 'vb-name-hint' }, 'Để trống nếu bạn muốn dùng tên “Bạn”.')
+            h('p', { id: 'vb-name-hint' }, 'Để trống nếu bạn muốn dùng tên “Bạn”.'),
+            h('div',{className:'home-scene player-preview','aria-hidden':true},
+              h(VB.Chibi,{look}), lights(0))
           ),
           h('section', { className: 'vb-tile vb-tile-enter vb-deck' },
             h('h2', null, h(VB.Icon, { name: 'bookOpen', size: 22 }), 'Bộ từ vựng'),
@@ -303,16 +332,28 @@
         ),
         words.length>0 && h(VB.MeaningEditor,{words,setWords,isSolo:isSoloTab}),
         h('section', { className: 'vb-tile vb-tile-enter vb-games' },
-          h('h2', null, 'Chọn chế độ chơi'),
-          h('div', { className: 'vb-choices duel-modes' }, modes.map(([id, icon, title, description]) =>
-            h('button', {
-              key: id, type: 'button', 'aria-pressed': mode === id, onClick: () => setMode(id),
-            },
-              h(VB.Icon, { name: icon, size: 26 }),
-              mode === id && h(VB.Icon, { name: 'checkCircle', size: 20, className: 'vb-selected' }),
-              h('strong', null, title), h('span', null, description)
-            )
-          )),
+          h('details', { className:'vb-mode-picker', key:activeTab,
+            onKeyDown:e=>{if(e.key==='Escape'&&e.currentTarget.open)closeModes(e.currentTarget);} },
+            h('summary', null,
+              modeArt(modeIcon),
+              h('span',null,h('small',null,'Chọn chế độ chơi'),h('strong',null,modeTitle)),
+              h(VB.Icon,{name:'chevronDown',size:22})),
+            h('div', { className: 'vb-choices duel-modes' }, modes.map(([id, icon, title, description],index) =>
+              h('button', {
+                key: id, type: 'button', title:description, 'data-mode':id, 'aria-pressed': mode === id,
+                onClick:e=>{setMode(id);closeModes(e.currentTarget.closest('details'));},
+              },
+                h('span',{className:'mode-stage','aria-hidden':true},
+                  h('img',{className:'mode-buddy',src:'./src/art/'+companions[id]+'.svg',alt:'',draggable:false}),
+                  modeArt(icon),
+                  lights(index)),
+                h('strong', null, title),
+                h('span', {className:'mode-description'}, description),
+                h('span', {className:'mode-cta'},
+                  h(VB.Icon,{name:mode===id?'check':'play',size:15}),
+                  mode===id?'Đã chọn':'Chọn')
+              )
+            ))),
           !isSoloTab && mode === 'arena' && h(VB.DuelDirection, { value: duelLanguage, onChange: setDuelLanguage }),
           mode === 'castle' && h('p', {className:'castle-rules'},
             'Gõ đúng từ tiếng Anh để tự động tấn công. ',
@@ -338,8 +379,8 @@
             !isSoloTab && h('p', null, 'Trong đấu trường, cả hai cùng dịch theo chiều chủ phòng chọn. Người gõ đúng trước ra đòn. Nếu hai đáp án đến cách nhau tối đa 120 mili giây, cả hai cùng đánh. Cứ 3 lượt ra đòn liên tiếp, bạn được thưởng 10 điểm. Combo không tăng sát thương. Hết từ hoặc hết giờ, bên còn nhiều máu hơn thắng.'),
             isSoloTab && h('p', null, 'Đấu trường cộng 10 điểm cho mỗi đáp án đúng. Cứ 3 câu đúng liên tiếp, bạn được thưởng 10 điểm. Combo không tăng sát thương. Chọn sai sẽ bị phản công. Hết từ hoặc hết giờ, bên còn nhiều máu hơn thắng.'),
             h('p', null, 'Ở chế độ Nghe và gõ, bạn có thể nghe lại hoặc nghe chậm mà không mất điểm.'),
-            h('p', null, 'Các chế độ gõ đáp án được 20 điểm nếu trả lời đúng ngay. Dùng 1, 2 hoặc từ 3 gợi ý trở lên sẽ còn lần lượt 10, 5 hoặc 2 điểm. Từ bỏ qua được lưu để ôn và không tính điểm.'),
-            h('p',null,'Độ chính xác tính theo số từ đúng trên tổng số từ đã chơi, gồm cả từ bỏ qua. Từ bỏ qua không tính lỗi chính tả. Ván dừng sớm, hết giờ, tự công nhận hoặc ôn tập không xét kỷ lục.'),
+            h('p', null, 'Các chế độ gõ đáp án được 20 điểm nếu trả lời đúng ngay. Dùng 1, 2 hoặc từ 3 gợi ý trở lên sẽ còn lần lượt 10, 5 hoặc 2 điểm. Mỗi từ gõ sai được thử lại một lần ở cuối ván nếu còn thời gian. Điểm và độ chính xác tính theo lượt đầu. Từ bỏ qua được lưu để ôn và không tính điểm.'),
+            h('p',null,'Độ chính xác tính theo số từ đúng trên tổng số từ đã chơi, gồm cả từ bỏ qua. Từ bỏ qua không tính lỗi chính tả. Ván dừng sớm, hết giờ hoặc ôn tập không xét kỷ lục.'),
             mode !== 'castle' && h('p', null, 'Hết giờ, ván chơi kết thúc. Khi bằng điểm, người nhanh hơn thắng. Nếu thời gian ngang nhau, độ chính xác quyết định kết quả.')
           )
         )

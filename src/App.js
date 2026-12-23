@@ -16,6 +16,12 @@
       cloudActive: false,
     });
     const [confirmEnd,setConfirmEnd]=useState(false);
+    const [feedback,setFeedback]=useState(null);
+    useEffect(()=>{
+      if(!feedback)return;
+      const timer=setTimeout(()=>setFeedback(null),feedback.correct?650:2600);
+      return ()=>clearTimeout(timer);
+    },[feedback]);
     const [look, setLook] = useState(() => VB.readWardrobe().look);
     const [wardrobeOpen, setWardrobeOpen] = useState(
       () => new URLSearchParams(global.location.search).get('wardrobe') === '1'
@@ -360,7 +366,8 @@
       }
 
       if (type === 'GUEST_PROGRESS') {
-        if (senderId !== st.players.guest.clientId || payload.matchSeq!==st.matchSeq || st.players.guest.finishedAt || payload.currentIndex < st.players.guest.currentIndex) return;
+        if (senderId !== st.players.guest.clientId || payload.matchSeq!==st.matchSeq || st.players.guest.finishedAt || payload.currentIndex < st.players.guest.currentIndex ||
+            (payload.retryIndex||0)<(st.players.guest.retryIndex||0)) return;
         if (st.status !== 'playing') return;
         commitHostState((prev) => ({
           ...prev,
@@ -538,6 +545,7 @@
           const nextGuest = next.players.guest;
           const mergedGuest =
             prevGuest.currentIndex > nextGuest.currentIndex ||
+            (prevGuest.retryIndex||0) > (nextGuest.retryIndex||0) ||
             (prevGuest.finishedAt && !nextGuest.finishedAt)
               ? prevGuest
               : nextGuest;
@@ -1046,6 +1054,7 @@
         },
         onLeaveRoom: roomState?.isSolo && roomState.status==='playing' ? ()=>setConfirmEnd(true) : handleLeaveRoom,
       }),
+      feedback && h(VB.AnswerFeedback,{feedback,dismiss:()=>setFeedback(null)}),
       confirmEnd && roomState?.status==='playing' && h(VB.EndDialog,{
         cancel:()=>{ setConfirmEnd(false); requestAnimationFrame(()=>document.querySelector('.vb-answer')?.focus()); },
         confirm:()=>finishSolo(performance.now()-matchStartPerfRef.current,{},'EARLY_EXIT')
@@ -1054,7 +1063,7 @@
         'main',
         { className: 'flex-1 pb-8 sm:pb-12' },
         screen === 'home' || !roomState
-          ? h(VB.HomeSetup, {
+          ? h(VB.HomeSetup, { look,
               initialRoomCode,
               onStartSolo: handleStartSolo,
               onCreateRoom: handleCreateRoom,
@@ -1097,6 +1106,7 @@
             })
           : roomState.status === 'playing'
           ? h(VB.GameBoard, {
+              feedback, onFeedback:setFeedback,
               key: roomState.matchSeq || 0, roomState, role, elapsedMs, remainingMs, soundEnabled,
               onProgress: handleLocalProgress, onFinishAll: handleLocalFinishAll,
               onFinishEarly: handleFinishEarlyIfDisconnected,

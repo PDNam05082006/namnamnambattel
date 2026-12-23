@@ -1,5 +1,5 @@
 .bank-open { display:flex; align-items:center; justify-content:center; gap:10px; padding:0 16px; min-height:46px; }
-.bank-open b { font-size:13px; padding:3px 10px; border-radius:20px; background:#c7edcc; color:#19432c; }
+.bank-open b { font-size:13px; padding:3px 10px; border-radius:20px; background:var(--mint); color:var(--ink); }
 .bank-home { width:100%; margin:0 0 14px; min-height:56px; }
 .bank-home b { margin-right:auto; }
 .vb-deck .bank-save { border-style:dashed; font-size:14px; }
@@ -17,18 +17,18 @@
   .word-bank .bank-filters select.vb-input { display:flex; align-items:center; justify-content:space-between; white-space:nowrap; padding-right:6px; }
 }
 .word-bank label { cursor:pointer; }
-.word-bank input[type=checkbox] { flex:none; width:18px; height:18px; accent-color:var(--bg-accent-dark); }
+.word-bank input[type=checkbox] { flex:none; width:18px; height:18px; accent-color:var(--mint); }
 .bank-tools { min-height:44px; font-size:14px; font-weight:700; }
-.bank-list { max-height:min(38dvh,380px); overflow:auto; overscroll-behavior:contain; border-block:1px solid #95caa3; }
-.bank-list>div { padding:6px 4px; border-bottom:1px solid #c7e5cb; }
-.bank-list>div:has(:checked) { background:#d1f0d6; }
+.bank-list { max-height:min(38dvh,380px); overflow:auto; overscroll-behavior:contain; border-block:1px solid var(--line); }
+.bank-list>div { padding:6px 4px; border-bottom:1px solid var(--line); }
+.bank-list>div:has(:checked) { background:var(--bg-correct); }
 .bank-list label { flex:1; min-width:0; padding:4px 0; }
 .bank-list label span { display:block; overflow-wrap:anywhere; }
 .bank-list label span span { color:var(--text-muted); font-size:14px; }
 .bank-list button,.bank-heading button { background:var(--bg-page); }
 .bank-footer { position:sticky; bottom:0; padding:12px 0 0; background:var(--bg-tile); }
 .bank-footer .vb-btn-primary { flex:1; min-height:48px; }
-.bank-footer button:first-child { color:#a32f22; border:1px solid currentColor; }
+.bank-footer button:first-child { color:var(--color-wrong); border:1px solid currentColor; }
 .bank-history { font-size:13px; padding:5px 0; }
 .bank-history summary { cursor:pointer; color:var(--text-muted); font-weight:700; }
 .bank-history>div { padding:6px 0; overflow-wrap:anywhere; }
@@ -40,3 +40,15 @@
   .word-bank .bank-filters { gap:6px; }
   .word-bank .bank-heading h2 { font-size:19px; }
 }
+
+.bank-home {
+  background:var(--bg-tile) url('./art/starlight.svg'); border-color:var(--line);
+  border-radius:18px; padding:6px 14px; box-shadow:0 3px #09162b;
+}
+.bank-home > svg:first-child { display:none; }
+.bank-home::before {
+  content:''; width:50px; height:48px; flex:none;
+  background:url('./art/mode-brain.svg') center / contain no-repeat;
+}
+.bank-home svg { color:var(--mint); }
+@media(max-width:360px) { .bank-home { font-size:14px; gap:6px; padding-inline:9px; } }

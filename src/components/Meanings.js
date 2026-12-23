@@ -39,6 +39,6 @@
           placeholder:'Cách nhau bằng dấu chấm phẩy',onChange:e=>update({edited:e.target.value})})),
         h(Personal,{key:VB.personalKey(w),word:w,changed:()=>update({})}),
         !isSolo&&h('label',{className:'vb-toggle'},h('input',{type:'checkbox',checked:!!w.share,onChange:e=>update({share:e.target.checked})}),'Dùng nghĩa cá nhân của từ này cho cả phòng'),
-        h('p',null,'Chấp nhận · '+VB.withMeanings(w,isSolo).viAccepted.join(' / '))));
+        h('p',null,'Chấp nhận · '+VB.translationAnswers(VB.withMeanings(w,isSolo)).join(' / '))));
   };
 })(window.VB);

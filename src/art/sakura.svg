@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" preserveAspectRatio="none" viewBox="0 0 330 300">
+<defs>
+  <radialGradient id="sun"><stop stop-color="#fffab1"/><stop offset=".6" stop-color="#ff9557"/><stop offset="1" stop-color="#ed4053"/></radialGradient>
+  <g id="cluster">
+    <path fill="#952d63" d="M-37 1Q-54-23-24-26Q-17-49 7-33Q38-39 33-18Q60-19 43 5Q36 22 15 14Q0 37-15 16Q-33 25-37 1"/>
+    <path fill="#eb5981" d="M-38-5Q-46-28-21-27Q-13-49 8-33Q28-41 36-19L49-13 28-9Q19 3 6-5Q0 12-19 5Z"/>
+    <path fill="#ff97ab" d="M-27-18L-15-25-8-18-18-14ZM12-25L22-21 18-13 9-16ZM-5 8L2 6 8 11-3 16Z"/>
+    <circle cx="28" cy="4" r="3" fill="#ffd0be"/><circle cx="-11" cy="-9" r="3" fill="#ffcfad"/>
+  </g>
+  <g id="lamp">
+    <path stroke="#39213b" stroke-width="3" d="M0-58V45"/>
+    <path fill="#ffbd6a" d="M0 24L-5 44H5Z"/>
+    <rect x="-10" y="-23" width="20" height="47" rx="3" fill="#49213a"/>
+    <rect x="-16" y="-18" width="32" height="37" rx="12" fill="url(#sun)" stroke="#50203c" stroke-width="3"/>
+    <path fill="none" stroke="#ba4746" d="M-14-10H14M-16 0H16M-14 10H14"/>
+  </g>
+</defs>
+<path fill="#301d40" d="M0 0H265L208 16 160 11 100 41 73 72 117 59 146 41 125 68 58 92 40 149 60 221 123 275 0 300Z"/>
+<path fill="#643050" d="M0 60L36 27 6 110 31 99 21 169 39 218 0 190Z"/>
+<use xlink:href="#lamp" x="93" y="99"/><use xlink:href="#lamp" transform="translate(167 45) scale(.78)"/>
+<use xlink:href="#cluster" x="50" y="39"/><use xlink:href="#cluster" x="14" y="12"/>
+<use xlink:href="#cluster" x="110" y="17"/><use xlink:href="#cluster" x="170" y="-4"/>
+<use xlink:href="#cluster" transform="translate(229 7) scale(.72)"/>
+<use xlink:href="#cluster" transform="translate(270 -2) scale(.55)"/>
+<use xlink:href="#cluster" transform="translate(121 64) scale(.42)"/>
+<path fill="#39213f" d="M0 300V207L40 246 31 212 60 234 81 209 74 250 136 239 112 262 181 272 159 279 248 300Z"/>
+<use xlink:href="#cluster" x="18" y="261"/><use xlink:href="#cluster" transform="translate(72 278) scale(.84)"/>
+<use xlink:href="#cluster" transform="translate(117 294) scale(.63)"/>
+<g fill="#ff9ab6">
+  <path d="M154 268q13-10 17-1-5 6-17 1M134 114q1-13 12-10-2 10-12 10M225 40q13-10 14 0-5 6-14 0M69 171q9-8 12-4-6 10-12 4"/>
+</g>
+</svg>

@@ -47,7 +47,7 @@
           y: cell.r + pad,
           width: 1,
           height: 1,
-          fill: 'var(--text-main)',
+          fill: '#10192c',
         })
       )
     );

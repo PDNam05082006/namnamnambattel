@@ -63,23 +63,10 @@
     };
   };
 
-  function Monster({kind,boss}){
-    return h('svg',{className:'keep-beast '+kind,viewBox:'0 0 100 88','aria-hidden':true,
-      stroke:'#29203f',strokeWidth:3.5,strokeLinejoin:'round',strokeLinecap:'round'},
-      h('ellipse',{cx:49,cy:80,rx:33,ry:6,fill:'#183c433d',stroke:'none'}),
-      (boss||kind==='plum')&&h('path',{fill:'#67418f',d:'M30 60Q18 50 4 65L8 47 2 38Q11 37 9 16Q31 22 38 45H66Q68 22 93 16Q88 36 98 38L90 47 96 64Q79 51 68 64Z'}),
-      h('path',{fill:'currentColor',d:'M22 61Q9 77 26 77L39 71H60L78 78Q88 75 78 63 M21 39Q25 18 48 20Q77 17 80 46Q95 78 49 75Q3 77 21 39Z'}),
-      h('path',{fill:'#fff',opacity:.21,stroke:'none',d:'M23 41Q33 17 63 28Q37 29 23 53Z'}),
-      kind==='moss'?h('path',{fill:'#a1e345',d:'M48 21Q28 26 23 5Q44 0 48 21Q52 1 75 6Q69 25 48 21Z'})
-        :h('path',{fill:'#ffe1a1',d:'M21 40Q10 28 17 10Q22 24 35 26ZM65 25Q77 22 82 9Q88 30 77 39Z'}),
-      h('path',{fill:'#fff9dc',d:'M26 39L44 47Q29 61 26 39ZM71 39L53 47Q68 61 71 39Z'}),
-      h('path',{fill:'#472342',d:'M35 57Q47 61 62 56Q53 76 35 57Z'}),
-      h('path',{fill:'white',strokeWidth:1,d:'M39 58L44 65L47 59M53 59L56 65L60 57'}),
-      boss&&h('g',null,
-        h('path',{fill:'#ffc54a',d:'M33 24L27 6L42 13L50 2L59 13L73 6L67 24Z'}),
-        h('path',{fill:'#f54064',strokeWidth:2,d:'M45 16L50 10L55 16L50 22Z'}),
-        h('path',{fill:'#ffc54a',d:'M20 50L9 57L22 60L26 69L31 60ZM80 50L91 57L78 60L74 69L69 60Z'})));
-  }
+  const beasts={
+    plum:['plum','Dơi tím'],ember:['cinder','Tinh linh lửa'],
+    ocean:['ocean','Cá mập băng'],moss:['moss','Mộc tinh'],king:['king','Hắc Long Vương']
+  };
 
   VB.Castle=function Castle({roomState,role,elapsedMs,remainingMs,soundEnabled,onProgress,onFinishAll,onFinishEarly,paused}){
     const {words,players,settings}=roomState;
@@ -193,12 +180,14 @@
       const id=lane.ids.find(i=>!completed.includes(i))??lane.ids[0];
       const hit=impact?.ids.some(i=>lane.ids.includes(i));
       const position=progress(lane)*100;
+      const kind=lane.boss?'king':lane.kind;
+      const [sprite,name]=beasts[kind];
       const column=lane.boss?'1/-1':lane.column+1;
       return h('div',{key:lane.id,className:'keep-lane',style:{gridColumn:column}},
         h('div',{'data-id':lane.id,className:'keep-unit'+(hit?' hurt':''),
           style:{top:position+'%',transform:'translateY(-'+position+'%)'}},
-          h('button',{...hintButton(id),className:'keep-creature'},
-            h(Monster,{kind:lane.boss?'king':lane.kind,boss:lane.boss})),
+          h('button',{...hintButton(id),className:'keep-creature','aria-label':name+' · Gợi ý cho '+words[id].vi},
+            h('img',{className:'keep-beast '+kind,src:'./src/art/'+sprite+'.svg',width:160,height:140,draggable:false,alt:''})),
           lane.boss?h('div',{className:'keep-list'},lane.ids.map(label)):label(id)));
     }
     const status=warning?'Cảnh báo':bossHere?'Boss':'Phòng thủ';
@@ -212,12 +201,17 @@
           h('strong',null,me.score+' điểm'),
           h('button',{type:'button',onClick:()=>VB.openMusic?.(),'aria-label':'Nhạc nền'},h(VB.Icon,{name:'music',size:18}))),
         h('div',{ref:field,className:'keep-field'+(bossHere?' boss':'')+(impact&&!impact.hit?' breach':'')},
-          h('div',{className:'keep-tower'}),
-          h('div',{className:'keep-hero'+(impact?.hit?' cast':'')},h(VB.Chibi,{look})),
+          h('div',{className:'keep-land','aria-hidden':true},
+            h('div',{className:'keep-roads'},h('i'),h('i'),h('i')),
+            h('div',{className:'keep-river'}),
+            h('div',{className:'keep-portal'})),
+          h('div',{className:'keep-wall','aria-hidden':true}),
+          h('div',{className:'keep-tower','aria-hidden':true}),
+          h('div',{className:'keep-hero'+(impact?.hit?' cast':'')},h(VB.Chibi,{look,pose:impact?.hit?'attack':''})),
           h('div',{className:'keep-lanes'},lanes.map(row)),
-          warning&&h('div',{role:'alert',className:'keep-warning'},'Boss sắp xuất hiện!'),
+          warning&&h('div',{role:'alert',className:'keep-warning'},'Boss '+beasts.king[1]+' sắp xuất hiện!'),
           impact&&h(React.Fragment,null,
-            impact.hit&&h('i',{className:'duel-shot '+VB.shotStyle(look),style:{'--x':impact.x+'px','--y':impact.y+'px'}}),
+            impact.hit&&h(VB.Attack,{look,target:impact}),
             h('b',{className:'keep-pop',style:{left:impact.x,top:impact.y}},impact.hit?(impact.points?'+20':'✓'):'−'+impact.damage)))),
       h('div',{className:'keep-form'},
         // Some mobile keyboards keep composition open until Enter. Match the visible value on each input.

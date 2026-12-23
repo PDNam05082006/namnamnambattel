@@ -72,7 +72,8 @@
       save(next);if(!VB.writeData('favorites',next))warn('Không lưu được yêu thích trên máy này.');
     }
     return h(React.Fragment,null,
-      button('Thư viện từ vựng',()=>{show(null);dialog.current.showModal();}),
+      h('button',{type:'button',className:'vb-btn-secondary library-open',disabled:busy,
+        onClick:()=>{show(null);dialog.current.showModal();}},'Thư viện từ vựng'),
       h('dialog',{ref:dialog,className:'vb-tile learn-dialog library','aria-label':'Thư viện từ vựng'},
         h('div',{className:'learn-actions'},h('h2',null,preview?.d.name||'Thư viện từ vựng'),
           button(preview?'Quay lại':'Đóng',()=>preview?show(null):dialog.current.close())),

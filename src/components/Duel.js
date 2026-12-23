@@ -52,9 +52,11 @@
       h('div', { className: 'duel-hud' }, health(left.name, left.hp),
         h(VB.Icon, { name: 'swords', size: 28 }), health(right.name, right.hp)),
       h('div', { className: 'duel-scene', 'aria-hidden': true },
+        h('div',{className:'duel-petals'},Array.from({length:12},(_,i)=>
+          h('i',{key:i,style:{left:(i*37%97)+'%',animationDelay:-i*.53+'s',animationDuration:(5+i%4)+'s'}}))),
         fighter('host', left, right), fighter('guest', right, left),
         [left, right].map((player, i) => !finished && !!player.attack &&
-          h('i', { key: i, className: 'duel-shot ' + (i ? 'back' : 'out') + ' ' + VB.shotStyle(player.look) }))),
+          h(VB.Attack,{key:i,look:player.look,back:i===1}))),
       h('div', { className: 'duel-ribbon' }, children));
   };
 

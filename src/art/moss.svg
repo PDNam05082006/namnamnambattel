@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 160 140" stroke="#241934" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="bark" x2=".2" y2="1"><stop stop-color="#ffda85"/><stop offset=".6" stop-color="#c47a47"/><stop offset="1" stop-color="#6e3840"/></linearGradient>
+    <linearGradient id="green" x2="0" y2="1"><stop stop-color="#e6ff74"/><stop offset=".5" stop-color="#80d145"/><stop offset="1" stop-color="#21805a"/></linearGradient>
+    <g id="arm"><path fill="url(#bark)" d="M38 76L18 70 9 86 4 107 19 119 41 112 52 92Z"/>
+      <path fill="url(#green)" d="M13 86Q-1 61 27 63Q38 49 47 73L35 94 29 82Z"/>
+      <path d="M14 112L17 99M25 115L28 103" fill="none" stroke-width="3"/></g>
+  </defs>
+  <style>@media(prefers-reduced-motion:no-preference){.shoot{transform-origin:80px 47px;animation:sway 1s infinite alternate ease-in-out}@keyframes sway{to{transform:rotate(9deg)}}}</style>
+  <path fill="#84473c" d="M43 99L30 132H62L80 112 94 132H131L116 97Z"/>
+  <use xlink:href="#arm"/><use xlink:href="#arm" transform="translate(160) scale(-1 1)"/>
+  <path fill="url(#bark)" d="M30 58L56 39H104L129 58 118 108 93 123H67L41 108Z"/>
+  <path fill="none" stroke="#773f38" stroke-width="3" d="M42 69L56 99 52 111M116 72L111 92 100 100 99 116M65 119L72 109"/>
+  <path fill="#442638" d="M43 70L72 80Q61 109 43 70ZM117 70L88 80Q99 109 117 70Z"/>
+  <path stroke="#ffdf5b" d="M55 80L63 83M105 80L97 83"/>
+  <path d="M70 101L80 96 90 101" fill="none"/>
+  <g class="shoot">
+    <path fill="url(#green)" d="M79 49Q35 41 43 6Q86 5 79 49ZM81 48Q85 8 125 13Q119 48 81 48Z"/>
+    <path d="M61 22L79 48 107 25" fill="none" stroke-width="3"/>
+  </g>
+  <path fill="url(#green)" d="M21 68Q15 46 43 41Q47 23 68 32Q86 19 100 35Q125 29 125 47Q149 51 136 73L114 60 102 70 86 57 70 74 54 59 34 78 35 64Z"/>
+  <path fill="#ffb833" stroke-width="3" d="M81 36L95 48 80 64 67 48Z"/>
+  <path fill="#fff6a7" stroke="none" d="M81 39L78 50 69 48Z"/>
+  <path stroke="#f0ff9a" fill="none" d="M40 49L49 46M57 41L60 40"/>
+</svg>

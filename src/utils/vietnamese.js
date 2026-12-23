@@ -69,7 +69,7 @@
     const candidates = [];
     const seen = new Set();
     const rawList = [
-      ...(Array.isArray(word.viAccepted) ? word.viAccepted : []),
+      ...(VB.translationAnswers ? VB.translationAnswers(word) : word.viAccepted || []),
       ...(VB.buildViAccepted ? VB.buildViAccepted(word.vi) : []),
       word.vi || '',
     ];
@@ -94,6 +94,9 @@
       }
     }
 
+    if (VB.matchTranslation?.(candidates,normGuess).size) {
+      return { matched:true, matchedCandidate:normGuess, matchKind:'flexible', similarity:1 };
+    }
     if (strictAccents) {
       return { matched: false, matchKind: 'none', similarity: 0 };
     }

@@ -85,7 +85,7 @@
                 width: '44px',
                 height: '44px',
                 borderRadius: '14px',
-                color: soundEnabled ? 'var(--border-main)' : 'var(--text-muted)',
+                color: soundEnabled ? 'var(--mint)' : 'var(--text-muted)',
               },
               title: soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh',
               'aria-label': soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh',

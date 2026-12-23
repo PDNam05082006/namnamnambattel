@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 160 140" stroke="#241934" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="fur" x2="0" y2="1"><stop stop-color="#dca3ff"/><stop offset=".5" stop-color="#9050da"/><stop offset="1" stop-color="#4c258e"/></linearGradient>
+    <g id="wing"><path fill="#6337ac" d="M51 73Q27 38 8 39L14 55 3 78Q23 74 22 99Q35 85 48 106Z"/>
+      <path fill="#f68ade" stroke-width="3" d="M47 76L20 55 12 72Q25 72 27 87L28 69Z"/></g>
+    <g id="ear"><path fill="url(#fur)" d="M35 66Q19 44 23 8Q52 12 66 43Z"/><path fill="#fa80be" stroke-width="3" d="M40 52L32 21 55 41Z"/></g>
+    <g id="eye"><path fill="#fff3ad" d="M45 68L71 78Q65 100 49 87Q43 81 45 68Z"/><ellipse cx="60" cy="80" rx="5" ry="8" stroke="none" fill="#511648"/><circle cx="57" cy="78" r="2.7" fill="white" stroke="none"/></g>
+  </defs>
+  <style>@media(prefers-reduced-motion:no-preference){.w{transform-origin:80px 68px;animation:flap .44s infinite alternate ease-in-out}@keyframes flap{to{transform:scaleY(.63) translateY(-9px)}}}</style>
+  <g class="w"><use xlink:href="#wing"/><use xlink:href="#wing" transform="translate(160) scale(-1 1)"/></g>
+  <path fill="#ef92cf" d="M55 111L52 129 65 123 71 134 78 116M105 111L108 129 95 123 89 134 82 116"/>
+  <use xlink:href="#ear"/><use xlink:href="#ear" transform="translate(160) scale(-1 1)"/>
+  <path fill="url(#fur)" d="M32 77Q31 49 59 39L51 28 76 34 96 19 94 36Q129 43 128 78L137 94 126 93Q119 121 80 123Q42 122 34 94L23 94Z"/>
+  <path fill="#34205e" stroke="none" d="M38 61Q62 56 80 74Q98 56 122 61Q124 112 80 117Q36 111 38 61"/>
+  <use xlink:href="#eye"/><use xlink:href="#eye" transform="translate(160) scale(-1 1)"/>
+  <path fill="#ffcf73" stroke-width="3" d="M87 42Q72 57 96 55Q80 72 68 57Q62 41 87 42Z"/>
+  <path fill="#fff7de" stroke-width="3" d="M62 95L70 108 76 99H85L91 108 98 95Q80 101 62 95Z"/>
+  <path stroke="#ffd6ff" fill="none" d="M43 55L53 48"/>
+</svg>

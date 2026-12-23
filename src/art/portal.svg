@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 132">
+<defs>
+  <radialGradient id="magic"><stop stop-color="#171335"/><stop offset=".58" stop-color="#462666"/><stop offset=".85" stop-color="#be65fd"/><stop offset="1" stop-color="#fddaff"/></radialGradient>
+</defs>
+<ellipse cx="100" cy="119" rx="93" ry="10" fill="#244b5555"/>
+<g stroke="#30253f" stroke-width="4" stroke-linejoin="round">
+  <path fill="url(#magic)" d="M38 114V77A62 62 0 0 1 162 77V114Z"/>
+  <path fill="#63597c" d="M18 110V79A82 76 0 0 1 182 79V110H154V80A54 54 0 0 0 46 80V110Z"/>
+  <path fill="none" d="M18 81H46M23 49L49 56M47 21L65 39M182 81H154M177 49L151 56M153 21L135 39"/>
+  <path fill="#a692aa" d="M11 97H53V117H11ZM147 97H189V117H147ZM78 4H122L115 31 100 42 85 31Z"/>
+  <path fill="#e8b8ff" d="M100 5L111 18 100 32 89 18Z"/>
+</g>
+<path stroke="#f1a5ff" stroke-width="3" fill="none" d="M28 89V73L34 56M43 41L60 25 71 20M173 90V72L167 56M157 41L140 25 129 20"/>
+<path fill="#f6caef" d="M69 69L72 78 80 81 72 84 69 93 66 84 58 81 66 78ZM123 53L126 61 133 64 126 67 123 75 120 67 113 64 120 61Z"/>
+</svg>

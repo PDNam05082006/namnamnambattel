@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 160 140" stroke="#241934" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="ice" x2=".2" y2="1"><stop stop-color="#caffff"/><stop offset=".4" stop-color="#41cfff"/><stop offset="1" stop-color="#3152c0"/></linearGradient>
+    <g id="fin"><path fill="url(#ice)" d="M40 67L6 49 20 82 4 89 39 109Z"/><path d="M18 65L36 79 30 89Z" fill="#ecffff" stroke="none"/></g>
+  </defs>
+  <style>@media(prefers-reduced-motion:no-preference){.fins{transform-origin:80px 85px;animation:swim .48s infinite alternate ease-in-out}@keyframes swim{to{transform:scaleY(.65)}}}</style>
+  <g class="fins"><use xlink:href="#fin"/><use xlink:href="#fin" transform="translate(160) scale(-1 1)"/></g>
+  <path fill="url(#ice)" d="M59 41Q68 15 104 4L99 39Q134 44 135 84Q131 128 80 131Q28 128 25 85Q25 52 59 41Z"/>
+  <path fill="#ebffff" stroke="none" d="M67 38L96 13 82 35ZM31 88Q74 58 129 88Q122 126 80 127Q38 125 31 88Z"/>
+  <path fill="#1b2250" d="M41 58L68 69Q49 86 41 58ZM119 58L92 69Q111 86 119 58Z"/>
+  <path fill="none" stroke="#fff18c" stroke-width="4" d="M51 66L57 68M109 66L103 68"/>
+  <path fill="#412355" d="M44 87Q80 77 116 87Q83 145 44 87Z"/>
+  <path fill="#ff789e" stroke-width="2" d="M62 106Q80 95 98 106Q80 122 62 106Z"/>
+  <path fill="#fff" stroke-width="3" d="M46 87L60 100 66 86 80 102 93 86 99 100 114 87Q80 78 46 87Z"/>
+  <path fill="#d2ffff" stroke-width="3" d="M69 50L80 38 91 50 80 62Z"/>
+  <path d="M41 49L51 44" stroke="white"/>
+</svg>

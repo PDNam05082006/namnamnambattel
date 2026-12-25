@@ -58,7 +58,7 @@
       VB.stopSpeech();
       const utterance = new global.SpeechSynthesisUtterance(String(text));
       utterance.lang = 'en-US';
-      utterance.rate = typeof opts.rate === 'number' ? opts.rate : 0.94;
+      utterance.rate = typeof opts.rate === 'number' ? opts.rate : 0.94 * (opts.speed ?? 1);
       utterance.pitch = typeof opts.pitch === 'number' ? opts.pitch : 1.0;
       const voice = pickEnglishVoice();
       if (voice) utterance.voice = voice;

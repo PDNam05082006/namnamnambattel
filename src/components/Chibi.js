@@ -10,24 +10,68 @@
     ['Đêm', '#464e74', '#272740', '#c7deff'],
   ];
   const heroes = [
-    ['Mèo kiếm sĩ', '#34425e', '#596989', '#65facc'],
-    ['Cáo ninja', '#e85a37', '#ff9750', '#ffdb60'],
-    ['Thỏ pháp sư', '#ef87ad', '#ffbacc', '#80e6ff'],
-    ['Gấu võ sư', '#363343', '#5b5b70', '#ffab53'],
-    ['Rồng lửa', '#963146', '#ed5944', '#ffca65'],
-    ['Sói băng', '#839ec3', '#dbf6ff', '#58dfff'],
+    ['Mèo Kem', '#665282', '#c8b6f4', '#65facc'],
+    ['Cáo Đào', '#e56e53', '#ffba8e', '#ffdb60'],
+    ['Thỏ Dâu', '#e876ac', '#ffd2e7', '#80e6ff'],
+    ['Gấu Bông', '#935841', '#efbe8f', '#ffab53'],
+    ['Nai Kẹo', '#a84bb0', '#faabf3', '#ffca65'],
+    ['Sóc Tuyết', '#7599c7', '#e1faff', '#58dfff']
   ];
+  const warriors = [
+    ['Sư Tử Lôi Đình','#373547','#ecb34f','#ffcd38'],
+    ['Hỏa Hổ','#a12d24','#ff7030','#ffab32'],
+    ['Ưng Bão Tố','#1b4663','#61cfea','#90f5ff'],
+    ['Tê Giác Thép','#31293a','#968585','#ff8356'],
+    ['Rồng Chiến','#842237','#ef4655','#ffce46'],
+    ['Sói Băng','#263854','#a8c9f3','#47dfff']
+  ];
+  const species=[
+    ['cat','fox','rabbit','bear','deer','squirrel'],
+    ['lion','tiger','eagle','rhino','dragon','wolf']
+  ];
+  VB.heroNames=variant=>(variant===1?warriors:heroes).map(row=>row[0]);
+  // Left wing paths share the same shoulder anchor. The other side is reflected.
+  const wings=[
+    ['Tháo cánh'],
+    ['Thiên sứ','#bcdcff','#fffef6','M123 194Q21 196-37 58Q-47 108-21 143L-38 132Q-28 177 4 189L-15 191Q12 224 78 217Z','M90 204Q9 192-30 87Q-17 157 11 169L-12 163Q19 203 90 204Z'],
+    ['Hắc long','#563376','#df69fc','M122 182L21 80 32 46-40 89-24 90-45 204Q-7 157 14 217Q52 187 84 229Z','M-32 174L14 94-15 128 5 203 15 102 70 205 29 93Z'],
+    ['Bướm đào','#ed67ac','#ffd5e8','M122 204C28 28-99 4-17 154Q-52 223 15 250L23 221Q72 234 122 204Z','M70 177Q-43 29-24 105Q-13 153 70 177M45 190Q-24 154-10 212Q13 230 45 190Z'],
+    ['Băng tinh','#418acb','#b6ffff','M121 210L10 54 22 125-44 82 1 169-37 158 1 207-19 217 59 225Z','M45 196L-27 105 13 180-18 172 21 204ZM36 161L18 81 63 178Z'],
+    ['Phượng lửa','#e54437','#ffdb4d','M121 193Q19 203-14 43L-27 115-40 92Q-44 169 16 188L-30 179Q18 254 121 193Z','M85 204Q14 190-13 94L-9 145-27 133Q-11 180 35 196L5 198Z'],
+    ['Dơi đêm','#373156','#9672ef','M123 197Q65 97 16 97L2 64-6 109Q-35 123-46 201Q-8 164 10 225Q47 176 64 227Z','M-32 173Q-15 126 2 120L7 201 15 123 47 187 30 117Z'],
+    ['Lá non','#1f996a','#b6f976','M120 211Q-16 235-39 139L0 155Q-29 100 0 48Q16 115 56 118L49 90Q78 109 120 211Z','M74 201Q5 165 1 79Q-9 170 74 201M-24 151Q-2 200 46 207Z'],
+    ['Cơ giáp','#456886','#6ef6ff','M121 191L29 88-42 52-28 113 32 167-36 137-11 178 22 193-18 191 21 221 100 216Z','M-31 70L18 111 8 112 50 161-18 109ZM-16 157L-5 170 59 197Z'],
+    ['Nguyệt quang','#6358bb','#ffed96','M116 211Q-30 169 10 50Q-80 117-10 201Q37 249 116 211Z','M-6 83Q-40 170 63 215Q-50 190-6 83Z'],
+    ['Tiên cá','#168ba9','#75f5de','M116 203Q52 144 45 59Q10 123-43 91Q-10 157-40 203Q3 194 17 251Q41 211 116 203Z','M66 202L-21 109 30 184-24 161 33 195-15 196 11 208 20 232 31 209Z'],
+    ['Hoa anh đào','#cf5182','#ffc1ca','M120 205C-4 284-69 180-14 165Q-50 145-40 88L-17 103-17 69Q47 63 52 150Q82 143 120 205Z','M66 194Q-8 90-24 119Q-27 153 66 194M56 207Q-29 156-14 203Q2 232 56 207Z'],
+    ['Thần quang','#f0a531','#fff6ba','M122 211L41 74 37 135-28 41-15 126-43 105-9 169-36 166 21 205-13 220 63 228Z','M83 208L-15 77 6 148-22 134 24 186-4 179Z']
+  ];
+  VB.wingColors=id=>wings[id].slice(1,3);
+  function wingPair(id){
+    const [,base,shine,shape,detail]=wings[id];
+    return h('g',{className:'hero-wings'},mirror(
+      h('g',{className:'hero-wing'},p(shape,base,4),p(detail,shine,1.8),
+        star(-11,142,.9),star(13,175,.5,shine),
+        id===9&&star(10,127,2.2,shine))));
+  }
+  VB.WingIcon=function WingIcon({id}){
+    return h('svg',{className:'wing-icon',viewBox:'-54 32 354 230',stroke:ink,strokeLinejoin:'round','aria-hidden':true},
+      id?wingPair(id):h('g',{stroke:'#b9cde8',strokeWidth:10,fill:'none'},
+        h('circle',{cx:123,cy:145,r:73}),h('path',{d:'M72 94L174 196'})));
+  };
   VB.catalog = {
     variant: ['Nữ', 'Nam'],
-    hero: heroes.map(row => row[0]),
+    hero: VB.heroNames(0),
     suit: ['Vệ binh', 'Nhẫn giả', 'Pháp sư', 'Long giáp', 'Thủy thủ', 'Samurai', 'Thợ săn', 'Hoàng gia', 'Phi hành gia', 'Võ phục', 'Áo tuyết', 'Thiên sứ'],
     hat: ['Để tóc tự nhiên', 'Băng trán', 'Vương miện', 'Hoa mai', 'Kính bay', 'Hào quang', 'Tai nghe', 'Nơ lụa', 'Mầm xanh', 'Sừng hươu', 'Bịt mắt', 'Mũ phù thủy'],
     weapon: ['Kiếm sao', 'Song đao', 'Trượng trăng', 'Thương rồng', 'Rìu đôi', 'Búa thần', 'Cung ngọc', 'Kiếm lửa', 'Đinh ba', 'Quạt lụa', 'Trượng mặt trời', 'Lưỡi hái'],
     effect: ['Gió lốc', 'Hỏa cầu', 'Băng tinh', 'Sao băng', 'Sấm sét', 'Lá bay', 'Phi tiêu', 'Trăng khuyết', 'Trái tim', 'Lông vũ', 'Sóng biển', 'Dơi đêm'],
+    wings: wings.map(row=>row[0]),
     color: palettes.map(row => row[0]),
   };
   VB.swatches = palettes.map(row => row[1]);
   VB.cleanLook = value => Object.fromEntries(Object.entries(VB.catalog).map(([key, list]) => {
+    if(key==='wings' && value?.wings==null && value?.suit===11)return [key,1];
     const n = value?.[key];
     return [key, Number.isInteger(n) && n >= 0 && n < list.length ? n : 0];
   }));
@@ -47,20 +91,57 @@
       h('g', { transform: 'translate(246 0) scale(-1 1)' }, ...parts));
   }
 
-  function ears(hero, hair, light) {
-    if (hero === 2) return mirror(
-      p('M79 83Q18 20 48 6Q74-4 98 75', snow),
-      p('M78 70Q41 22 54 19Q64 16 87 70', '#ffa1b0', 0));
-    if (hero === 3) return mirror(oval(57, 71, 34, 32, ink, 4), oval(55, 70, 21, 18, light));
-    if (hero === 4) return mirror(
-      p('M87 63Q47 56 35 10Q19 64 60 90L55 77 70 82Z', gold),
-      p('M34 39Q38 63 59 69L58 59 75 65 57 79Q33 65 34 39', '#db802d', 0),
-      p('M36 44 47 39M43 56 55 49', 'none', 2));
-    const tip = hero === 1 ? '16 7' : hero === 5 ? '36 9' : '46 24';
-    return mirror(
-      p('M51 104Q30 82 ' + tip + 'Q74 27 97 61Z', hair, 4),
-      p('M54 82 43 38 80 65Z', hero === 5 ? snow : '#ffad9b', 2.6),
-      p('M55 85 39 72 54 73 47 62 77 78', light, 0));
+  function ears(kind,hair,light) {
+    switch(kind){
+      case 'cat':return mirror(p('M46 99Q36 67 43 18Q74 27 97 61Z',hair,4),p('M52 68L51 33 79 57Z','#ffadba',2));
+      case 'fox':return mirror(p('M48 98L15 6Q65 15 94 66Z',hair,4),p('M49 72L27 20 75 54Z',snow,2),p('M15 6L45 19 31 22 26 36Z',ink,0));
+      case 'rabbit':return mirror(p('M79 83Q18 20 48 6Q74-4 98 75',snow),p('M78 70Q41 22 54 19Q64 16 87 70','#ffa1b0',0));
+      case 'bear':return mirror(oval(54,62,33,33,hair,4),oval(54,61,21,21,'#ffcba0',2));
+      case 'deer':return mirror(
+        h('g',{stroke:ink},p('M88 62L68 37 69 10M68 36L48 26 45 15','none',15)),
+        h('g',{stroke:'#ffd198'},p('M88 62L68 37 69 10M68 36L48 26 45 15','none',8)),
+        p('M77 84Q27 89 14 44Q62 41 77 84Z',hair),p('M67 74L28 52Q35 75 67 74','#ffb0cb',0));
+      case 'squirrel':return mirror(p('M52 84Q19 47 40 14L53 27 55 9Q82 26 86 66Z',hair),p('M52 64Q40 50 48 33L68 55Z',snow,2));
+      case 'lion':return mirror(
+        p('M117 20L91 5 89 28 51 14 58 38 14 39 29 68 6 89 23 105 6 149 39 142 26 173 81 156 112 64Z','#ad5426'),
+        p('M26 52L61 60 22 86 42 88 22 130 51 113 53 150 98 55Z',light,0),
+        oval(54,54,25,24,gold,4),oval(55,54,15,15,hair));
+      case 'tiger':return mirror(oval(54,43,28,26,ink),oval(54,43,23,21,'#ff892d'),oval(53,43,16,14,snow),p('M28 37L44 36 30 29Z',ink,0));
+      case 'eagle':return mirror(p('M69 94Q31 64 15 11L55 42 48 21 92 66Z',snow),p('M71 86L34 43 64 58 60 48 85 75Z',light,2));
+      case 'rhino':return mirror(p('M68 83Q19 65 32 27Q69 27 81 64Z','#75849d'),p('M66 70L42 40 63 48Z','#394256',0));
+      case 'dragon':return mirror(p('M87 63Q47 56 35 10Q19 64 60 90L55 77 70 82Z',gold),
+        p('M34 39Q38 63 59 69L58 59 75 65 57 79Q33 65 34 39','#db802d',0),p('M36 44 47 39M43 56 55 49','none',2));
+      case 'wolf':return mirror(p('M45 102L32 6 95 63Z',hair,4),p('M52 82L43 29 80 65Z',snow,2),p('M55 85L39 72 54 73 47 62 77 78',light,0));
+    }
+  }
+
+  function tail(kind,hair) {
+    const line=(d,stroke,strokeWidth)=>h('path',{d,stroke,strokeWidth,fill:'none'});
+    const group=(...items)=>h('g',{className:'tail-'+kind},...items);
+    switch(kind){
+      case 'tiger':{
+        const curve='M97 246C45 286 2 252 14 213Q18 198 29 207';
+        return group(line(curve,ink,21),line(curve,'#ff8c29',14),
+          h('path',{d:curve,stroke:ink,strokeWidth:16,strokeDasharray:'7 12',strokeLinecap:'butt',fill:'none'}),
+          oval(27,206,9,9,ink));
+      }
+      case 'lion':return group(line('M95 242Q34 291 22 217',ink,15),line('M95 242Q34 291 22 217',gold,9),
+        p('M22 229Q-1 221 8 192L19 203 29 185Q51 219 22 229Z','#b45927'));
+      case 'fox':return group(p('M108 251Q-3 283 14 146Q24 192 62 192L53 181Q106 189 108 251Z',hair),
+        p('M14 151L41 182 37 202 26 190 20 211Z',snow,0));
+      case 'wolf':return group(p('M106 241L54 206 49 221 8 200 17 232 6 228Q24 271 88 263Z',hair),
+        p('M12 206L39 227 27 230 42 246 20 239Z',snow,0));
+      case 'squirrel':return group(p('M87 253C-18 270-7 116 55 143C83 159 63 206 40 179Q31 210 87 217Z',hair),
+        p('M43 155C5 152 9 234 62 240Q12 211 32 166Q53 184 43 155Z',snow,0));
+      case 'rabbit':return group(oval(42,238,25,24,snow,4),oval(31,229,13,12,snow,3));
+      case 'bear':return group(oval(49,242,19,19,hair,4));
+      case 'deer':return group(p('M80 247Q25 269 25 214Q63 213 80 247Z',hair),p('M32 223Q42 244 68 242Z',snow,0));
+      case 'dragon':return group(p('M105 246L54 219 51 235 32 214 28 226 6 198Q4 284 105 246Z',hair),
+        p('M25 226L19 211 33 218 37 201 48 230Z',gold,2));
+      case 'rhino':return group(line('M104 237Q55 271 29 243',ink,12),p('M35 243L7 227 17 250 31 256Z','#828ba9'));
+      case 'eagle':return group(p('M110 221L12 214 24 234 11 239 72 258Z',snow),p('M88 237L22 225 78 244Z','#457596',0));
+      case 'cat':return group(line('M92 244C20 289-16 193 32 210',ink,18),line('M92 244C20 289-16 193 32 210',hair,11));
+    }
   }
 
   function boyHair(hero, hair, light) {
@@ -87,7 +168,8 @@
   }
 
   function face(hero, hat, color, gem, male, hair, complexion, iris) {
-    const light = heroes[hero][2];
+    const kind=species[Number(male)][hero];
+    const light = (male?warriors:heroes)[hero][2];
     const fringe = [
       'M51 120Q47 37 126 47L151 70Q142 105 111 119L115 99Q96 120 70 125L79 107Z',
       'M43 119Q41 52 118 48L155 63Q127 109 81 128L99 100Q69 124 43 119Z',
@@ -109,16 +191,21 @@
         p('M-17-12Q-10-25 14-17L17-12Q-2-20-17-7L-22-16Z', ink, 0));
     }
     return h('g', { className: 'chibi-head' },
-      ears(hero, hair, light),
+      ears(kind,hair,light),
+      !male&&mirror(
+        p('M53 91Q12 91 24 142Q32 166 18 175Q53 179 63 147Z',hair),
+        p('M36 116Q30 143 41 151Q33 126 46 114Z',light,0),
+        oval(44,101,14,10,'#ff95bf',3)),
       p('M47 156Q14 91 71 54Q98 34 127 42L116 30 148 41 171 34 164 47Q218 57 212 129L220 147 205 143 215 160 185 155 59 180 27 163 42 157 23 141Z', hair, 4.6),
       p('M62 117Q65 70 130 70Q202 69 203 130Q208 181 144 187Q73 189 62 148Q39 150 44 131Q45 117 62 117Z', complexion),
       p('M65 125 80 96 181 87 200 127 178 112 142 108 114 127 114 116 79 137 83 165Z', '#f5b895', 0),
       male ? p('M76 149 90 153 76 156M192 149 180 153 192 156', hair, 0)
         : h('g', null, oval(86, 158, 12, 5, '#ffac9c'), oval(183, 157, 10, 5, '#ffac9c')),
       h('g',{className:'chibi-eyes'},eye(106),eye(168)),
-      h('g',{stroke:'#ec887d',opacity:.68},p('M79 157l-2 4m7-4-2 4m7-4-2 4m94-4-2 4m7-4-2 4m7-4-2 4','none',1.6)),
+      !male&&h('g',{stroke:'#ec887d',opacity:.68},p('M79 157l-2 4m7-4-2 4m7-4-2 4m94-4-2 4m7-4-2 4m7-4-2 4','none',1.6)),
       oval(137,154,2.6,1.4,'#f1ac8e'),
-      p(hero === 1 || hero === 4 ? 'M129 163Q143 169 150 158' : 'M130 162Q136 170 145 162', 'none', 3),
+      male?p('M129 164Q140 166 149 160','none',3):
+        p('M128 162Q133 171 138 163Q143 171 148 162','none',2.8),
       male ? boyHair(hero, hair, light) : h('g', null,
         p('M83 93Q61 107 75 155L82 175Q49 158 49 115M143 66Q145 103 199 119L188 103 210 113Q214 74 176 57', hair),
         p(fringe, hair),
@@ -126,6 +213,18 @@
         h('g', { stroke: snow, opacity: .87 }, p('M68 84 80 75M90 69 100 65M171 73 178 78', 'none', 4)),
         hero === 3 && p('M105 54Q126 48 142 62L112 100 119 75 91 89Z', snow, 0)),
       h('g',{opacity:.48},star(91,71,.6),star(99,68,.3),star(183,83,.56)),
+      male && h('g',null,
+        p('M49 121L39 97 68 77 56 101 75 93Z',ink,2),
+        p('M45 99L61 87 49 106Z',gold,0),
+        kind==='tiger'&&h('g',null,
+          p('M76 147L94 155 77 153 91 165 77 160M199 147L182 155 198 153 184 165 197 160Z',ink,0),
+          p('M91 49L106 79 107 55 125 90 129 43 142 75 154 45Z',ink,0)),
+        kind==='rhino'&&p('M101 79Q141 59 142 8Q165 43 147 79Z',snow,4),
+        kind==='eagle'&&p('M126 156L138 150 150 156 138 168Z',gold,2)),
+      kind==='deer'&&mirror(oval(76,150,3,3,snow),oval(81,144,2,2,snow)),
+      !male&&!hat&&h('g',{transform:'translate(57 95) rotate(-23)'},
+        p('M0 0Q-30-25-21 6Q-21 19 0 5Q23 19 22 1Q26-23 0 0Z','#ff81ac',3),
+        oval(0,2,7,7,gold,2),star(0,2,.5)),
       hat === 1 && h('g', null,
         p('M43 93Q106 57 206 84L208 100Q113 76 43 112Z', color),
         p('M107 76 142 73 147 94 110 96Z', snow), star(127, 85, .9, ink)),
@@ -187,8 +286,7 @@
         p('M161 179L99 238H120L176 187Z',base),p('M69 228H177V242H126L148 263 133 268 114 242H69Z',ink));
       case 10: return group(p('M83 178H163L197 260H49Z',base),p('M114 194H132V258H114Z',snow),
         mirror(oval(69,203,24,21,snow,3),oval(94,209,21,16,snow,3)),oval(123,216,13,13,gold,3),star(123,216,1));
-      case 11: return group(mirror(p('M99 233Q14 244 12 156L41 194 42 169 99 209Z',snow),
-        p('M33 199L71 222 57 197 89 222',gem,2)),p('M79 183H167L181 259 123 247 65 259Z',snow),
+      case 11: return group(p('M79 183H167L181 259 123 247 65 259Z',snow),
         p('M77 188L123 235 169 188 123 210Z',gold),star(123,235,1.6,base));
     }
   }
@@ -264,7 +362,8 @@
   VB.Chibi = React.memo(function Chibi({ look, pose = '', flip = false, preview, portrait = false }) {
     const { hero, color, suit, weapon, hat } = look;
     const [, dye, dark, crystal] = palettes[color];
-    const [, locks, light, eyes] = heroes[hero];
+    const [, locks, light, eyes] = (look.variant===1?warriors:heroes)[hero];
+    const showWings=!portrait&&!preview&&!!look.wings;
     const uid=React.useId().replace(/:/g,'');
     const paint=name=>'url(#'+uid+name+')';
     const base=paint('fabric'), hair=paint('hair'), gem=paint('gem');
@@ -272,8 +371,8 @@
       return h('linearGradient',{id:uid+name,x1:'30%',y1:'0%',x2:'65%',y2:'100%'},
         colors.map((stopColor,i)=>h('stop',{key:i,offset:i/(colors.length-1),stopColor})));
     }
-    return h('svg', { viewBox: preview === 'weapon' ? '155 25 145 250' : preview === 'suit' ? '5 152 230 145' : portrait ? '14 3 220 202' : '0 0 282 300',
-      className: 'chibi ' + pose, 'data-hero': hero, 'data-action':VB.weaponAction(weapon), 'aria-hidden': true, preserveAspectRatio: 'xMidYMax meet',
+    return h('svg', { viewBox: preview === 'weapon' ? '155 25 145 250' : preview === 'suit' ? '5 152 230 145' : portrait ? '0 0 246 204' : showWings ? '-50 0 382 300' : '0 0 282 300',
+      className: 'chibi ' + pose, 'data-hero': hero, 'data-variant':look.variant, 'data-action':VB.weaponAction(weapon), 'aria-hidden': true, preserveAspectRatio: 'xMidYMax meet',
       stroke: ink, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' },
       h('defs',null,
         gradient('hair',light,locks,locks,ink),
@@ -285,10 +384,8 @@
       gradient('trim','#fffcbb','#ffd267','#f39a32','#ffe694')),
       preview === 'weapon' ? weaponShape(weapon,base,gem,paint('steel'),paint('trim')) : h('g', { transform: flip ? 'translate(282 0) scale(-1 1)' : undefined },
         !portrait && h('g', null,
-          hero === 1 || hero === 5
-            ? h('g', null, p('M108 251Q-3 283 14 146Q24 192 62 192L53 181Q106 189 108 251Z', hair),
-                p('M14 151 41 182 37 202 26 190 20 211Z',snow,0))
-            : p('M100 258Q34 275 22 222Q16 190 33 201', 'none', hero === 0 ? 14 : 0),
+          showWings&&wingPair(look.wings),
+          tail(species[look.variant||0][hero],hair),
           p('M91 166Q69 210 36 261L73 253 61 270 133 250 192 267 165 178Z',dark),
           p('M65 242 89 197 79 237 97 216 89 246Z',base,0),
           mirror(p('M91 232 121 240 107 288 65 285Q60 272 78 265Z',ink),
@@ -313,6 +410,14 @@
           p('M76 174Q117 191 170 178L139 196 79 185Z',gem,0),
           p('M121 191 138 186 149 200 132 216 117 202Z',gold,2),star(132,200,.85,base)),
         !portrait && costume(suit, base, dark, gem),
+        !portrait && look.variant===1 && mirror(
+          p('M50 208L31 174 60 182 77 166 100 190 83 213Z',dark,4),
+          p('M41 182L61 191 77 177 92 191 80 203 55 199Z',base,2),
+          p('M40 181L64 187 78 172 84 178 65 195 47 190Z',gold,2),
+          oval(62,200,4,4,gem,1)),
+        !portrait && !look.variant && h('g',null,
+          p('M129 201Q92 168 101 210Q101 220 129 206Q160 225 160 199Q158 182 129 201Z',gem,3),
+          p('M130 198Q119 188 119 201Q119 207 130 214Q143 206 142 198Q140 189 130 198Z','#ff94b4',2)),
         preview !== 'suit' && face(hero, hat, base, gem, look.variant === 1,hair,paint('face'),paint('eyes')),
         !portrait && preview !== 'suit' && h('g',null,
           weapon === 1 && p('M91 225 80 244Q17 235 6 172Q39 215 91 225Z', snow),

@@ -99,7 +99,7 @@
     } catch (_) { /* Audio can be unavailable in a restricted browser. */ }
   };
 
-  VB.WordCard = function WordCard({ word, index, total, points, retry, inputRef, wrong, success, listening, children }) {
+  VB.WordCard = function WordCard({ word, index, total, points, retry, inputRef, wrong, success, listening, pet, children }) {
     const panel = React.useRef(null);
     React.useEffect(() => {
       if (!wrong && !success) return;
@@ -118,6 +118,7 @@
       onClick: e => { if (!e.target.closest('button,input')) inputRef.current?.focus(); } },
       h('div', { className: 'vb-card-head' },
         h('span', null, retry ? 'Cơ hội cuối · '+(index+1)+'/'+total : 'Từ ' + (index + 1) + '/' + total + ' · ' + points + ' điểm'),
+        h(VB.Pet,{id:pet}),
         !listening && h('button', { type: 'button', 'aria-label': 'Nghe phát âm',
           onClick: () => { VB.speakEnglish(word.en); inputRef.current?.focus(); } },
           h(VB.Icon, { name: 'volume2', size: 22 }))),

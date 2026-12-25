@@ -207,7 +207,7 @@
             h('div',{className:'keep-portal'})),
           h('div',{className:'keep-wall','aria-hidden':true}),
           h('div',{className:'keep-tower','aria-hidden':true}),
-          h('div',{className:'keep-hero'+(impact?.hit?' cast':'')},h(VB.Chibi,{look,pose:impact?.hit?'attack':''})),
+          h('div',{className:'keep-hero'+(impact?.hit?' cast':'')},h(VB.Chibi,{look,pose:impact?.hit?'attack':''}),h(VB.Pet,{id:look.pet,cheer:impact?.hit})),
           h('div',{className:'keep-lanes'},lanes.map(row)),
           warning&&h('div',{role:'alert',className:'keep-warning'},'Boss '+beasts.king[1]+' sắp xuất hiện!'),
           impact&&h(React.Fragment,null,

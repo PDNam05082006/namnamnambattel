@@ -32,18 +32,19 @@
         h('div', { style: { width: value + '%' } })));
   }
 
-  function Fighter({ look, enemy, attack, hit, lost, winner, amount }) {
+  function Fighter({ look, local, petLevel, enemy, attack, hit, lost, winner, amount }) {
     const pose = lost ? 'lost' : winner ? 'victory' : attack ? 'attack' : hit ? 'hit' : '';
     return h('div', { className: enemy ? 'duel-enemy' : 'duel-hero' },
       look ? h(VB.Chibi, { look, pose, flip: enemy }) : h('img', { src: './src/art/' + (enemy ? 'ember' : 'sprout') + '.svg',
         alt: '', draggable: false, className: pose }),
+      look&&h(VB.Pet,{id:look.pet,count:local?undefined:VB.petMilestones[petLevel-1]??0,cheer:attack||winner}),
       hit && !lost && !winner && h('b', null, '−' + amount));
   }
 
   VB.BattleStage = function BattleStage({ left, right, winner, finished, children }) {
     function fighter(side, player, opponent) {
       return h(Fighter, {
-        look: player.look, enemy: side === 'guest', winner: finished && winner === side,
+        look: player.look, petLevel:player.petLevel, local:player.local, enemy: side === 'guest', winner: finished && winner === side,
         lost: finished && winner && winner !== side, attack: !!player.attack,
         hit: !!opponent.attack, amount: opponent.attack,
       });
@@ -134,7 +135,7 @@
           settings.timeLimitSec ? 'Còn ' : '', VB.formatClock(time))),
       h(VB.BattleStage, {
           finished, winner: tied ? null : won ? 'host' : 'guest',
-          left: { look: me.look, name: me.name || 'Bạn', hp: mine, attack: correct && turn.damage },
+          left: { local:true, look: me.look, name: me.name || 'Bạn', hp: mine, attack: correct && turn.damage },
           right: { name: 'Quỷ Lửa', hp: theirs, attack: !correct && turn?.damage },
         },
           h('span', null, 'Câu ', h('b', null, (index + 1) + '/' + words.length)),

@@ -2,8 +2,8 @@
   const { useState, useRef, useEffect } = React;
   const h = VB.h;
   const key = 'vb_wardrobe_v1';
-  const categories = { hero: 'Nhân vật', suit: 'Trang phục', hat: 'Phụ kiện', weapon: 'Vũ khí', effect: 'Hiệu ứng' };
-  const icons = { hero:'user', suit:'shirt', hat:'crown', weapon:'swords', effect:'sparkles' };
+  const categories = { hero: 'Nhân vật', suit: 'Trang phục', hat: 'Phụ kiện', weapon: 'Vũ khí', effect: 'Hiệu ứng', wings:'Cánh', pet:'Pet' };
+  const icons = { hero:'user', suit:'shirt', hat:'crown', weapon:'swords', effect:'sparkles', wings:'wings', pet:'award' };
   const labels = VB.catalog;
   VB.readWardrobe = function () {
     let data;
@@ -11,11 +11,15 @@
     return { look: VB.cleanLook(data?.look) };
   };
 
-  VB.Wardrobe = function Wardrobe({ look, onSave, onClose }) {
+  VB.Wardrobe = function Wardrobe({ look, initialTab='hero', onSave, onClose }) {
     const modal = useRef(null);
     const grid = useRef(null);
     const [draft, setDraft] = useState(look);
-    const [tab, setTab] = useState('hero');
+    const [tab, setTab] = useState(initialTab);
+    const [count]=useState(VB.petCount);
+    const petTab=tab==='pet', actualLevel=VB.petLevel(count);
+    const [preview,setPreview]=useState(actualLevel);
+    const threshold=VB.petMilestones[preview-1];
     const [error, setError] = useState('');
     const [attack, setAttack] = useState(0);
     React.useLayoutEffect(()=>{
@@ -48,9 +52,11 @@
       onSave(draft);
       onClose();
     }
-    const name = labels.hero[draft.hero];
+    const heroNames=VB.heroNames(draft.variant);
+    const name = heroNames[draft.hero];
     function cycle(step) {
-      choose('hero',(draft.hero+step+labels.hero.length)%labels.hero.length);
+      const kind=petTab?'pet':'hero';
+      choose(kind,(draft[kind]+step+labels[kind].length)%labels[kind].length);
     }
 
     return h('dialog', { ref: modal, className: 'closet', onCancel: onClose, 'aria-labelledby': 'closet-name' },
@@ -61,16 +67,26 @@
       h('div', { className: 'closet-body' },
         h('section', { className: 'closet-preview vb-tile-dark',style:{'--dye':VB.swatches[draft.color]} },
           h('div',{className:'closet-identity'},
-            h('button',{'aria-label':'Nhân vật trước',onClick:()=>cycle(-1)},h(VB.Icon,{name:'chevronDown'})),
-            h('h2', {'aria-live':'polite'}, name),
-            h('button',{'aria-label':'Nhân vật tiếp theo',onClick:()=>cycle(1)},h(VB.Icon,{name:'chevronDown'}))),
-          h('div', { className: 'closet-stage duel-scene' },
+            h('button',{'aria-label':petTab?'Pet trước':'Nhân vật trước',onClick:()=>cycle(-1)},h(VB.Icon,{name:'chevronDown'})),
+            h('h2', {'aria-live':'polite'}, petTab?labels.pet[draft.pet]:name),
+            h('button',{'aria-label':petTab?'Pet tiếp theo':'Nhân vật tiếp theo',onClick:()=>cycle(1)},h(VB.Icon,{name:'chevronDown'}))),
+          h('div', { className: 'closet-stage duel-scene'+(petTab?' pet-stage':'') },
             h('div',{className:'closet-podium','aria-hidden':true}),
             h('div',{className:'closet-motes','aria-hidden':true},Array.from({length:12},(_,i)=>
               h('i',{key:i,style:{left:(5+i*37%91)+'%',bottom:(9+i*29%73)+'%',animationDelay:-i*.67+'s'}}))),
-            h(VB.Chibi, { key: attack, look: draft, pose: attack ? 'attack' : '' }),
-            attack > 0 && h(VB.Attack,{key:'bolt'+attack,look:draft,preview:true})),
-          h('div', { className: 'closet-preview-controls' },
+            !petTab&&h(VB.Chibi, { key: attack, look: draft, pose: attack ? 'attack' : '' }),
+            h(VB.Pet,{id:draft.pet,count:petTab?threshold:count,cheer:!petTab&&attack>0}),
+            !petTab&&attack > 0 && h(VB.Attack,{key:'bolt'+attack,look:draft,preview:true})),
+          petTab?h('div',{className:'pet-levels'},
+            h('div',{'aria-live':'polite'},
+              h('strong',null,'Cấp '+preview+' · '+VB.petForm(draft.pet,preview)),
+              h('small',null,preview===actualLevel?'Đang sở hữu':preview<actualLevel?'Đã mở khóa':'Xem trước · Mở ở '+threshold+' từ')),
+            h('div',{className:'pet-slider'},
+              h('button',{type:'button','aria-label':'Cấp trước',disabled:preview===1,onClick:()=>setPreview(preview-1)},'−'),
+              h('input',{type:'range',min:1,max:VB.petMilestones.length,value:preview,'aria-label':'Xem trước cấp pet',
+                onChange:e=>setPreview(Number(e.target.value))}),
+              h('button',{type:'button','aria-label':'Cấp sau',disabled:preview===VB.petMilestones.length,onClick:()=>setPreview(preview+1)},'+')))
+          :h('div', { className: 'closet-preview-controls' },
             h('button', { className: 'vb-btn-on-dark', onClick: () => setAttack(a => a + 1) },
               h(VB.Icon, { name: 'swords' }), 'Thử ra đòn'),
             h('button', { className: 'closet-random', onClick: () => {
@@ -87,26 +103,31 @@
             labels.variant.map((title, n) => h('button', {
               key: title, 'aria-pressed': draft.variant === n, onClick: () => choose('variant', n),
             }, title))),
-          h('div', { key: tab, ref:grid, className: tab === 'hero' ? 'closet-items' : 'closet-items closet-gear', role: 'group', 'aria-label': categories[tab] },
-            labels[tab].map((title, n) => {
+          h('div', { key: tab, ref:grid, className: ['hero','pet'].includes(tab) ? 'closet-items' : 'closet-items closet-gear', role: 'group', 'aria-label': categories[tab] },
+            (tab==='hero'?heroNames:labels[tab]).map((title, n) => {
               const id = tab + ':' + n;
               const selected = draft[tab] === n;
               return h('button', { key: id, 'aria-pressed': selected, onClick: () => choose(tab, n) },
-                tab === 'effect' ? h(VB.Spell,{effect:n})
+                tab === 'wings' ? h(VB.WingIcon,{id:n}) : tab === 'pet' ? h(VB.Pet,{id:n,count}) : tab === 'effect' ? h(VB.Spell,{effect:n})
                   : h(VB.Chibi, { look: { ...draft, [tab]: n }, preview: tab, portrait: tab === 'hero' || tab === 'hat' }),
                 h('span', null, title),
                 selected && h(VB.Icon, { name: 'checkCircle', className: 'closet-check' }));
             })),
-          h('div', { className: 'closet-colors', role: 'group', 'aria-label': 'Màu trang phục' },
+          tab==='pet' ? h('div',{className:'pet-guide'},
+            h(VB.PetProgress,{id:draft.pet,count}),
+            h('p',null,h('strong',null,VB.petSkill(draft.pet)),' · Pet ra chiêu cùng bạn, không tăng sát thương.'),
+            h('button',{className:'vb-btn-on-dark pet-demo',onClick:()=>{setTab('hero');setAttack(n=>n+1);}},
+              h(VB.Icon,{name:'swords',size:16}),'Thử đánh cùng pet'))
+          : h('div', { className: 'closet-colors', role: 'group', 'aria-label': 'Màu trang phục' },
             h('strong', null, 'Màu trang phục',h('small',null,labels.color[draft.color])),
             VB.swatches.map((color,n) => h('button', { key: color, title: labels.color[n],
               'aria-label': labels.color[n], 'aria-pressed': draft.color === n, onClick: () => choose('color', n) },
               h('i', { style: { backgroundColor: color } },draft.color===n&&h(VB.Icon,{name:'check',size:18}))))))),
       h('div', { className: 'closet-foot' },
-        h('button', { className: 'closet-reset', onClick: () => { setDraft(look); setError('');setAttack(0); } },
+        h('button', { className: 'closet-reset', onClick: () => { setDraft(look); setError('');setAttack(0);setPreview(actualLevel); } },
           h(VB.Icon, { name: 'rotateCcw' }), 'Đặt lại'),
         h('p', { role: 'status', className:error?'closet-error':'' }, error || [name, labels.variant[draft.variant], labels.suit[draft.suit], labels.hat[draft.hat],
-          labels.weapon[draft.weapon], labels.effect[draft.effect]].join(' · ')),
+          labels.weapon[draft.weapon], labels.effect[draft.effect],draft.wings?labels.wings[draft.wings]:'Không cánh',labels.pet[draft.pet]].join(' · ')),
         h('button', { className: 'vb-btn-primary', onClick: equip },
           h(VB.Icon, { name: 'check' }), 'Lưu nhân vật')));
   };

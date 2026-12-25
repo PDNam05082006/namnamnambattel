@@ -19,7 +19,8 @@
     return h('img',{className,src:'./src/art/'+name+'.svg',alt:'',draggable:false});
   }
 
-  function Landing({ look, best, onChoose, onDemo, onBank }) {
+  function Landing({ look, openPets, best, onChoose, onDemo, onBank }) {
+    const [petCount]=useState(VB.petCount);
     const rooms = [
       ['host', 'keep', 'mode-swords', 'Tạo phòng', 'Mời bạn bằng mã hoặc QR', 'Tạo mới'],
       ['guest', 'portal', 'mode-brain', 'Vào phòng', 'Nhập mã để chơi cùng bạn', 'Nhập mã'],
@@ -30,24 +31,31 @@
     ];
 
     return h('section', { className: 'vb-home', 'aria-labelledby': 'home-title' },
+      h(VB.PlayerProfile,{look,best,count:petCount}),
       h('div', { className: 'duel-launch' },
         h('h1', { id: 'home-title' }, 'Chọn chế độ chơi'),
         h('button', { type: 'button', className: 'vb-btn-secondary', onClick: onDemo },
           h(VB.Icon, { name: 'swords', size: 21 }), 'Chơi thử đấu trường')),
-      h(VB.WordBank,{home:true,choose:onBank}),
+      h('div',{className:'home-tools'},
+        h(VB.WordBank,{home:true,choose:onBank}),
+        h(VB.PetProgress,{id:look.pet,count:petCount,onOpen:openPets})),
       h('div', { className: 'vb-modes' },
         h('section', { className: 'vb-tile-enter vb-solo' },
           h('div', { className:'home-scene', 'aria-hidden':true },
             h('div', { className: 'vb-keys' },
               ...['A', 'B', 'C'].map(letter => h('span', { key: letter }, letter))),
             h(VB.Chibi, {look}),
-            scenery('sprout','home-friend'), lights(0)),
+            h(VB.Pet,{id:look.pet,count:petCount}), lights(0)),
           h('div', {className:'home-caption'},
             h('h2', null, 'Tự luyện'),
             h('p', null, 'Chơi một mình, tự lưu kỷ lục'),
-            h('button', {
-              type: 'button', className: 'home-action', onClick: () => onChoose('solo'),
-            }, h(VB.Icon, { name: 'play', size: 16 }), 'Bắt đầu'))
+            h('div', {className:'solo-actions'},
+              h('button', {
+                type: 'button', className: 'home-action', onClick: () => onChoose('solo'),
+              }, h(VB.Icon, { name: 'play', size: 16 }), 'Bắt đầu'),
+              h('button', {
+                type:'button', className:'home-action solo-listen', onClick:()=>onChoose('solo','listening'),
+              }, h(VB.Icon,{name:'volume2',size:18}), 'Nghe và gõ')))
         ),
         rooms.map(([mode, building, friend, title, hint, action],index) =>
           h('button', {
@@ -79,7 +87,7 @@
   }
 
   VB.HomeSetup = function HomeSetup({
-    look,
+    look, openPets,
     initialRoomCode,
     onStartSolo,
     onCreateRoom,
@@ -278,7 +286,7 @@
 
     if (view === 'landing') {
       return h(Landing, {
-        look,
+        look, openPets,
         best: overallBest,
         onBank:(items,meta)=>{
           if(items)handleWordsLoaded(items,meta);
@@ -289,7 +297,8 @@
           fileMeta: { fileName: 'Bộ từ mẫu', isSample: true },
           settings: { mode: 'arena', wordLimit: 10, shuffle: true },
         }),
-        onChoose(next) {
+        onChoose(next, selectedMode) {
+          if (selectedMode) setMode(selectedMode);
           setHostError('');
           setView(next);
         },
@@ -321,7 +330,7 @@
             }),
             h('p', { id: 'vb-name-hint' }, 'Để trống nếu bạn muốn dùng tên “Bạn”.'),
             h('div',{className:'home-scene player-preview','aria-hidden':true},
-              h(VB.Chibi,{look}), lights(0))
+              h(VB.Chibi,{look}), h(VB.Pet,{id:look.pet}), lights(0))
           ),
           h('section', { className: 'vb-tile vb-tile-enter vb-deck' },
             h('h2', null, h(VB.Icon, { name: 'bookOpen', size: 22 }), 'Bộ từ vựng'),

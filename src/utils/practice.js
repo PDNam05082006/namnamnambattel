@@ -113,6 +113,30 @@
   VB.writeData = (key,data) => {
     try {localStorage.setItem('vb11_'+key,JSON.stringify(data));return true;} catch {return false;}
   };
+  const milestones=VB.petMilestones=[0,20,50,100,150,250,400,600,800,1000];
+  const levelFor=VB.petLevel=n=>milestones.filter(m=>n>=m).length;
+  function knownWords(){
+    const data=VB.readData('petWords',[]);
+    return new Set(Array.isArray(data)?data:[]);
+  }
+  VB.petCount=()=>knownWords().size;
+  VB.growPet=(words,player)=>{
+    const known=knownWords(), before=known.size;
+    const missed=new Set(player.struggledWordIds), skipped=new Set(player.skippedWordIds);
+    const hinted=new Set(player.hintedWordIds);
+    for(const word of words.slice(0,player.currentIndex||0)){
+      const id=word.id;
+      const error=player.errors?.[id];
+      const hintOnly=hinted.has(id)&&!error&&!player.castle;
+      if(skipped.has(id)||(missed.has(id)&&!error?.corrected&&!hintOnly))continue;
+      const en=word.en.normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase();
+      if(en)known.add(en);
+    }
+    const count=known.size;
+    if(count>before&&!VB.writeData('petWords',[...known]))return {count:before,error:true};
+    return {count,added:count-before,evolved:levelFor(count)>levelFor(before)};
+  };
+
   VB.personalKey = w => w.origin || JSON.stringify([w.deck,w.id,w.en,w.vi,w.example,w.note,w.partOfSpeech]);
   VB.personal = w => VB.readData('meanings',{})[VB.personalKey(w)] || [];
   VB.savePersonal = (w,items) => {

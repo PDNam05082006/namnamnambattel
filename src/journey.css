@@ -1,0 +1,117 @@
+:root {
+  --sky-top:#111e3b; --sky-low:#32568a; --horizon:#6983b1;
+  --orb:#fff6ca; --sky-specks:url('./art/starlight.svg');
+}
+:root[data-sky=morning] {
+  --sky-top:#184665; --sky-low:#49abb9; --horizon:#ffdf9f; --orb:#fff1aa;
+  --sky-specks:none;
+}
+:root[data-sky=afternoon] {
+  --sky-top:#443764; --sky-low:#c3708c; --horizon:#ffba7e; --orb:#ffdc96;
+  --sky-specks:none;
+}
+#root { isolation:isolate; }
+.day-sky {
+  position:fixed; inset:0; pointer-events:none; z-index:-1;
+  background:linear-gradient(#0c1b3122,#0c1b3155 56%,#0c1b31 100%),
+    url('./art/ridges.svg') center bottom / 100% 67% no-repeat,
+    var(--sky-specks),radial-gradient(circle at 93% 19%,#ffdeb43d,transparent 22vw),
+    linear-gradient(var(--sky-top),var(--sky-low) 47%,var(--horizon) 65%);
+}
+[data-sky=night] .day-sky { opacity:.7; }
+.vb-home { padding-top:clamp(16px,3vh,32px); }
+.vb-home h1 { font-size:clamp(22px,3vw,29px); text-shadow:0 2px 4px #131832,0 0 12px #18244f; }
+.vb-home .duel-launch { margin-bottom:14px; }
+.profile-open,.profile-cover {
+  width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px;
+  border-radius:22px; color:var(--text-main); padding:14px 20px;
+  background:linear-gradient(90deg,#10243afc,#10243aea 29%,transparent 77%),
+    url('./art/ridges.svg') center bottom / 100% 98% no-repeat,var(--sky-specks),
+    radial-gradient(circle at 70% 38%,var(--orb) 0 21px,#ffefac45 22px,transparent 66px),
+    linear-gradient(var(--sky-top),var(--sky-low) 46%,var(--horizon) 84%);
+}
+.profile-open { border:1px solid #aacfff62; margin-bottom:18px; box-shadow:0 4px #0e1b33; }
+.profile-open:hover { border-color:var(--gold); }
+.player-id,.profile-link,.profile-heading,.profile-badges>div { display:flex; align-items:center; gap:12px; }
+.player-id { min-width:0; flex:1; }
+.player-avatar {
+  flex:none; width:68px; height:68px; display:grid; place-items:center; border-radius:50%;
+  background:linear-gradient(#5b649b,#222550); border:2px solid var(--gold);
+  box-shadow:0 0 0 4px #fff3ce18; overflow:hidden;
+}
+.player-avatar .chibi { width:94%; height:94%; }
+.player-details { display:grid; text-align:left; min-width:0; gap:3px; flex:1; max-width:315px; }
+.player-details strong { font-size:22px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.player-details>span { font-size:14px; font-weight:700; color:var(--gold); }
+.player-details progress { margin-top:4px; width:100%; height:7px; background:#0b172b; appearance:none; border:none; border-radius:9px; overflow:hidden; }
+.player-details progress::-webkit-progress-bar { background:#0b172b; }
+.player-details progress::-webkit-progress-value { background:var(--mint); border-radius:8px; }
+.player-details progress::-moz-progress-bar { background:var(--mint); }
+.profile-link,.profile-heading button {
+  padding:10px 14px; border:1px solid #fff3c863; border-radius:26px;
+  gap:7px; color:var(--gold); background:#14233aee; font-size:14px; font-weight:700;
+}
+.profile-heading button { display:grid; place-items:center; width:44px; height:44px; padding:0; }
+.profile-dialog {
+  width:min(590px,94vw); max-width:none; max-height:92dvh; padding:20px; margin:auto;
+  background:#14243d; color:var(--text-main); border-radius:24px;
+  border:1px solid #4b6485; overscroll-behavior:contain;
+}
+.profile-dialog::backdrop { background:#060e21bf; backdrop-filter:blur(4px); }
+.profile-heading { justify-content:space-between; margin-bottom:14px; }
+.profile-heading h2 { font-size:22px; font-weight:700; }
+.profile-dialog p { font-size:13px; line-height:1.55; color:var(--text-muted); margin-top:12px; }
+.profile-stats,.profile-badges { display:grid; gap:8px; margin-top:12px; }
+.profile-stats { grid-template-columns:repeat(3,1fr); text-align:center; font-size:12px; }
+.profile-stats>div,.profile-badges>div { background:var(--bg-tile); padding:12px; border-radius:16px; }
+.profile-stats strong { display:block; font-size:23px; color:var(--mint); }
+.profile-dialog h3 { margin-top:20px; font-size:18px; color:var(--gold); font-weight:700; }
+.profile-badges { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.profile-badges>div { border:1px solid var(--line); gap:9px; font-size:14px; }
+.profile-badges span { color:#a4bcd8; flex:none; }
+.profile-badges small { display:block; color:var(--text-muted); margin-top:3px; font-size:12px; }
+.profile-badges [data-earned=true] { background:linear-gradient(110deg,#493456,#273457); border-color:#b99562; }
+.profile-badges [data-earned=true] span { color:var(--gold); }
+.profile-badges [role=img] { margin-left:auto; }
+@media(max-width:550px){
+  .day-sky { background-size:auto,150% 67%,auto,auto,auto; }
+  .profile-dialog { padding:14px; }
+  .profile-open,.profile-cover { padding:12px; gap:6px; border-radius:18px; }
+  .player-avatar { width:52px; height:52px; }
+  .player-details strong { font-size:17px; }
+  .player-details>span { font-size:12px; }
+  .profile-link { font-size:12px; padding:9px; }
+  .profile-link svg:last-child { display:none; }
+  .profile-stats>div { padding:8px 4px; }
+  .profile-badges { grid-template-columns:1fr; }
+  .vb-home .duel-launch { gap:6px; }
+  .vb-home .duel-launch button { font-size:12px; padding:0 10px; }
+  .vb-home .duel-launch h1 { font-size:19px; }
+}
+@media(prefers-reduced-motion:no-preference){
+  main > :is(.vb-home,.vb-setup,.vb-ready,.lobby,.duel,.keep,.results,.vb-arena),
+  .profile-dialog[open],.music-panel[open],.learn-dialog[open],.closet[open] {
+    animation:screen-in .26s ease-out;
+  }
+  @keyframes screen-in { from { opacity:.12; translate:0 7px; } }
+  .profile-open { transition:border-color .2s,translate .2s; }
+  .profile-open:hover { translate:0 -2px; }
+  .deck-celebration {
+    position:fixed; inset:0; pointer-events:none; z-index:60; overflow:hidden;
+    animation:party-end 3.1s linear;
+  }
+  .deck-celebration i {
+    position:absolute; top:-24px; height:14px; width:8px; border-radius:2px;
+    background:var(--gold); animation:party-fall 2.35s ease-in both;
+  }
+  .deck-celebration i:nth-child(3n) { background:var(--mint); }
+  .deck-celebration i:nth-child(3n+1) { background:#ffa8d3; }
+  .deck-celebration i:nth-child(4n) {
+    width:18px; height:18px; background:#fffaba;
+    clip-path:polygon(50% 0,65% 36%,100% 50%,65% 64%,50% 100%,36% 64%,0 50%,36% 36%);
+  }
+
+  @keyframes party-fall { to { transform:translate(var(--drift),110dvh) rotate(var(--spin)); } }
+  @keyframes party-end { 85% {opacity:1} to {opacity:0} }
+}
+@media(prefers-reduced-motion:reduce){ .deck-celebration {display:none;} }

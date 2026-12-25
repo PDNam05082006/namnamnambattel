@@ -6,16 +6,16 @@
   };
 
   VB.AnswerFeedback=function AnswerFeedback({feedback,dismiss}){
-    const {correct,word,retry}=feedback;
+    const {correct,word,retry,listening}=feedback;
     return h('div',{className:'answer-overlay'},
       h('button',{type:'button',className:'answer-notice '+(correct?'right':'wrong'),autoFocus:true,
         onKeyDown:e=>{if(e.repeat)e.preventDefault();},onClick:dismiss},
         h('span',{role:'status'},
           h('strong',null,h(VB.Icon,{name:correct?'checkCircle':'close',size:28}),
             correct?(retry?'Đã sửa đúng!':'Chính xác!'):'Chưa đúng'),
-          !correct&&h('span',null,word.en+' · '+word.vi)),
+          (!correct||listening)&&h('span',null,word.en+' · '+word.vi)),
         !correct&&h('small',null,retry?'Đã hết lượt gõ lại':'Bạn sẽ được gõ lại từ này ở cuối lượt.'),
-        !correct&&h('small',null,'Chạm để tiếp tục')));
+        (!correct||listening)&&h('small',null,'Chạm để tiếp tục')));
   };
 
   function PracticeRound({words,localPlayer:p,settings:s,retry,onFeedback,soundEnabled,onProgress,onFinishAll}){
@@ -27,9 +27,9 @@
     const locked=React.useRef(false), composing=React.useRef(false), input=React.useRef(null);
     const points=[20,10,5][hints]??2;
     const reference=translation?(VB.translationAnswers(w)[0]||w.vi):w.en;
-    function play(rate){
+    function play(speed=1){
       setSpeechError(false);
-      if(!VB.speakEnglish(w.en,{rate,onError:()=>setSpeechError(true)}))setSpeechError(true);
+      if(!VB.speakEnglish(w.en,{speed,onError:()=>setSpeechError(true)}))setSpeechError(true);
     }
     React.useEffect(()=>{
       if(!listening)return;
@@ -43,7 +43,7 @@
       const error=!skip&&!correct?{text,answer:grade.answer}:null;
       const stats=retry?VB.commitRetry(p,w,correct):VB.commitAnswer(p,w,grade,{points,skip,hints,error});
       if(soundEnabled&&correct)VB.playCorrect();
-      if(!skip)onFeedback({word:w,correct,retry});
+      if(!skip)onFeedback({word:w,correct,retry,listening});
       if(stats.currentIndex===words.length&&!VB.hasRetry(stats))onFinishAll(stats);
       else onProgress(stats);
     }
@@ -63,13 +63,15 @@
     const placeholder=translation?'Gõ nghĩa tiếng Việt':'Gõ từ tiếng Anh';
     let revealed=0;
     const masked=Array.from(reference).map(ch=>ch===' '||revealed++<hints?ch:'_').join(' ');
-    return h(VB.WordCard,{word:w,index,total:retry?p.retryQueue.length:words.length,retry,points,inputRef:input,listening},
+    return h(VB.WordCard,{word:w,index,total:retry?p.retryQueue.length:words.length,retry,points,inputRef:input,pet:p.look?.pet,listening},
       h('div',{className:'vb-prompt'},
         listening ? h(React.Fragment,null,
           h('div',{className:'listen-controls'},
             h('button',{type:'button',className:'vb-btn-primary',onClick:()=>{play();input.current.focus();}},
               h(VB.Icon,{name:'volume2'}),'Nghe lại'),
-            action('Nghe chậm',()=>{play(0.65);input.current.focus();})),
+            h('button',{type:'button',className:'vb-btn-secondary listen-slow',
+              onClick:()=>{play(0.6);input.current.focus();}},
+              h(VB.Icon,{name:'volume2',size:20}),'Nghe chậm',h('span',null,'0,6×'))),
           speechError && h('small',{role:'alert'},'Không phát được giọng đọc. Hãy thử Nghe lại hoặc dùng nghĩa bên dưới.'),
           hints>0 && h('h2',{className:'vb-target'},masked))
           : h('h2',{className:'vb-target',lang:memory?'vi':'en'},memory?w.vi:w.en),

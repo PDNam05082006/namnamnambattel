@@ -269,9 +269,16 @@ select:focus-visible {
   border-radius:30px; color:var(--ink); background:var(--mint); font-weight:700;
 }
 .vb-solo .home-action { min-height:44px; background:var(--gold); color:#412a12; }
-.vb-solo .home-action::after { content:''; position:absolute; inset:0; }
-.vb-solo .home-action svg { fill:currentColor; }
-.vb-solo:focus-within { outline:3px solid var(--border-main); outline-offset:3px; }
+.solo-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.solo-actions .home-action:first-child::after { content:''; position:absolute; inset:0; }
+.solo-actions .home-action:first-child svg { fill:currentColor; }
+.vb-solo .solo-listen { position:relative; background:var(--mint); color:var(--ink); }
+@media (min-width:440px) and (max-width:599px) {
+  .vb-solo .home-caption { display:flex; }
+}
+@media (min-width:600px) {
+  .solo-actions { grid-area:1/2/3; align-self:center; }
+}
 .vb-keys {
   position:absolute; width:min(22%,125px); aspect-ratio:1; left:11%; top:21%;
   container-type:inline-size; pointer-events:none;
@@ -635,7 +642,18 @@ main > .vb-ready { max-width: 640px; margin: 8vh auto; }
 @keyframes vb-fade { to { opacity: 0; } }
 .vb-prompt p { font-size: 18px; }
 .listen-controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-.listen-controls button { min-height: 48px; padding-inline: 16px; }
+.listen-controls button {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:48px; padding-inline:16px; border-radius:24px;
+}
+.listen-controls .listen-slow { background:#373459; color:var(--text-main); border-color:#998bce; }
+.listen-slow svg { color:#d4caff; }
+.listen-slow span { background:#dcd5ff; color:#31254b; border-radius:12px; padding:2px 8px; font-size:13px; }
+.listen-controls .listen-slow:hover:not(:disabled) { background:#49446f; }
+.listen-controls .listen-slow:active:not(:disabled) { transform:scale(.97); }
+@media (max-width:440px) {
+  .listen-controls button { width:100%; max-width:280px; }
+}
 .vb-answer {
   display: block;
   width: 100%;

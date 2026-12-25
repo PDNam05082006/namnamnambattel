@@ -153,7 +153,7 @@
 
     function player(side) {
       const label = players[side].name;
-      return { ...battle[side], look: players[side].look, name: role === side && label !== 'Bạn' ? 'Bạn · ' + label : label };
+      return { ...battle[side], local:role===side, petLevel:players[side].petLevel, look: players[side].look, name: role === side && label !== 'Bạn' ? 'Bạn · ' + label : label };
     }
 
     return h('section', { className: 'duel duel-pvp' },

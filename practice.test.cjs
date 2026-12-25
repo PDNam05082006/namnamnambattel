@@ -212,3 +212,23 @@ for(let i=1;i<=9;i++){
   duelState.battle=VB.nextDuelRound(duelState.battle);
 }
 console.log('Arena combo damage OK');
+
+{
+  const deck=['Apple',' apple ','read','learn','speak','go','wait'].map((en,id)=>({en,id}));
+  const p={currentIndex:6,skippedWordIds:[2],struggledWordIds:[2,3,4,5],hintedWordIds:[3,4],
+    errors:{4:{corrected:false},5:{corrected:true}}};
+  assert.equal(VB.growPet(deck,p).added,3);
+  assert.equal(VB.growPet(deck,p).added,0);
+  const thresholds=[0,20,50,100,150,250,400,600,800,1000];
+  assert.deepEqual(VB.petMilestones,thresholds);
+  assert.equal(VB.petLevel(0),1);
+  assert.equal(VB.petLevel(2000),10);
+  for(const n of thresholds.slice(1)){
+    assert.equal(VB.petLevel(n-1),thresholds.indexOf(n));
+    assert.equal(VB.petLevel(n),thresholds.indexOf(n)+1);
+    VB.writeData('petWords',Array.from({length:n-1},(_,i)=>String(i)));
+    assert.ok(VB.growPet(deck,p).evolved);
+    assert.equal(VB.petCount(),n+2);
+  }
+  console.log('Pet progress and evolution OK');
+}

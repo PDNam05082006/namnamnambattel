@@ -3,6 +3,7 @@
   const h = VB.h;
 
   const PATHS = {
+    wings:['M12 18Q2 19 2 5L10 10 12 18 14 10 22 5Q22 19 12 18Z','M3 11L8 14M21 11L16 14'],
     castle: ['M3 21V4h3v3h3V4h2v7h2V4h2v3h3V4h3v17H3Z','M9 21v-4a3 3 0 0 1 6 0v4'],
     qr: ['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4M14 20v1M20 14h1M18 21h3'],
     close: ['M6 6l12 12M18 6 6 18'],

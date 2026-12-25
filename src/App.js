@@ -19,7 +19,8 @@
     const [feedback,setFeedback]=useState(null);
     useEffect(()=>{
       if(!feedback)return;
-      const timer=setTimeout(()=>setFeedback(null),feedback.correct?650:2600);
+      const duration = !feedback.correct ? 2600 : feedback.listening ? 2200 : 650;
+      const timer=setTimeout(()=>setFeedback(null),duration);
       return ()=>clearTimeout(timer);
     },[feedback]);
     const [look, setLook] = useState(() => VB.readWardrobe().look);
@@ -335,6 +336,7 @@
             guest: {
               ...VB.createEmptyPlayer(guestName, true, guestDevice),
               look: VB.cleanLook(payload?.look),
+              petLevel: Number.isInteger(payload?.petLevel) && VB.petMilestones[payload.petLevel-1]!=null ? payload.petLevel : 1,
               clientId: senderId,
               ready: true,
             },
@@ -605,6 +607,7 @@
       });
 
       initState.players.host.look = look;
+      initState.players.host.petLevel = VB.petLevel(VB.petCount());
       setRole('host');
       setSourceWords(loadedWords);
       setRoomState(initState);
@@ -711,7 +714,7 @@
         if (transportRef.current) {
           transportRef.current.send('JOIN_REQUEST', {
             name: guestName,
-            look,
+            petLevel:VB.petLevel(VB.petCount()), look,
             clientId: clientIdRef.current,
             device: VB.detectDeviceType(),
           });
@@ -1036,9 +1039,10 @@
     return h(
       VB.PracticeContext.Provider, { value: handleStartSolo },
       h('div', { className: 'min-h-[100dvh] flex flex-col' },
+      h(VB.DaySky),
       bankError&&h('p',{role:'alert'},'Không lưu được từ đã học. Kiểm tra dung lượng và quyền lưu dữ liệu trên trình duyệt.'),
       wardrobeOpen && !activeRoomId && h(VB.Wardrobe, {
-        look, onSave: setLook, onClose: () => setWardrobeOpen(false),
+        look, initialTab:wardrobeOpen==="pet"?"pet":"hero", onSave: setLook, onClose: () => setWardrobeOpen(false),
       }),
       h(VB.Header, {
         look, openWardrobe: () => setWardrobeOpen(true),
@@ -1063,7 +1067,7 @@
         'main',
         { className: 'flex-1 pb-8 sm:pb-12' },
         screen === 'home' || !roomState
-          ? h(VB.HomeSetup, { look,
+          ? h(VB.HomeSetup, { look, openPets:()=>setWardrobeOpen('pet'),
               initialRoomCode,
               onStartSolo: handleStartSolo,
               onCreateRoom: handleCreateRoom,
@@ -1112,6 +1116,7 @@
               onFinishEarly: handleFinishEarlyIfDisconnected,
             })
           : h(VB.ResultsScreen, {
+              pendingFeedback:!!feedback,
               roomState,
               role,
               onRematch: handleRematch,

@@ -38,7 +38,7 @@
           h('small', null, status || 'Đúng')))));
   }
 
-  VB.ResultsScreen = function ResultsScreen({ roomState, role, onRematch, onLeaveRoom, arenaResult: arena }) {
+  VB.ResultsScreen = function ResultsScreen({ pendingFeedback, roomState, role, onRematch, onLeaveRoom, arenaResult: arena }) {
     const { players, words:sourceWords, settings, battle, isSolo, soloRecordInfo: info, leaver } = roomState;
     const side = role === 'guest' ? 'guest' : 'host';
     const rival = side === 'host' ? 'guest' : 'host';
@@ -57,8 +57,10 @@
       date:Date.now(),name:me.name,fileMeta:roomState.fileMeta,settings,
       words:VB.reviewWords(words,me,me.castle?.bossMissed||arena?.mistakes),pool:roomState.pool||words
     }));
+    const [report,setReport]=React.useState(null);
     const [storageError,setStorageError]=React.useState(false);
     React.useEffect(()=>{
+      setReport(VB.growPet(words,me));
       if(!settings.review)VB.storeProgress(words,Math.min(words.length, me.currentIndex || 0));
       if(entry.words.length||settings.review){
         const old=VB.readData('reviews',[]);
@@ -105,7 +107,9 @@
         castleMatch ? h('p',null,(p.castle?.hp??5)+'/5 máu · '+p.hintsUsed+' gợi ý') : !arena && h('p', null, p.mistakes + ' ký tự cần sửa · ' + p.hintsUsed + ' gợi ý · ' + p.skippedCount + ' lần bỏ qua'));
     }
 
+    const completed = count>0 && count===words.length && !early && !timed && !breach && !leaver;
     return h('section', { className: 'results' },
+      completed && !pendingFeedback && h(VB.Celebration),
       h('section', { className: 'vb-tile-dark vb-tile-enter result-hero' },
         h('div', null,
           h('p', null, icon(won ? 'trophy' : 'award'), VB.modeTitles[settings.mode]),
@@ -123,6 +127,7 @@
           roomState.endReason==='KNOCKOUT'&&h('p',null,'Trận đấu kết thúc khi hết máu. Chưa đủ số từ để xét kỷ lục.'),
           info?.record && h('p', null, 'Kỷ lục cá nhân · ' + info.record.bestScore + ' điểm')),
         h(VB.Chibi, { look: VB.cleanLook(me.look), pose: won ? 'victory' : '' })),
+      report&&h(VB.PetProgress,{id:me.look?.pet,count:report.count,report}),
       h('div', { className: 'result-metrics' },
         arena && metric('swords', pvp ? 'Lượt ra đòn' : 'Câu đúng', (pvp ? battle[side].strikes || 0 : correct) + '/' + count),
         pvp ? metric('target', 'Sát thương', 100 - arena.theirs)

@@ -138,7 +138,9 @@
       const selector='[data-id="'+lane.id+'"] .keep-beast';
       const enemy=field.current.querySelector(selector).getBoundingClientRect();
       const x=enemy.left+enemy.width/2-box.left,y=enemy.top+enemy.height/2-box.top;
-      setImpact({ids,hit,next,points:next.score-me.score,damage:hp-next.castle.hp,until:elapsedMs+430,x,y});
+      const finisher=hit&&lane.boss&&lane.ids.every(i=>next.castle.bossDone.includes(i));
+      setImpact({ids,hit,next,finisher,points:next.score-me.score,damage:hp-next.castle.hp,
+        until:elapsedMs+(finisher&&!settings.timeLimitSec?1050:430),x,y});
       if(hit){
         if(soundEnabled)VB.playCorrect();
         setText('');
@@ -184,7 +186,7 @@
       const [sprite,name]=beasts[kind];
       const column=lane.boss?'1/-1':lane.column+1;
       return h('div',{key:lane.id,className:'keep-lane',style:{gridColumn:column}},
-        h('div',{'data-id':lane.id,className:'keep-unit'+(hit?' hurt':''),
+        h('div',{'data-id':lane.id,className:'keep-unit'+(hit?' hurt':'')+(impact?.finisher?' vanquished':''),
           style:{top:position+'%',transform:'translateY(-'+position+'%)'}},
           h('button',{...hintButton(id),className:'keep-creature','aria-label':name+' · Gợi ý cho '+words[id].vi},
             h('img',{className:'keep-beast '+kind,src:'./src/art/'+sprite+'.svg',width:160,height:140,draggable:false,alt:''})),
@@ -207,9 +209,15 @@
             h('div',{className:'keep-portal'})),
           h('div',{className:'keep-wall','aria-hidden':true}),
           h('div',{className:'keep-tower','aria-hidden':true}),
-          h('div',{className:'keep-hero'+(impact?.hit?' cast':'')},h(VB.Chibi,{look,pose:impact?.hit?'attack':''}),h(VB.Pet,{id:look.pet,cheer:impact?.hit})),
+          h('div',{className:'keep-hero'+(impact?.hit?' cast':'')},h(VB.Chibi,{look,pose:impact?.hit?'attack':''}),h(VB.Pet,{id:look.pet,mood:impact?(impact.hit?'excited':'sad'):warning?'excited':'idle'})),
           h('div',{className:'keep-lanes'},lanes.map(row)),
-          warning&&h('div',{role:'alert',className:'keep-warning'},'Boss '+beasts.king[1]+' sắp xuất hiện!'),
+          warning&&h('div',{role:'alert',className:'boss-entry'},
+            h('div',{className:'boss-seal'},h('img',{src:'./src/art/king.svg',alt:''})),
+            h('strong',null,beasts.king[1]),h('span',null,'Boss sắp xuất hiện!')),
+          impact?.finisher&&h('div',{className:'boss-finish',role:'status'},
+            h('div',{className:'boss-burst',style:{left:impact.x,top:impact.y}},
+              Array.from({length:16},(_,i)=>h('i',{key:i,style:{'--angle':i*22.5+'deg'}}))),
+            h('strong',null,'Đã hạ '+beasts.king[1]+'!')),
           impact&&h(React.Fragment,null,
             impact.hit&&h(VB.Attack,{look,target:impact}),
             h('b',{className:'keep-pop',style:{left:impact.x,top:impact.y}},impact.hit?(impact.points?'+20':'✓'):'−'+impact.damage)))),
@@ -217,6 +225,6 @@
         // Some mobile keyboards keep composition open until Enter. Match the visible value on each input.
         h('input',{...VB.answerProps,ref:input,value:text,'aria-label':'Gõ từ tiếng Anh',
           placeholder:'Gõ từ tiếng Anh',onChange:e=>setText(e.target.value)})),
-      h('p',null,bossHere?'Chạm vào từng nghĩa trên Boss để nhận gợi ý.':'Chạm vào quái để mở thêm một chữ cái.'));
+      h('p',null,warning?'Chuẩn bị gõ từng từ trên Boss.':impact?.finisher?'Bạn đã hoàn thành tất cả từ trên Boss!':bossHere?'Chạm vào từng nghĩa trên Boss để nhận gợi ý.':'Chạm vào quái để mở thêm một chữ cái.'));
   };
 })(window.VB);

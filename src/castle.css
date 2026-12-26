@@ -135,3 +135,36 @@ body:has(.keep) header { display: none; }
 @media(prefers-reduced-motion:reduce){
   .keep-field *, .keep-field.breach { animation:none !important; transition:none; }
 }
+
+.boss-entry,.boss-finish{position:absolute;inset:0;z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff0bf;text-align:center;text-shadow:0 2px 4px #190e34}
+.boss-entry{background:radial-gradient(ellipse,#542888ab,#120928df);gap:5px}
+.boss-entry strong,.boss-finish strong{font-size:clamp(18px,4cqh,34px);line-height:1.25}
+.boss-entry span{font-size:clamp(12px,2cqh,17px);color:#ffaec4;font-weight:bold}
+.boss-seal{position:relative;width:min(35cqh,48cqw,215px);aspect-ratio:1;display:grid;place-items:center}
+.boss-seal img{width:94%;filter:drop-shadow(0 0 15px #ff739e)}
+.boss-seal::before,.boss-seal::after{content:'';position:absolute;inset:2%;border-radius:50%;border:3px dashed #ffb7ec;box-shadow:0 0 18px #ec6eff,inset 0 0 25px #ff5acb}
+.boss-seal::after{inset:-4%;border:2px solid #ffd782}
+.boss-finish strong{max-width:94%;font-size:clamp(15px,5.1cqw,30px);padding:8px 12px;border-radius:18px;background:#261735ed;border:1px solid #ffe28c}
+.keep-field .vanquished .keep-list{visibility:hidden}
+.boss-burst{position:absolute;width:min(20cqh,140px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:-1}
+.boss-burst::before{content:'';position:absolute;inset:0;border-radius:50%;border:4px solid #ffea98;box-shadow:0 0 16px #fff4bb,inset 0 0 18px #ff849e}
+.boss-burst i{position:absolute;left:48%;top:43%;width:5%;height:16%;background:#fff0a0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);transform:rotate(var(--angle)) translateY(-340%)}
+.boss-burst i:nth-child(even){background:#ffa8e3}
+@media(prefers-reduced-motion:no-preference){
+ .boss-entry{animation:boss-arrival 2.5s both}
+ .boss-seal::before{animation:seal-turn 5s linear infinite}
+ .boss-seal img{animation:dragon-rise 2.5s both}
+ .keep-field.boss .keep-lane{animation:king-drop .55s ease-out}
+ .keep-unit.vanquished .keep-beast{animation:king-fall .55s .18s both}
+ .boss-burst::before{animation:burst-ring .65s .15s both}
+ .boss-burst i{animation:burst-gems .72s .16s both}
+ .boss-finish strong{animation:boss-banner .82s .17s both}
+ @keyframes king-drop{from{translate:0 -12%;opacity:0}70%{translate:0 2%}}
+ @keyframes boss-arrival{0%,100%{opacity:0}15%,86%{opacity:1}}
+ @keyframes seal-turn{to{transform:rotate(360deg)}}
+ @keyframes dragon-rise{0%{transform:scale(.25);filter:brightness(0)}40%{transform:scale(1.1)}78%{transform:scale(.96)}to{transform:translateY(-80%) scale(.45)}}
+ @keyframes king-fall{25%{filter:brightness(3);transform:scale(1.15)}to{opacity:0;transform:rotate(18deg) scale(.2)}}
+ @keyframes burst-ring{from{opacity:0;scale:.1}35%{opacity:1}to{scale:2;opacity:0}}
+ @keyframes burst-gems{from{opacity:0;transform:rotate(var(--angle)) translateY(0)}35%{opacity:1}to{opacity:0;transform:rotate(var(--angle)) translateY(-760%)}}
+ @keyframes boss-banner{from{opacity:0;transform:scale(.7)}30%,80%{opacity:1;transform:scale(1)}to{opacity:0;translate:0 -15%}}
+}

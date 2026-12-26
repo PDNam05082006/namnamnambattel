@@ -32,12 +32,12 @@
         h('div', { style: { width: value + '%' } })));
   }
 
-  function Fighter({ look, local, petLevel, enemy, attack, hit, lost, winner, amount }) {
+  function Fighter({ look, local, petLevel, enemy, attack, hit, lost, winner, amount, upset }) {
     const pose = lost ? 'lost' : winner ? 'victory' : attack ? 'attack' : hit ? 'hit' : '';
     return h('div', { className: enemy ? 'duel-enemy' : 'duel-hero' },
       look ? h(VB.Chibi, { look, pose, flip: enemy }) : h('img', { src: './src/art/' + (enemy ? 'ember' : 'sprout') + '.svg',
         alt: '', draggable: false, className: pose }),
-      look&&h(VB.Pet,{id:look.pet,count:local?undefined:VB.petMilestones[petLevel-1]??0,cheer:attack||winner}),
+      look&&h(VB.Pet,{id:look.pet,count:local?undefined:VB.petMilestones[petLevel-1]??0,mood:winner||attack?'excited':lost||hit||upset?'sad':'idle'}),
       hit && !lost && !winner && h('b', null, '−' + amount));
   }
 
@@ -46,7 +46,7 @@
       return h(Fighter, {
         look: player.look, petLevel:player.petLevel, local:player.local, enemy: side === 'guest', winner: finished && winner === side,
         lost: finished && winner && winner !== side, attack: !!player.attack,
-        hit: !!opponent.attack, amount: opponent.attack,
+        hit: !!opponent.attack, amount: opponent.attack, upset:player.upset,
       });
     }
     return h('div', { className: 'duel-stage vb-tile-dark' },

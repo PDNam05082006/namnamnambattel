@@ -10,6 +10,7 @@
     return h('div',{className:'answer-overlay'},
       h('button',{type:'button',className:'answer-notice '+(correct?'right':'wrong'),autoFocus:true,
         onKeyDown:e=>{if(e.repeat)e.preventDefault();},onClick:dismiss},
+        h(VB.Pet,{id:feedback.pet,mood:correct?(feedback.combo?'excited':'happy'):'sad'}),
         h('span',{role:'status'},
           h('strong',null,h(VB.Icon,{name:correct?'checkCircle':'close',size:28}),
             correct?(retry?'Đã sửa đúng!':'Chính xác!'):'Chưa đúng'),
@@ -47,7 +48,7 @@
       if(soundEnabled&&correct)VB.playCorrect();
       const catchInfo=correct&&fishing?VB.landFish(fish):null;
       if(catchInfo)stats.fishCount=(p.fishCount||0)+1;
-      if(!skip)onFeedback({word:w,correct,retry,listening,catchInfo});
+      if(!skip)onFeedback({word:w,correct,retry,listening,catchInfo,pet:p.look?.pet,combo:retry||stats.correctCount%3===0});
       if(stats.currentIndex===words.length&&!VB.hasRetry(stats))onFinishAll(stats);
       else onProgress(stats);
     }

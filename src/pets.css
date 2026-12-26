@@ -123,3 +123,62 @@ button.pet-progress:hover { border-color:var(--gold); }
   }
   @keyframes hero-wing-beat { 50% { transform:scaleX(.93) rotate(4deg); } }
 }
+
+/* Companion reactions and evolution */
+.pet-info,.closet-identity h2{min-width:0;overflow-wrap:anywhere}
+.pet-nickname{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:700;margin-top:10px}
+.pet-nickname input.vb-input{min-width:0;flex:1;min-height:42px;padding:7px 12px;font:inherit;font-size:16px}
+.pet-emotions{display:flex;gap:5px;margin:8px 0}
+.pet-emotions button{flex:1 0 auto;border-radius:12px;background:#172c47;border:1px solid #536f92;color:#dbe8ff;min-height:40px;font-size:13px;padding:0 4px}
+.pet-emotions button[aria-pressed=true]{background:var(--mint);color:#0b2a35;font-weight:700}
+.answer-notice>.pet-art{margin:0 auto 5px;width:clamp(48px,11dvh,88px)}
+.answer-notice{max-height:88dvh;overflow-y:auto}
+.pet-progress.evolving{border-color:#ffdc78;background:radial-gradient(circle at 55px 50%,#9364b4,transparent 125px),linear-gradient(120deg,#41266b,#1b3357)}
+.evolution-stage{position:relative;flex:none;width:clamp(70px,17vw,110px);aspect-ratio:1}
+.evolution-stage .pet-art,.evolution-stage i{position:absolute;inset:0;width:100%;height:100%;animation:none}
+.evolution-stage .pet-art:first-child{opacity:0}
+.evolution-stage i{border-radius:50%;background:repeating-conic-gradient(#ffe692 0 5deg,transparent 6deg 30deg);mask-image:radial-gradient(transparent 48%,black 51%,transparent 70%)}
+@media(prefers-reduced-motion:no-preference){
+  .answer-notice.right>.pet-art,.pet-stage .pet-art[data-mood=excited]{animation:pet-jump .46s ease-out 2}
+  .pet-art[data-mood=sad]{animation:pet-droop .56s both}
+  .pet-tear{animation:tear-fall .85s infinite}
+  .pet-art[data-mood=sleep]{animation:nap 2s ease-in-out infinite}
+  .pet-zzz{animation:snore 2s ease-in-out infinite}
+  .vb-solo .home-scene:not(:has([data-mood=sleep])) .chibi{animation:stroll 6s ease-in-out infinite}
+  .vb-solo .pet-art[data-mood=idle]{animation:follow 6s .28s ease-in-out infinite,pet-float 1.7s ease-in-out infinite}
+  .vb-solo .pet-art[data-motion=run][data-mood=idle]{animation:follow 6s .28s ease-in-out infinite,trot .46s ease-in-out infinite}
+  .vb-solo [data-mood=idle][data-motion=run] .pet-paw{animation:paw .46s ease-in-out infinite alternate}
+  .duel-stage .duel-hero{--stride:40%}
+  .duel-stage .duel-enemy{--stride:-40%}
+  .keep-hero{--stride:-12%}
+  :is(.duel-stage,.keep-hero,.closet-stage) .pet-art[data-mood=excited]{animation:pet-charge .48s ease-out}
+  .evolution-stage .pet-art:first-child{animation:old-form 1s both}
+  .evolution-stage i{animation:pet-nova 1.9s both}
+  .evolution-stage .pet-art:last-child{animation:new-form 1s .85s both}
+  @keyframes pet-droop{40%{transform:translateY(11%) rotate(-12deg)}to{transform:translateY(4%) rotate(-5deg)}}
+  @keyframes tear-fall{to{transform:translateY(12px);opacity:0}}
+  @keyframes nap{50%{transform:translateY(4%) scaleY(.92)}}
+  @keyframes snore{0%{opacity:.2;transform:translateY(8px)}80%{opacity:1}100%{opacity:0;transform:translateY(-5px)}}
+  @keyframes stroll{25%{translate:-12% -2%}70%{translate:9% -1%}}
+  @keyframes follow{25%{translate:-23% 0}70%{translate:17% 0}}
+  @keyframes trot{50%{transform:translateY(-5%) rotate(-4deg)}}
+  @keyframes paw{to{transform:translate(-6px,-5px)}}
+  @keyframes pet-charge{45%{transform:translate(var(--stride,20%),-24%) rotate(-8deg)}}
+  @keyframes old-form{0%{opacity:1}75%{opacity:1;filter:brightness(2);transform:scale(1.1)}to{opacity:0;transform:scale(.3);filter:brightness(5)}}
+  @keyframes pet-nova{from{opacity:0;transform:scale(.45)}50%{opacity:1;transform:rotate(95deg) scale(1.45)}to{transform:rotate(160deg)}}
+  @keyframes new-form{from{opacity:0;transform:scale(.35);filter:brightness(4)}42%{opacity:1;transform:translateY(-12%) scale(1.2)}to{transform:none}}
+}
+
+/* Match result poses */
+.result-hero .chibi{transform-origin:50% 94%}
+.result-hero .chibi.lost{transform:rotate(-10deg) scale(.87);filter:saturate(.5)}
+.chibi.lost .chibi-weapon{transform-origin:211px 220px;transform:rotate(28deg)}
+.result-hero .chibi.victory{filter:drop-shadow(0 0 12px #ffe79485)}
+@media(prefers-reduced-motion:no-preference){
+  .result-hero .chibi.victory,.duel-stage .chibi.victory{animation:hero-salute 1.25s ease-out both}
+  .result-hero .chibi.victory .chibi-weapon{animation:raise-blade .72s ease-out both}
+  .result-hero .chibi.lost,.duel-stage .chibi.lost{animation:hero-sink .95s ease-out both}
+  @keyframes hero-salute{0%,100%{transform:none}13%{transform:scale(1.07,.9)}36%{transform:translateY(-13%) rotate(-6deg)}60%{transform:scale(1.05,.95)}78%{transform:translateY(-5%) rotate(4deg)}}
+  @keyframes raise-blade{0%{transform:rotate(22deg)}65%{transform:rotate(-46deg)}to{transform:rotate(-22deg)}}
+  @keyframes hero-sink{0%{transform:none}25%{transform:translateY(-5%) rotate(7deg)}60%{transform:scale(.89,.76) rotate(-13deg)}to{transform:rotate(-10deg) scale(.87)}}
+}

@@ -52,7 +52,9 @@
       : castleMatch ? VB.castleWinner(players) : VB.determineWinner(players.host, players.guest));
     const early=roomState.endReason==='EARLY_EXIT', timed=roomState.endReason==='TIMEOUT';
     const breach=roomState.endReason==='BREACH';
-    const won = !early && !timed && !breach && outcome.winner === side;
+    const won = !early && (!isSolo || (!timed && !breach)) && outcome.winner === side;
+    const defeated = (breach && isSolo) || (!early && outcome.winner && outcome.winner!=='draw' && outcome.winner!==side);
+    const pose = pendingFeedback?'':defeated?'lost':won?'victory':'';
     const [entry]=React.useState(()=>({
       date:Date.now(),name:me.name,fileMeta:roomState.fileMeta,settings,
       words:VB.reviewWords(words,me,me.castle?.bossMissed||arena?.mistakes),pool:roomState.pool||words
@@ -89,8 +91,8 @@
       : null;
 
     React.useEffect(() => {
-      if (won && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) VB.fireConfetti();
-    }, []);
+      if (!pendingFeedback && won && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) VB.fireConfetti();
+    }, [pendingFeedback]);
 
     function metric(symbol, label, value, best) {
       return h('div', { className: 'vb-tile vb-tile-enter result-metric' },
@@ -109,8 +111,8 @@
 
     const completed = count>0 && count===words.length && !early && !timed && !breach && !leaver;
     return h('section', { className: 'results' },
-      completed && !pendingFeedback && h(VB.Celebration),
-      h('section', { className: 'vb-tile-dark vb-tile-enter result-hero' },
+      completed && !defeated && !pendingFeedback && h(VB.Celebration),
+      h('section', { className: 'vb-tile-dark vb-tile-enter result-hero '+pose },
         h('div', null,
           h('p', null, icon(won ? 'trophy' : 'award'), VB.modeTitles[settings.mode]),
           h('h1', { role: 'status' }, title),
@@ -126,9 +128,9 @@
           storageError&&h('p',{role:'alert'},'Không lưu được lịch sử ôn trên máy này.'),
           roomState.endReason==='KNOCKOUT'&&h('p',null,'Trận đấu kết thúc khi hết máu. Chưa đủ số từ để xét kỷ lục.'),
           info?.record && h('p', null, 'Kỷ lục cá nhân · ' + info.record.bestScore + ' điểm')),
-        h(VB.Chibi, { look: VB.cleanLook(me.look), pose: won ? 'victory' : '' })),
+        h(VB.Chibi, { look: VB.cleanLook(me.look), pose })),
       settings.mode==='fishing'&&h(VB.Aquarium,{caught:me.fishCount||0}),
-      report&&h(VB.PetProgress,{id:me.look?.pet,count:report.count,report}),
+      report&&!pendingFeedback&&h(VB.PetProgress,{id:me.look?.pet,count:report.count,report,defeated}),
       h('div', { className: 'result-metrics' },
         arena && metric('swords', pvp ? 'Lượt ra đòn' : 'Câu đúng', (pvp ? battle[side].strikes || 0 : correct) + '/' + count),
         pvp ? metric('target', 'Sát thương', 100 - arena.theirs)

@@ -60,7 +60,7 @@
     return { ...state, battle: next, players: results };
   };
 
-  function TypingRound({ word, round, match, role, mine, other, resolved, onAnswer, language, skips, onWrong }) {
+  function TypingRound({ word, round, match, role, mine, other, resolved, onAnswer, language, skips, onWrong, onEdit }) {
     const [typed, setTyped] = React.useState('');
     const [sent, setSent] = React.useState(false);
     const [wrong, setWrong] = React.useState(false);
@@ -75,6 +75,7 @@
     function change(value) {
       if (locked.current || resolved) return;
       setTyped(value);
+      if(wrong)onEdit();
       setWrong(false);
       if (!composing.current && VB.matchesDuelAnswer(value, word, language)) {
         locked.current = true;
@@ -140,6 +141,7 @@
     const finished = roomState.status === 'finished';
     const winner = leaver ? (leaver === role ? opponent : role)
       : host.hp === guest.hp ? null : host.hp > guest.hp ? 'host' : 'guest';
+    const [wrongRound,setWrongRound]=React.useState(null);
     const mistakes = React.useRef(new Set());
     const answers=React.useRef({});
     const time = settings.timeLimitSec ? remainingMs : Math.floor(elapsedMs / 1000) * 1000;
@@ -153,7 +155,7 @@
 
     function player(side) {
       const label = players[side].name;
-      return { ...battle[side], local:role===side, petLevel:players[side].petLevel, look: players[side].look, name: role === side && label !== 'Bạn' ? 'Bạn · ' + label : label };
+      return { ...battle[side], upset:role===side&&!resolved&&wrongRound===round, local:role===side, petLevel:players[side].petLevel, look: players[side].look, name: role === side && label !== 'Bạn' ? 'Bạn · ' + label : label };
     }
 
     return h('section', { className: 'duel duel-pvp' },
@@ -168,7 +170,9 @@
       h(TypingRound, { key: round, word: words[round], round, role,
         match: matchSeq, mine, other, resolved, onAnswer,
         language: settings.duelLanguage || 'en', skips: battle.skips || [],
+        onEdit:()=>setWrongRound(null),
         onWrong: (word,text) => {
+          setWrongRound(round);
           mistakes.current.add(word.id);
           answers.current[word.id]={text,answer:VB.grade(word,text,settings.duelLanguage==='vi',true,words).answer};
         } }));

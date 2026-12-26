@@ -90,13 +90,31 @@
             fill:id===4?'#74eaff55':i%2?light:cream,stroke:id===4?'#ceffff':light,strokeWidth:1.5}));
       }));
   }
-  VB.Pet=React.memo(function Pet({id=0,count,cheer=false}){
+  VB.petName=id=>VB.readWardrobe().names[id]||pets[id][0];
+  VB.Pet=React.memo(function Pet({id=0,count,cheer=false,mood=cheer?'happy':'idle',companion=false}){
+    const [asleep,sleep]=React.useState(false);
+    React.useEffect(()=>{
+      if(!companion)return;
+      let timer;
+      function wake(){
+        sleep(false);
+        clearTimeout(timer);
+        timer=setTimeout(()=>sleep(true),15000);
+      }
+      const events=['pointerdown','keydown','scroll'];
+      events.forEach(event=>window.addEventListener(event,wake));
+      wake();
+      return ()=>{clearTimeout(timer);events.forEach(event=>window.removeEventListener(event,wake));};
+    },[companion]);
+    if(asleep)mood='sleep';
+    const excited=mood==='excited',sad=mood==='sad',sleeping=mood==='sleep';
     const [initial]=React.useState(()=>count??VB.petCount());
     const level=VB.petLevel(count??initial);
     const [,base,tint]=pets[id];
     const [,,,color,glow]=forms[id];
     const c=level>=8?color:base,light=level>=8?glow:tint;
     return h('svg',{viewBox:level>=8?'-21 -23 162 162':level>=7?'-5 -6 130 130':'0 0 120 116',
+      'data-mood':mood,'data-motion':level>=3||[2,3,4].includes(id)?'fly':'run',
       'data-level':level,'data-pet':id,style:{'--pet-glow':glow},className:'pet-art'+(cheer?' pet-cheer':''),'aria-hidden':true,
       fill:c,stroke:ink,strokeWidth:3,strokeLinejoin:'round',strokeLinecap:'round'},
       level>=8&&aura(id,level,color,glow),
@@ -104,7 +122,7 @@
       level>=7?wings(level,color,glow):level>=3&&mirror(()=>path('M38 86Q5 92 3 61L20 68 14 52 42 65Z',cream)),
       id===0&&h('g',null,path('M74 97Q86 73 110 62Q116 101 74 97Z',c),path('M97 71L109 65 108 81 102 77 99 81Z',cream,0)),
       h('ellipse',{cx:60,cy:85,rx:25,ry:22,fill:c}),
-      mirror(()=>h('ellipse',{cx:44,cy:103,rx:10,ry:6,fill:cream})),
+      mirror(()=>h('ellipse',{className:'pet-paw',cx:44,cy:103,rx:10,ry:6,fill:cream})),
       mirror(()=>ear(id,c)),
       path('M23 61Q25 28 60 28Q95 28 97 61Q102 90 60 89Q18 90 23 61Z',c),
       path('M27 65Q27 41 60 42T93 65Q96 84 60 85Q24 84 27 65',light,0),
@@ -115,9 +133,15 @@
       level>=6&&trait(id,color,glow),
       level>=5&&path('M60 34L66 41 60 48 54 41Z',level===10?cream:gold,1.5),
       mirror(()=>h('g',null,
-        cheer?path('M36 63Q42 54 48 63','none',4):h('g',{className:'pet-eye'},
+        sleeping?path('M35 62Q42 69 50 62','none',3.6):
+        sad?h('g',null,path('M34 59Q42 61 49 54','none',3),dot(43,65,5,ink),dot(41,63,2,'white'),
+          h('path',{className:'pet-tear',d:'M37 69Q29 80 37 80Q45 80 37 69',fill:'#68caff',stroke:'#3489bf',strokeWidth:1})):
+        excited?path('M43 51L46 58L54 60L48 65L50 73L43 69L36 73L38 65L32 60L40 58Z',gold,2):
+        mood==='happy'?path('M36 63Q42 54 48 63','none',4):h('g',{className:'pet-eye'},
           h('ellipse',{cx:43,cy:62,rx:6,ry:8,fill:ink}),dot(41,59,2.7,'white')),
         h('ellipse',{cx:34,cy:72,rx:6,ry:3,fill:'#ff989a',stroke:'none'}))),
+      sleeping?dot(60,73,3,ink):sad?path('M54 75Q60 68 66 75','none',3):
+      excited?path('M53 69H67Q60 85 53 69Z','#fa7290',2):
       id===3?path('M54 67L60 75 66 67 60 65Z',gold):path('M53 70Q56 76 60 70Q64 76 67 70','none',2.6),
       level>=5?h('g',null,
         path('M29 85L43 81Q60 91 77 81L91 85 82 99 72 96 60 109 48 96 38 99Z',level===10?cream:'#3d3b72',2.5),
@@ -130,17 +154,22 @@
         path('M60 10L70 24 60 34 50 24Z',color,2),dot(59,20,3,cream),
         level===10&&mirror(()=>path('M36 22L26 15 30 23Z',cream,0)))
         :level>=4&&path('M42 30L39 12 52 19 60 5 68 19 81 12 78 30Z',gold),
+      sleeping&&h('g',{className:'pet-zzz',stroke:'#edfaff',strokeWidth:4,fill:'none'},
+        path('M82 30H91L82 40H91M97 11H111L97 25H111','none',4)),
+      excited&&mirror(()=>path('M13 39L16 48L24 51L16 54L13 63L10 54L2 51L10 48Z',gold,1.4)),
       level>=8?magic(id,level,glow):level>=3&&mirror(()=>path('M12 16L15 23 22 26 15 29 12 36 9 29 2 26 9 23Z',gold,1.5)));
   });
 
-  VB.PetProgress=function PetProgress({id=0,count,onOpen,report}){
+  VB.PetProgress=function PetProgress({id=0,count,onOpen,report,nickname,defeated}){
     const level=VB.petLevel(count),next=VB.petMilestones[level];
     const title=report?.error?'Chưa lưu được tiến độ':report?.evolved?'Pet đã tiến hóa!':report?.added?'+'+report.added+' từ mới':'Pet đồng hành';
-    return h(onOpen?'button':'div',{className:'pet-progress',onClick:onOpen,type:onOpen?'button':undefined},
-      h(VB.Pet,{id,count,cheer:!!report?.added}),
+    return h(onOpen?'button':'div',{className:'pet-progress'+(report?.evolved?' evolving':''),onClick:onOpen,type:onOpen?'button':undefined},
+      report?.evolved?h('div',{className:'evolution-stage','aria-hidden':true},
+        h(VB.Pet,{id,count:count-report.added}),h('i'),h(VB.Pet,{id,count,mood:'excited'})):
+        h(VB.Pet,{id,count,mood:defeated?'sad':report?.added?'happy':'idle'}),
       h('span',{className:'pet-info'},
-        h('small',null,title),
-        h('strong',null,VB.catalog.pet[id],h('em',null,'Cấp '+level)),
+        h('small',{role:'status'},title,report?.evolved&&' · '+VB.petForm(id,level)),
+        h('strong',null,nickname===undefined?VB.petName(id):nickname||VB.catalog.pet[id],h('em',null,'Cấp '+level)),
         h('progress',{max:next||count,value:count,'aria-label':'Tiến độ của pet'}),
         h('span',null,next?count+' / '+next+' từ · '+VB.petForm(id,level+1):count+' từ · Cấp tối đa')),
       onOpen&&h('span',{className:'pet-change'},'Đổi pet',h(VB.Icon,{name:'arrowRight',size:16})));

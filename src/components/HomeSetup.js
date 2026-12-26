@@ -46,7 +46,7 @@
             h('div', { className: 'vb-keys' },
               ...['A', 'B', 'C'].map(letter => h('span', { key: letter }, letter))),
             h(VB.Chibi, {look}),
-            h(VB.Pet,{id:look.pet,count:petCount}), lights(0)),
+            h(VB.Pet,{id:look.pet,count:petCount,companion:true}), lights(0)),
           h('div', {className:'home-caption'},
             h('h2', null, 'Tự luyện'),
             h('p', null, 'Chơi một mình, tự lưu kỷ lục'),

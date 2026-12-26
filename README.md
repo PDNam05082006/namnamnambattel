@@ -9,8 +9,9 @@
    - Tự động bỏ qua dòng tiêu đề, cắt khoảng trắng, bỏ qua dòng trống/thiếu dữ liệu.
    - Nút **Dùng bộ từ mẫu (Sample Data)** (15 từ sẵn có) và **Tải file mẫu (`.xlsx`)**.
 2. **Hệ thống phòng đấu đa thiết bị & đa mạng:**
-   - Tạo mã phòng 4–6 ký tự kèm **Link mời** và **Mã QR** để điện thoại quét và vào phòng nhanh.
-   - Đồng bộ đa lớp: **Firebase Realtime Database (tùy chọn Cloud Relay)** cho Wi-Fi ↔ 4G/5G siêu ổn định, **PeerJS (WebRTC) + OpenRelay STUN/TURN (port 443/80)** cho kết nối P2P xuyên NAT, **Local HTTP Relay (`server.py`)** cho mạng LAN/cùng máy và **BroadcastChannel** cho nhiều tab.
+   - Tạo mã phòng 6 ký tự, liên kết mời và mã QR. Chỉ chia sẻ mã với người bạn muốn mời.
+   - Firebase Realtime Database đồng bộ trận đấu qua tài khoản ẩn danh. Khi chơi khác mạng, chờ dòng **Đã kết nối Firebase** trước khi chia sẻ mã. Dữ liệu trận đấu gồm tên hiển thị, bộ từ đã chọn và tiến độ được chuyển qua Firebase.
+   - Cấu hình web nằm trong `src/utils/firebaseRelay.js`. Quyền đọc và ghi trên Firebase nằm trong `database.rules.json`. PeerJS, mạng LAN và các tab cùng máy vẫn có thể kết nối trực tiếp.
    - Tự động kết nối lại (`SYNC_REQUEST`) khi người chơi điện thoại chuyển mạng hoặc mở lại tab, kèm biểu tượng thiết bị (`Máy tính` / `Điện thoại`).
 3. **Ba chế độ chơi:**
    - **Chế độ 1 — Nghe và gõ (`listening`)** dành cho tự luyện. Nghe phát âm rồi nhập từ tiếng Anh. Nghe lại hoặc nghe chậm không bị trừ điểm.

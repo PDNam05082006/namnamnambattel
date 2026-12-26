@@ -1,0 +1,32 @@
+{
+  "rules": {
+    "matches": {
+      "$code": {
+        ".write": "auth != null && data.child('host').val() === auth.uid && !newData.exists()",
+        "host": {
+          ".write": "auth != null && !data.parent().exists() && $code.matches(/^[A-Z2-9]{6}$/) && newData.val() === auth.uid"
+        },
+        "guest": {
+          ".write": "auth != null && data.child('uid').val() === auth.uid && !newData.exists()",
+          "uid": {
+            ".write": "auth != null && !data.exists() && data.parent().parent().child('host').exists() && data.parent().parent().child('host').val() !== auth.uid && newData.val() === auth.uid"
+          },
+          "toHost": {
+            ".read": "auth != null && root.child('matches').child($code).child('host').val() === auth.uid",
+            "$id": {
+              ".write": "auth != null && data.parent().parent().child('uid').exists() && ((newData.exists() && root.child('matches').child($code).child('guest/uid').val() === auth.uid) || (!newData.exists() && root.child('matches').child($code).child('host').val() === auth.uid))",
+              ".validate": "!data.exists() && newData.isString() && newData.val().length <= 1000000"
+            }
+          },
+          "toGuest": {
+            ".read": "auth != null && root.child('matches').child($code).child('guest/uid').val() === auth.uid",
+            "$id": {
+              ".write": "auth != null && data.parent().parent().child('uid').exists() && ((newData.exists() && root.child('matches').child($code).child('host').val() === auth.uid) || (!newData.exists() && root.child('matches').child($code).child('guest/uid').val() === auth.uid))",
+              ".validate": "!data.exists() && newData.isString() && newData.val().length <= 1000000"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -54,7 +54,7 @@
   }
 
   VB.WaitingRoom = function WaitingRoom({
-    roomState,
+    roomState, transportStatus,
     role,
     sourceWordsCount,
     onUpdateSettings,
@@ -151,6 +151,11 @@
           h('strong', { className: 'select-all font-mono-code' }, roomId),
           h(QrCodeSvg, { value: inviteUrl, size: 154 }),
           h('p', { className: 'lobby-hint' }, 'Quét QR hoặc nhập mã để vào phòng'),
+          role==='host' && !guest.connected && h('p',{className:'lobby-hint',role:'status'},
+            transportStatus?.cloudActive ? 'Đã kết nối Firebase. Gửi liên kết hoặc mã QR cho bạn chơi.' :
+            transportStatus?.channels.includes('peer-ready') ? 'Đã đăng ký phòng. Giữ tab này mở khi mời bạn.' :
+            transportStatus?.peerError ? 'Chưa đăng ký được phòng qua Internet. Kiểm tra mạng và tải lại trang.' :
+            'Đang đăng ký phòng qua Internet…'),
           h('div', { className: 'lobby-actions' }, copyButton('code','Sao chép mã','copy'),
             copyButton('link','Sao chép link','link')),
           copiedType === 'error' && h('p', { role: 'alert' }, 'Không sao chép được. Chọn mã phòng rồi sao chép thủ công.')),

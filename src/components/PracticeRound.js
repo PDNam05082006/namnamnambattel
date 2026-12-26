@@ -6,22 +6,24 @@
   };
 
   VB.AnswerFeedback=function AnswerFeedback({feedback,dismiss}){
-    const {correct,word,retry,listening}=feedback;
+    const {correct,word,retry,listening,catchInfo}=feedback;
     return h('div',{className:'answer-overlay'},
       h('button',{type:'button',className:'answer-notice '+(correct?'right':'wrong'),autoFocus:true,
         onKeyDown:e=>{if(e.repeat)e.preventDefault();},onClick:dismiss},
         h('span',{role:'status'},
           h('strong',null,h(VB.Icon,{name:correct?'checkCircle':'close',size:28}),
             correct?(retry?'Đã sửa đúng!':'Chính xác!'):'Chưa đúng'),
-          (!correct||listening)&&h('span',null,word.en+' · '+word.vi)),
+          catchInfo&&h(VB.Catch,{info:catchInfo}),
+          (!correct||listening||catchInfo)&&h('span',null,word.en+' · '+word.vi)),
         !correct&&h('small',null,retry?'Đã hết lượt gõ lại':'Bạn sẽ được gõ lại từ này ở cuối lượt.'),
-        (!correct||listening)&&h('small',null,'Chạm để tiếp tục')));
+        (!correct||listening||catchInfo)&&h('small',null,'Chạm để tiếp tục')));
   };
 
   function PracticeRound({words,localPlayer:p,settings:s,retry,onFeedback,soundEnabled,onProgress,onFinishAll}){
     const index=retry?(p.retryIndex||0):p.currentIndex;
     const w=words[retry?p.retryQueue[index]:index];
-    const listening=s.mode==='listening', memory=s.mode==='memory_spelling', translation=!listening&&!memory;
+    const listening=s.mode==='listening', fishing=s.mode==='fishing', memory=fishing||s.mode==='memory_spelling', translation=!listening&&!memory;
+    const [fish]=React.useState(()=>fishing?VB.hookFish():null);
     const [text,setText]=React.useState(''), [hints,setHints]=React.useState(0);
     const [message,setMessage]=React.useState(''), [speechError,setSpeechError]=React.useState(false);
     const locked=React.useRef(false), composing=React.useRef(false), input=React.useRef(null);
@@ -43,7 +45,9 @@
       const error=!skip&&!correct?{text,answer:grade.answer}:null;
       const stats=retry?VB.commitRetry(p,w,correct):VB.commitAnswer(p,w,grade,{points,skip,hints,error});
       if(soundEnabled&&correct)VB.playCorrect();
-      if(!skip)onFeedback({word:w,correct,retry,listening});
+      const catchInfo=correct&&fishing?VB.landFish(fish):null;
+      if(catchInfo)stats.fishCount=(p.fishCount||0)+1;
+      if(!skip)onFeedback({word:w,correct,retry,listening,catchInfo});
       if(stats.currentIndex===words.length&&!VB.hasRetry(stats))onFinishAll(stats);
       else onProgress(stats);
     }
@@ -63,7 +67,8 @@
     const placeholder=translation?'Gõ nghĩa tiếng Việt':'Gõ từ tiếng Anh';
     let revealed=0;
     const masked=Array.from(reference).map(ch=>ch===' '||revealed++<hints?ch:'_').join(' ');
-    return h(VB.WordCard,{word:w,index,total:retry?p.retryQueue.length:words.length,retry,points,inputRef:input,pet:p.look?.pet,listening},
+    return h(VB.WordCard,{word:w,index,total:retry?p.retryQueue.length:words.length,retry,points,inputRef:input,pet:p.look?.pet,listening,fishing},
+      fishing&&h(VB.Pond,{look:p.look,fish,count:p.fishCount||0}),
       h('div',{className:'vb-prompt'},
         listening ? h(React.Fragment,null,
           h('div',{className:'listen-controls'},
@@ -90,7 +95,7 @@
         h('div',{className:'vb-commands'},
           action('Gợi ý',()=>{setHints(n=>n+1);input.current.focus();},hints>=reference.replace(/\s/g,'').length-1),
           action('Bỏ qua',()=>finish({d:0},true)),
-          h('button',{type:'submit',className:'vb-btn-primary'},'Kiểm tra'))),
+          h('button',{type:'submit',className:'vb-btn-primary'},fishing?'Kéo cần':'Kiểm tra'))),
       translation&&h('small',null,s.strictVietnameseAccents?'Nhập đúng dấu tiếng Việt':'Có thể gõ không dấu'));
   }
   VB.PracticeRound=React.memo(PracticeRound,(a,b)=>a.localPlayer===b.localPlayer&&a.settings===b.settings&&a.words===b.words&&a.soundEnabled===b.soundEnabled);

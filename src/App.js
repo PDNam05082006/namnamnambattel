@@ -19,7 +19,7 @@
     const [feedback,setFeedback]=useState(null);
     useEffect(()=>{
       if(!feedback)return;
-      const duration = !feedback.correct ? 2600 : feedback.listening ? 2200 : 650;
+      const duration = !feedback.correct ? 2600 : feedback.listening || feedback.catchInfo ? 2200 : 650;
       const timer=setTimeout(()=>setFeedback(null),duration);
       return ()=>clearTimeout(timer);
     },[feedback]);
@@ -743,18 +743,25 @@
         },
       });
 
-      setTimeout(sendJoin, 80);
-      joinRetryIntervalRef.current = setInterval(sendJoin, 1000);
+      const joining = transportRef.current;
+      let attempts = 0;
+      setTimeout(() => {
+        if (joining === transportRef.current && !roomStateRef.current) sendJoin();
+      }, 80);
+      joinRetryIntervalRef.current = setInterval(() => {
+        if (++attempts === 10) joining.retryGuestPeer();
+        else if (attempts % 2 === 0) joining.connectGuestPeer();
+        sendJoin();
+      }, 1000);
 
       joinTimeoutRef.current = setTimeout(() => {
-        if (!roomStateRef.current) {
+        if (joining === transportRef.current && !roomStateRef.current) {
+          const status = joining.getStatus();
           teardownTransport();
           setJoiningState('idle');
-          setJoinError(
-            `Không tìm thấy phòng "${roomId}" hoặc kết nối bị chặn giữa hai mạng. Kiểm tra lại mã phòng hoặc thử cấu hình Firebase Cloud!`
-          );
+          setJoinError(VB.joinFailure(roomId, status));
         }
-      }, 9000);
+      }, 22000);
     }
 
     function handleLeaveRoom() {
@@ -983,6 +990,7 @@
                 ...VB.resetPlayerMatchStats(prev.players.host),
                 duel: null,
                 castle: null,
+                fishCount: 0,
                 ready: true,
               },
               guest: null,
@@ -1083,6 +1091,7 @@
             )
           : roomState.status === 'waiting'
           ? h(VB.WaitingRoom, {
+              transportStatus,
               roomState,
               role,
               sourceWordsCount: sourceWords.length,

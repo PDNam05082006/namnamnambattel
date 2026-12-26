@@ -1,0 +1,45 @@
+.vb-choices [data-mode=fishing]{--scene:url('./art/lake.svg');--base:#164964;grid-column:1/-1}
+[data-mode=fishing] .mode-stage{aspect-ratio:3}
+.lake{position:relative;aspect-ratio:5/2;background:url('./art/lake.svg') center/100% 100%;overflow:hidden;border-radius:16px}
+.lake .chibi{position:absolute;bottom:29%;left:11%;height:57%;width:28%}
+.lake .chibi-weapon{display:none}
+.lake .pet-art{position:absolute;bottom:29%;left:3%;width:11%;height:auto}
+.lake-rod{position:absolute;inset:0;width:100%;height:100%}
+.lake-label,.lake-count{position:absolute;top:4%;background:#102445dc;color:#fff3bd;border-radius:20px;padding:3px 9px;font-size:clamp(11px,2.8vw,15px);z-index:1}
+.lake-label{left:2%}.lake-count{right:2%}
+.lake-shadow{position:absolute;top:75%;left:61%;opacity:.65;filter:brightness(.32)}
+.lake-fish{display:block;width:100%;height:auto}
+.lake+.vb-prompt{padding:8px 0 12px}
+.lake+.vb-prompt .vb-target{line-height:1.25;font-family:inherit;font-size:clamp(21px,5vw,34px);overflow-wrap:anywhere}
+.lake-catch .lake-fish{margin:auto;width:110px;filter:drop-shadow(0 4px 8px #7effdc66)}
+.aquarium{grid-column:1/-1;min-width:0;text-align:left}
+.aquarium summary{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:700;padding:10px 12px;border-radius:16px;background:#133653;color:#b1fbe8}
+.aquarium summary .lake-fish{width:42px}
+.aquarium summary svg:last-child{margin-left:auto}
+.aquarium p{font-size:14px;line-height:1.55;margin:8px 0}
+.fish-tank{height:218px;position:relative;overflow:hidden;display:grid;place-items:center;color:white;border-radius:18px;margin:10px 0;background:radial-gradient(ellipse at 5% 105%,#197877 0 14%,transparent 15%),radial-gradient(ellipse at 99% 105%,#16536c 0 19%,transparent 20%),repeating-linear-gradient(118deg,#ffffff0c 0 30px,transparent 35px 95px),linear-gradient(#53deda,#127f9f 35%,#122956)}
+.fish-tank>div{position:absolute;width:46%;height:32%}
+.fish-tank .lake-fish{position:absolute;width:min(48%,90px);height:100%}
+.aquarium:has(details[open]){margin-bottom:14px}
+.fish-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(110px,44%),1fr));gap:6px}
+.fish-grid button{display:grid;justify-items:center;padding:6px 2px;border-radius:14px;border:2px solid transparent;background:#172c47;color:white;font-size:13px}
+.fish-grid button[aria-pressed=true]{border-color:#68e3c2;background:#15505b}
+.fish-grid button:disabled{opacity:.65}
+.fish-grid .lake-fish{width:68px}
+.fish-grid button:has(b):disabled .lake-fish{filter:grayscale(.8)}
+.fish-grid small{color:#ffdf97}
+@media(prefers-reduced-motion:no-preference){
+ .lake-float{animation:bite .8s ease-in-out infinite alternate}
+ .lake-shadow{animation:drift 2s ease-in-out infinite alternate}
+ .fish-tank .lake-fish{animation:lake-swim 9s ease-in-out infinite;animation-delay:inherit}
+ @keyframes lake-swim{
+   0%,100%{left:0;transform:scaleX(1)}
+   48%{left:100%;transform:translateX(-100%)}
+   51%{left:100%;transform:translateX(-100%) scaleX(-1)}
+   97%{left:0;transform:scaleX(-1)}
+ }
+ .lake-catch .lake-fish{animation:hook .42s ease-out}
+ @keyframes bite{to{transform:translateY(7px)}}
+ @keyframes drift{to{transform:translate(65%,-6%)}}
+ @keyframes hook{from{transform:translateY(35px) scale(.45) rotate(-30deg)}}
+}

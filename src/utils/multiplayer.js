@@ -152,6 +152,17 @@
     };
   };
 
+  VB.joinFailure = (roomId, status) => {
+    if (global.navigator?.onLine === false) return 'Máy đang ngoại tuyến. Hãy kiểm tra kết nối mạng.';
+    if (status.peerConnected) return 'Đã kết nối nhưng chưa nhận được dữ liệu phòng. Nhờ chủ phòng mở lại tab NamBattle rồi thử lại.';
+    if (status.cloudError) return 'Không kết nối được Firebase. Kiểm tra địa chỉ và quyền truy cập của cả hai máy.';
+    if (status.peerError === 'missing') return 'Không tải được PeerJS. Mở trang trong Chrome hoặc Safari rồi tải lại.';
+    if (status.peerError === 'peer-unavailable') return 'Chưa tìm thấy phòng '+roomId+'. Nhờ chủ phòng kiểm tra mã và chờ báo đã đăng ký phòng trước khi mời lại.';
+    if (['network','socket-error','socket-closed','disconnected','server-error'].includes(status.peerError))
+      return 'Mất kết nối với máy chủ ghép phòng. Kiểm tra mạng và tải lại trang trên cả hai máy.';
+    return 'Phòng '+roomId+' chưa phản hồi. Giữ cả hai tab mở. Nếu hai mạng chặn kết nối trực tiếp, hãy thử cùng Wi-Fi hoặc dùng chung Firebase đã cấu hình.';
+  };
+
   async function checkLocalRelayAvailable() {
     if (!global.location || !global.location.protocol.startsWith('http')) {
       return false;
@@ -203,6 +214,9 @@
     const storageKey = `vb-msg-${cleanRoomId}`;
     let peer = null;
     let peerConns = [];
+    let peerError = '';
+    let pending = null;
+    let cloudError = false;
     let eventSource = null;
     let pollTimer = null;
     let pollSince = 0;
@@ -219,7 +233,7 @@
           channels: Array.from(activeChannels),
           peerConnected: peerConns.some((c) => c && c.open),
           relayActive,
-          cloudActive: fbActive,
+          cloudActive: fbActive, peerError, cloudError,
           ...(extra || {}),
         });
       }
@@ -361,6 +375,7 @@
         };
 
         fbEventSource.addEventListener('open', () => {
+          cloudError = false;
           fbActive = true;
           activeChannels.add('cloud-firebase');
           notifyStatus();
@@ -376,6 +391,7 @@
           } catch (_) {}
         });
         fbEventSource.onerror = () => {
+          cloudError = true;
           fbActive = false;
           activeChannels.delete('cloud-firebase');
           notifyStatus();
@@ -452,44 +468,57 @@
     // --- Layer 4: PeerJS WebRTC with STUN + OpenRelay TURN ---
     function setupPeerConnection(conn) {
       if (!conn || destroyed) return;
+      if (role === 'guest') pending = conn;
       peerConns.push(conn);
 
       conn.on('open', () => {
         if (destroyed) return;
+        if (role === 'guest' && conn !== pending) { conn.close(); return; }
+        pending = null;
+        peerError = '';
         activeChannels.add('peerjs');
         notifyStatus({ justConnectedPeer: role === 'guest' });
       });
 
       conn.on('data', (data) => handleIncoming(data));
 
-      conn.on('close', () => {
-        peerConns = peerConns.filter((c) => c !== conn);
-        if (!peerConns.some((c) => c && c.open)) {
-          activeChannels.delete('peerjs');
-        }
+      function remove() {
+        if (pending === conn) pending = null;
+        peerConns = peerConns.filter(c => c !== conn);
+        if (!peerConns.some(c => c.open)) activeChannels.delete('peerjs');
         notifyStatus();
-      });
-
-      conn.on('error', () => {
-        peerConns = peerConns.filter((c) => c !== conn);
-        notifyStatus();
-      });
+      }
+      conn.on('close', remove);
+      conn.on('error', remove);
     }
 
     function connectGuestPeer() {
-      if (!peer || peer.destroyed || destroyed || role !== 'guest') return;
-      if (peerConns.some((c) => c && c.open)) return;
+      if (destroyed || role !== 'guest' || !peer?.open || peer.destroyed ||
+          peer.disconnected || pending || peerConns.some(c => c.open)) return;
       try {
-        const conn = peer.connect(PEER_PREFIX + cleanRoomId, {
-          reliable: true,
-          serialization: 'json',
-        });
-        setupPeerConnection(conn);
-      } catch (_) {}
+        setupPeerConnection(peer.connect(PEER_PREFIX + cleanRoomId, {
+          reliable: true, serialization: 'binary',
+        }));
+      } catch (_) {
+        peerError = 'connection';
+        notifyStatus();
+      }
+    }
+
+    // Repeating JOIN_REQUEST alone cannot reopen a failed data channel.
+    function retryGuestPeer() {
+      if (destroyed || peerConns.some(c => c.open)) return;
+      if (pending) {
+        const stale = pending;
+        pending = null;
+        try { stale.close(); } catch (_) {}
+        peerConns = peerConns.filter(c => c !== stale);
+      }
+      connectGuestPeer();
     }
 
     function initPeerJS() {
-      if (typeof global.Peer !== 'function') return;
+      if (typeof global.Peer !== 'function') { peerError = 'missing'; return; }
       try {
         const peerConfig = {
           debug: 0,
@@ -509,7 +538,7 @@
                 credential: 'openrelayproject',
               },
               {
-                urls: 'turns:openrelay.metered.ca:443',
+                urls: ['turn:openrelay.metered.ca:443?transport=tcp', 'turns:openrelay.metered.ca:443?transport=tcp'],
                 username: 'openrelayproject',
                 credential: 'openrelayproject',
               },
@@ -521,11 +550,15 @@
           peer = new global.Peer(PEER_PREFIX + cleanRoomId, peerConfig);
           peer.on('open', () => {
             if (destroyed) return;
+            peerError = '';
             activeChannels.add('peer-ready');
             notifyStatus();
           });
           peer.on('connection', (conn) => setupPeerConnection(conn));
           peer.on('disconnected', () => {
+            activeChannels.delete('peer-ready');
+            peerError = 'disconnected';
+            notifyStatus();
             if (!destroyed && peer && !peer.destroyed) {
               try {
                 peer.reconnect();
@@ -534,6 +567,8 @@
           });
           peer.on('error', (err) => {
             if (destroyed) return;
+            peerError = err?.type || 'connection';
+            notifyStatus();
             if (err && err.type === 'unavailable-id' && typeof onPeerIdCollision === 'function') {
               onPeerIdCollision();
             }
@@ -545,17 +580,28 @@
             connectGuestPeer();
           });
           peer.on('disconnected', () => {
+            activeChannels.delete('peer-ready');
+            peerError = 'disconnected';
+            notifyStatus();
             if (!destroyed && peer && !peer.destroyed) {
               try {
                 peer.reconnect();
               } catch (_) {}
             }
           });
-          peer.on('error', () => {
+          peer.on('error', err => {
+            if (destroyed) return;
+            peerError = err?.type || 'connection';
+            if (peerError === 'peer-unavailable' && pending) {
+              const stale = pending;
+              pending = null;
+              try { stale.close(); } catch (_) {}
+              peerConns = peerConns.filter(c => c !== stale);
+            }
             notifyStatus();
           });
         }
-      } catch (_) {}
+      } catch (_) { peerError = "connection"; }
     }
 
     // Mobile resilience: reconnect & re-sync on network switch or screen wake
@@ -648,11 +694,12 @@
     return {
       send,
       destroy,
+      connectGuestPeer, retryGuestPeer,
       getStatus: () => ({
         channels: Array.from(activeChannels),
         peerConnected: peerConns.some((c) => c && c.open),
         relayActive,
-        cloudActive: fbActive,
+        cloudActive: fbActive, peerError, cloudError,
       }),
     };
   };

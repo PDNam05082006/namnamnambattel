@@ -7,7 +7,7 @@
     return h('img',{className:'vb-mode-art',src:'./src/art/mode-'+icon+'.svg',alt:'',draggable:false});
   }
 
-  const companions = { listening:'ocean', memory_spelling:'sprout', en_to_vi_meaning:'plum', arena:'ember', castle:'king' };
+  const companions = { fishing:'ocean', listening:'ocean', memory_spelling:'sprout', en_to_vi_meaning:'plum', arena:'ember', castle:'king' };
 
   function lights(index) {
     return h('span',{className:'mode-lights'},Array.from({length:8},(_,n)=>
@@ -39,6 +39,7 @@
       h('div',{className:'home-tools'},
         h(VB.WordBank,{home:true,choose:onBank}),
         h(VB.PetProgress,{id:look.pet,count:petCount,onOpen:openPets})),
+      h(VB.Aquarium,{home:true}),
       h('div', { className: 'vb-modes' },
         h('section', { className: 'vb-tile-enter vb-solo' },
           h('div', { className:'home-scene', 'aria-hidden':true },
@@ -272,6 +273,7 @@
       isSoloTab ? 'Chọn đúng nghĩa để đánh quái' : 'Gõ đúng trước để đánh đối thủ']);
 
     modes.push(['castle','castle',VB.modeTitles.castle,'Gõ từ tiếng Anh để đánh quái và hạ Boss']);
+    if(isSoloTab)modes.push(['fishing','fish',VB.modeTitles.fishing,'Gõ tiếng Anh để kéo cá lên và sưu tầm cá hiếm']);
     const [mode,modeIcon,modeTitle] = modes.find(([id])=>id===preferredMode) || modes.find(([id])=>id==='arena');
 
     function closeModes(panel) {
@@ -364,6 +366,7 @@
               )
             ))),
           !isSoloTab && mode === 'arena' && h(VB.DuelDirection, { value: duelLanguage, onChange: setDuelLanguage }),
+          mode === 'fishing' && h(VB.Aquarium),
           mode === 'castle' && h('p', {className:'castle-rules'},
             'Gõ đúng từ tiếng Anh để tự động tấn công. ',
             'Quái xuất hiện ngẫu nhiên, tối đa 2 con cùng lúc. Từ dài có thêm thời gian để gõ. Chạm vào quái để mở gợi ý. Quái chạm thành làm mất 1 máu. Boss có thể hỏi lại từ đã gặp hoặc đưa ra từ mới. Mỗi từ đúng được 20 điểm, chỉ tính một lần trong ván.', !isSoloTab && ' '+VB.castleRules),

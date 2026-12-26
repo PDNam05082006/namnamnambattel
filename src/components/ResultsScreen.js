@@ -127,6 +127,7 @@
           roomState.endReason==='KNOCKOUT'&&h('p',null,'Trận đấu kết thúc khi hết máu. Chưa đủ số từ để xét kỷ lục.'),
           info?.record && h('p', null, 'Kỷ lục cá nhân · ' + info.record.bestScore + ' điểm')),
         h(VB.Chibi, { look: VB.cleanLook(me.look), pose: won ? 'victory' : '' })),
+      settings.mode==='fishing'&&h(VB.Aquarium,{caught:me.fishCount||0}),
       report&&h(VB.PetProgress,{id:me.look?.pet,count:report.count,report}),
       h('div', { className: 'result-metrics' },
         arena && metric('swords', pvp ? 'Lượt ra đòn' : 'Câu đúng', (pvp ? battle[side].strikes || 0 : correct) + '/' + count),

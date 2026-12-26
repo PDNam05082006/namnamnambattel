@@ -19,6 +19,7 @@
   };
 
   VB.getSavedFirebaseUrl = function getSavedFirebaseUrl() {
+    if (VB.firebaseConfig) return '';
     try {
       const params = new URLSearchParams(global.location.search || '');
       const fromUrl = params.get('fb');
@@ -51,10 +52,11 @@
   };
 
   VB.generateRoomId = function generateRoomId(length) {
-    const len = length || 4;
+    const len = length || 6;
+    const bytes = global.crypto?.getRandomValues?.(new Uint8Array(len));
     let out = '';
     for (let i = 0; i < len; i++) {
-      out += ROOM_CHARS[Math.floor(Math.random() * ROOM_CHARS.length)];
+      out += ROOM_CHARS[bytes ? bytes[i] % ROOM_CHARS.length : Math.floor(Math.random() * ROOM_CHARS.length)];
     }
     return out;
   };
@@ -155,7 +157,9 @@
   VB.joinFailure = (roomId, status) => {
     if (global.navigator?.onLine === false) return 'Máy đang ngoại tuyến. Hãy kiểm tra kết nối mạng.';
     if (status.peerConnected) return 'Đã kết nối nhưng chưa nhận được dữ liệu phòng. Nhờ chủ phòng mở lại tab NamBattle rồi thử lại.';
-    if (status.cloudError) return 'Không kết nối được Firebase. Kiểm tra địa chỉ và quyền truy cập của cả hai máy.';
+    if (status.cloudError) return 'Kết nối Firebase bị gián đoạn. Hãy tải lại trang trên cả hai máy và tạo phòng mới.';
+    if (status.cloudActive) return 'Đã kết nối Firebase nhưng chủ phòng chưa phản hồi. Hãy nhờ chủ phòng mở lại tab NamBattle.';
+    if (VB.firebaseConfig && roomId.length === 6 && !status.cloudError) return 'Chưa vào được phòng '+roomId+'. Kiểm tra mã 6 ký tự, phòng còn chỗ và chủ phòng đã kết nối Firebase.';
     if (status.peerError === 'missing') return 'Không tải được PeerJS. Mở trang trong Chrome hoặc Safari rồi tải lại.';
     if (status.peerError === 'peer-unavailable') return 'Chưa tìm thấy phòng '+roomId+'. Nhờ chủ phòng kiểm tra mã và chờ báo đã đăng ký phòng trước khi mời lại.';
     if (['network','socket-error','socket-closed','disconnected','server-error'].includes(status.peerError))
@@ -186,7 +190,7 @@
 
   /**
    * Cross-network multi-transport sync engine:
-   *  1) Firebase Realtime Database REST + SSE (optional cloud config for guaranteed Wi-Fi <-> 4G/5G)
+   *  1) Firebase Realtime Database with anonymous auth for six-character rooms
    *  2) PeerJS (WebRTC DataChannel) with Google STUN + Metered OpenRelay STUN/TURN/TURNS (80/443)
    *  3) Local Python HTTP Relay (SSE + REST) for same-PC / LAN browsers
    *  4) BroadcastChannel + localStorage fallback for same-browser tabs
@@ -202,7 +206,9 @@
     onReconnectNeeded,
   }) {
     const cleanRoomId = String(roomId || '').trim().toUpperCase();
-    const fbBase = (firebaseUrl || VB.getSavedFirebaseUrl() || '').replace(/\/+$/, '');
+    const managed = VB.firebaseConfig && /^[A-Z2-9]{6}$/.test(cleanRoomId);
+    let relay;
+    const fbBase = managed ? '' : (firebaseUrl || VB.getSavedFirebaseUrl() || '').replace(/\/+$/, '');
     let destroyed = false;
     let seq = 0;
 
@@ -315,6 +321,7 @@
         }).catch(() => {});
       }
 
+      relay?.send(envelope);
       // 5. Firebase RTDB Cloud Relay
       if (fbBase) {
         const box = role === 'host' ? 'toGuest' : 'toHost';
@@ -637,7 +644,16 @@
       }
     }, 4500);
 
-    initFirebaseRelay();
+    if (managed) {
+      relay = VB.firebaseRelay(VB.firebaseConfig, cleanRoomId, role, handleIncoming, ok => {
+        fbActive = ok;
+        cloudError = !ok;
+        if (ok) activeChannels.add('cloud-firebase');
+        else activeChannels.delete('cloud-firebase');
+        notifyStatus();
+        if (ok && role === 'guest') onReconnectNeeded?.();
+      });
+    } else initFirebaseRelay();
     initRelay();
     initPeerJS();
     notifyStatus();
@@ -645,6 +661,7 @@
     function destroy() {
       if (destroyed) return;
       destroyed = true;
+      relay?.destroy();
       global.removeEventListener('storage', onStorageEvent);
       global.removeEventListener('online', handleNetworkOrWake);
       if (global.document) {

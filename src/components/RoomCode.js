@@ -124,7 +124,7 @@
     return h('div', { className: 'join-code' },
       h('fieldset', null,
         h('legend', null, 'Mã phòng'),
-        h('p', { id: 'room-help' }, 'Nhập 4–6 ký tự. Để trống các ô còn thừa.'),
+        h('p', { id: 'room-help' }, 'Nhập mã 6 ký tự hoặc quét mã QR của chủ phòng.'),
         h('div', { className: 'join-cells' }, Array.from({ length: 6 }, (_, i) =>
           h('input', {
             key: i, ref: el => cells.current[i] = el, id: i ? 'room-code-' + i : 'room-code-input',

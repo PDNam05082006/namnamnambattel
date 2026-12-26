@@ -240,7 +240,7 @@
         return;
       }
       if (!/^[A-Z0-9]{4,6}$/.test(cleanCode)) {
-        setLocalJoinErr('Nhập 4–6 chữ cái hoặc chữ số như X9K2.');
+        setLocalJoinErr('Nhập mã phòng như X9K2AB.');
         return;
       }
       setLocalJoinErr('');
@@ -406,6 +406,7 @@
             onChange: e => { setGuestName(e.target.value); setLocalJoinErr(''); } })),
         h(VB.RoomCode, { value: roomCode, onChange: code => { setRoomCode(code); setLocalJoinErr(''); },
           onRelay: url => {
+            if(VB.firebaseConfig)return;
             if (/^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(firebaseio\.com|firebasedatabase\.app)\/?$/i.test(url)) {
               if (url.replace(/\/$/, '') === VB.getSavedFirebaseUrl()) return;
               connection.current.open = true;
@@ -417,7 +418,7 @@
         h('button', { type: 'submit', className: 'vb-btn-primary', disabled: joiningState === 'connecting' },
           joiningState === 'connecting' ? 'Đang kết nối…' : 'Vào phòng', h(VB.Icon, { name: 'arrowRight' }))),
 
-      !isSoloTab && h('details', { ref: connection, className: 'vb-tile vb-connection' },
+      !isSoloTab && !VB.firebaseConfig && h('details', { ref: connection, className: 'vb-tile vb-connection' },
         h('summary', null, h(VB.Icon, { name: firebaseUrl ? 'cloud' : 'wifi' }),
           firebaseUrl ? 'Kết nối qua Firebase' : 'Kết nối trực tiếp', h(VB.Icon, { name: 'chevronDown' })),
         h('form', { onSubmit: handleSaveFirebase },

@@ -597,7 +597,7 @@
 
     function handleCreateRoom({ hostName, sourceWords: loadedWords, settings }) {
       teardownTransport();
-      const roomId = VB.generateRoomId(4);
+      const roomId = VB.generateRoomId(6);
       const initState = VB.createInitialRoomState({
         roomId,
         hostName,
@@ -624,7 +624,7 @@
           onPeerIdCollision: () => {
             const current = roomStateRef.current;
             if (current && !current.players.guest.connected) {
-              const freshId = VB.generateRoomId(5);
+              const freshId = VB.generateRoomId(6);
               setRoomState((prev) => (prev ? { ...prev, roomId: freshId } : prev));
               setupHostTransport(freshId);
             }

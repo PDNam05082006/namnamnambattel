@@ -29,7 +29,7 @@
     const [message,setMessage]=React.useState(''), [speechError,setSpeechError]=React.useState(false);
     const locked=React.useRef(false), composing=React.useRef(false), input=React.useRef(null);
     const points=[20,10,5][hints]??2;
-    const reference=translation?(VB.translationAnswers(w)[0]||w.vi):w.en;
+    const reference=translation?(VB.translationAnswers(w)[0]||w.vi):VB.englishHint(w.en);
     function play(speed=1){
       setSpeechError(false);
       if(!VB.speakEnglish(w.en,{speed,onError:()=>setSpeechError(true)}))setSpeechError(true);

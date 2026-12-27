@@ -198,6 +198,23 @@ assert.deepEqual(VB.castleWordOrder(list,fresh.castle.order),[list[2],list[1],li
 console.log('Castle pacing, targeting, review and boss OK');
 require('./src/components/Duel.js');
 require('./src/components/TypingDuel.js');
+const optionalWord={en:'accessible ( to )',vi:'có thể tiếp cận'};
+for(const input of ['accessible','accessible to','ACCESSIBLE(TO)','accessibleto',' accessible ( to ) ','accessible  to']){
+  assert.equal(VB.grade(optionalWord,input,false).d,0,input);
+  assert.ok(VB.matchesDuelAnswer(input,optionalWord,'en'),input);
+}
+for(const input of ['','( )','to','accessibl','accessible t','accessible for']){
+  assert.ok(VB.grade(optionalWord,input,false).d>0,input);
+  assert.equal(VB.matchesDuelAnswer(input,optionalWord,'en'),false,input);
+}
+assert.equal(VB.englishHint(optionalWord.en),'accessible');
+assert.equal(optionalWord.en,'accessible ( to )');
+assert.ok(VB.matchesEnglish('look (it) up (again)','lookupagain'));
+assert.ok(VB.matchesEnglish('look (it) up (again)','look it up'));
+assert.ok(!VB.matchesEnglish('look (it) up (again)','look it'));
+assert.ok(VB.matchesEnglish('take off','takeoff'));
+assert.ok(!VB.matchesEnglish('take off','take'));
+console.log('Optional English groups and spacing OK');
 assert.deepEqual(VB.duelStrike(2,true),{combo:3,hits:1,points:20});
 assert.deepEqual(VB.duelStrike(5,false),{combo:0,hits:0,points:0});
 let duelState={battle:VB.nextDuelRound(),words:Array.from({length:20},(_,id)=>({id})),

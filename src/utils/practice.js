@@ -87,8 +87,36 @@
     }
     return {d,L:Math.max(a.length,b.length),parts:parts.reverse(),answer};
   };
+  const optionalEnglish = /(\([^()]*\))/g;
+  const compactEnglish = text => norm(text).replace(/[\s()]/g,'');
+  VB.englishHint = answer => answer.replace(optionalEnglish,'').trim().replace(/\s+/g,' ')
+    || answer.replace(/[()]/g,'').trim();
+  VB.matchesEnglish = (answer,text) => {
+    const guess=compactEnglish(text);
+    if(!guess) return false;
+    if(compactEnglish(answer)===guess) return true;
+    if(!answer.includes('(')) return false;
+    // Track reachable positions without expanding every combination of optional groups.
+    let positions=new Set([0]);
+    for(const part of answer.split(optionalEnglish)){
+      const token=compactEnglish(part);
+      if(!token) continue;
+      const next=part.startsWith('(')&&part.endsWith(')')?new Set(positions):new Set();
+      for(const pos of positions) if(guess.startsWith(token,pos)) next.add(pos+token.length);
+      if(!next.size) return false;
+      positions=next;
+    }
+    return positions.has(guess.length);
+  };
   VB.grade = (word, text, translation, strict, words) => {
-    if(!translation) return VB.align(word.en,text);
+    if(!translation){
+      if(VB.matchesEnglish(word.en,text)) return VB.align(word.en,word.en);
+      const short=VB.englishHint(word.en);
+      const grade=VB.align(short,text);
+      if(short===word.en) return grade;
+      const full=VB.align(word.en.replace(/[()]/g,''),text);
+      return full.d<grade.d?full:grade;
+    }
     const guess=vi(text), fold=VB.stripViDiacritics;
     const list=VB.translationAnswers(word);
     const plain=!strict && fold(guess)===guess;

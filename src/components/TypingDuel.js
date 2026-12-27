@@ -17,7 +17,7 @@
     if (!text.trim()) return false;
     return language === 'vi'
       ? VB.checkVietnameseAnswer(text, word, true).matched
-      : VB.normalizeViStrict(text) === VB.normalizeViStrict(word.en);
+      : VB.matchesEnglish(word.en,text);
   };
 
   function ready(fighter) {

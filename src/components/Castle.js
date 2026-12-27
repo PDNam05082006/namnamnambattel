@@ -89,7 +89,8 @@
     const completed=bossHere?bossDone:order;
     const live=lanes.flatMap(l=>l.ids).filter(i=>!completed.includes(i));
     const guess=VB.normalizeViStrict(text);
-    const target=!guess?undefined:live.find(i=>VB.normalizeViStrict(words[i].en)===guess);
+    const target=!guess?undefined:live.find(i=>VB.normalizeViStrict(words[i].en)===guess)
+      ?? live.find(i=>VB.matchesEnglish(words[i].en,guess));
     const progress=lane=>Math.max(0,Math.min(1,(age-lane.at)/lane.limit));
     const expired=lanes.find(l=>progress(l)>=1);
     const look=VB.cleanLook(me.look);
@@ -123,7 +124,7 @@
       if(paused||!live.includes(i))return;
       input.current?.focus({preventScroll:true});
       const key=bossHere?'boss-'+i:i;
-      const shown=VB.castleHint(words[i].en,hints[key]);
+      const shown=VB.castleHint(VB.englishHint(words[i].en),hints[key]);
       if(!shown.length||shown===hints[key])return;
       setHints({...hints,[key]:shown});
       onProgress({hintsUsed:(me.hintsUsed||0)+1,hintedWordIds:[...new Set([...(me.hintedWordIds||[]),words[i].id])]});
@@ -173,7 +174,7 @@
     function label(i){
       const done=completed.includes(i);
       const shown=hints[bossHere?'boss-'+i:i];
-      const mask=shown&&!done && Array.from(words[i].en).map((ch,k)=>
+      const mask=shown&&!done && Array.from(VB.englishHint(words[i].en)).map((ch,k)=>
         shown.includes(k)||!(/[\p{L}\p{N}]/u.test(ch))?ch:'_').join('');
       return h('button',{...hintButton(i),key:i,className:'keep-label'+(done?' struck':'')},
         words[i].vi,mask&&h('span',{className:'keep-hint','aria-live':'polite'},mask));

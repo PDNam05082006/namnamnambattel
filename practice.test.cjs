@@ -215,6 +215,19 @@ assert.ok(!VB.matchesEnglish('look (it) up (again)','look it'));
 assert.ok(VB.matchesEnglish('take off','takeoff'));
 assert.ok(!VB.matchesEnglish('take off','take'));
 console.log('Optional English groups and spacing OK');
+const heard={id:9,en:'reuse',vi:'tái sử dụng, dùng lại'};
+for(const [en,vi,strict,ok] of [
+  ['Reuse','dùng lại',true,true],['reuse','tai su dung',false,true],
+  ['reuse','tai su dung',true,false],['reuse','khác',false,false],
+  ['resue','dùng lại',true,false],['wrong','sai',false,false]
+]){
+  const grade=VB.gradeListening(heard,en,vi,strict,[heard]);
+  assert.equal(grade.d===0,ok);
+  const result=VB.commitAnswer({currentIndex:0,score:0,mistakes:0,hintsUsed:0,skippedCount:0},heard,grade,{points:20,hints:0});
+  assert.equal(result.score,ok?20:0);
+  assert.deepEqual(result.retryQueue,ok?[]:[0]);
+}
+console.log('Bilingual listening OK');
 assert.deepEqual(VB.duelStrike(2,true),{combo:3,hits:1,points:20});
 assert.deepEqual(VB.duelStrike(5,false),{combo:0,hits:0,points:0});
 let duelState={battle:VB.nextDuelRound(),words:Array.from({length:20},(_,id)=>({id})),

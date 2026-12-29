@@ -28,3 +28,10 @@ python server.py --port 8765
 ```
 
 Hoặc nháy đúp [start.bat](file:///C:/Users/Admin/.gemini/antigravity/scratch/vocab-battle/start.bat) rồi mở `http://localhost:8765`.
+
+
+## Học ngoại tuyến
+
+Mở trang qua HTTPS hoặc http://localhost:8765 trên máy chạy server. Đợi dòng “Sẵn sàng học ngoại tuyến” rồi mở lại bằng cùng địa chỉ, trình duyệt và hồ sơ. Bấm dòng trạng thái để cài ứng dụng, tải lại hoặc xuất và nhập bản sao kho từ cùng tiến độ NamGrammar. Tệp sao lưu không chứa nhạc, cài đặt hay toàn bộ lịch sử trận.
+
+Sau khi thay đổi mã web, thư viện hoặc tài nguyên, chạy `python build_offline.py` trước khi thử bản cập nhật hoặc phát hành. Đưa cả `offline-files.js` và các tệp mà nó liệt kê vào bản phát hành. Trình duyệt nhận phiên bản mới khi mở trang có mạng. Chọn “Cập nhật ngay” trong mục ngoại tuyến hoặc đóng hết các tab và mở lại.

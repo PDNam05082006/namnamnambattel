@@ -1,0 +1,19 @@
+offline-tools{display:block;margin:0 auto 18px;max-width:560px;color:#e2ebff;font:500 13px/1.5 "Be Vietnam Pro",sans-serif}
+offline-tools details{border-radius:18px;background:#132542;border:1px solid #425477;overflow:hidden}
+offline-tools summary{display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;min-height:44px;padding:7px 12px;list-style:none}
+offline-tools summary::-webkit-details-marker{display:none}
+offline-tools .net{white-space:nowrap;background:#2c4061;border-radius:18px;padding:4px 10px}
+offline-tools .available{color:#ffdc95}
+offline-tools[data-state="ready"] .available{color:#94f2d7}
+offline-tools .arrow{font-size:19px;line-height:1}
+offline-tools details[open] .arrow{transform:rotate(180deg)}
+.offline-body{padding:0 16px 14px}
+.offline-body p{font-size:13px;color:#c5d2eb;margin:9px 0}
+.offline-body p:empty{display:none}
+.offline-actions{display:flex;flex-wrap:wrap;gap:8px}
+.offline-actions button{background:#304869;color:white;border-radius:14px;min-height:44px;padding:8px 12px;font-weight:700;cursor:pointer}
+.offline-actions .save-offline{background:#97efd7;color:#133540}
+.offline-actions button:disabled{opacity:.6;cursor:default}
+.offline-actions button[hidden]{display:none}
+.vb-room:disabled{opacity:.6}
+@media(max-width:440px){offline-tools summary{gap:7px;font-size:12px;padding-inline:6px}}

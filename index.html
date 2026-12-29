@@ -5,16 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NamBattle — Luyện và thi đấu từ vựng</title>
 
-  <!-- Google Fonts: Be Vietnam Pro (500, 700) & JetBrains Mono (500, 700) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap"
-    rel="stylesheet"
-  />
-
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/192.png">
+  <meta name="theme-color" content="#101e34">
+  <link rel="stylesheet" href="/vendor/fonts.css">
+  <link rel="stylesheet" href="/offline.css">
+  <script defer src="/offline.js"></script>
   <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/vendor/tailwind.js"></script>
   <script>
     if (window.tailwind) {
       tailwind.config = {
@@ -41,13 +39,15 @@
   <link rel="stylesheet" href="./src/journey.css" />
 
   <!-- Core Libraries (React 18, SheetJS, PeerJS, Canvas Confetti) -->
-  <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js" crossorigin></script>
-  <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin></script>
-  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" crossorigin></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" crossorigin></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" crossorigin></script>
+  <script src="/vendor/react.production.min.js"></script>
+  <script src="/vendor/react-dom.production.min.js"></script>
+  <script src="/vendor/xlsx.full.min.js"></script>
+  <script src="/vendor/peerjs.min.js"></script>
+  <script src="/vendor/confetti.browser.min.js"></script>
+  <script src="/vendor/qrcode.min.js"></script>
   <link rel="stylesheet" href="./src/fishing.css" />
+  <link rel="stylesheet" href="./src/world.css" />
+  <link rel="stylesheet" href="./grammar/tabs.css" />
 </head>
 <body class="min-h-[100dvh] vb-page-bg">
   <div id="root">
@@ -76,12 +76,13 @@
   <script src="./src/components/Music.js"></script>
   <script src="./src/components/Header.js"></script>
   <script src="./src/components/ExcelUploader.js"></script>
-  <script async src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" crossorigin></script>
+  <script async src="/vendor/jsQR.js"></script>
   <script src="./src/components/RoomCode.js"></script>
   <script src="./src/components/HomeSetup.js"></script>
   <script src="./src/components/WaitingRoom.js"></script>
   <script src="./src/components/LiveRaceBar.js"></script>
   <script src="./src/components/Fishing.js"></script>
+  <script src="./src/components/World.js"></script>
   <script src="./src/components/Duel.js"></script>
   <script src="./src/components/TypingDuel.js"></script>
   <script src="./src/components/Castle.js"></script>

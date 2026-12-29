@@ -1,0 +1,11 @@
+.subject-tabs {
+  display:flex; width:min(100%,360px); margin:0 auto 20px; padding:5px;
+  border:1px solid #827ac65c; background:#100e2b99; border-radius:30px;
+}
+.subject-tabs a {
+  flex:1; text-align:center; text-decoration:none; color:#d9d7fa;
+  padding:11px 0; border-radius:24px; font:bold 15px/22px "Be Vietnam Pro",sans-serif;
+}
+.subject-tabs a:hover { background:#ffffff14 }
+.subject-tabs a[aria-current] { background:#89ebd8; color:#113340 }
+.subject-tabs a:last-child[aria-current] { background:#c8b3ff; color:#23154d }

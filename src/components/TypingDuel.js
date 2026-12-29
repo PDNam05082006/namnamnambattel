@@ -163,7 +163,7 @@
         h('h1', null, h(VB.Icon, { name: 'swords', size: 26 }), 'Đấu trường từ vựng'),
         h('span', { role: 'timer' }, h(VB.Icon, { name: 'clock' }),
           settings.timeLimitSec ? 'Còn ' : '', VB.formatClock(time))),
-      h(VB.BattleStage, { left: player('host'), right: player('guest'), winner, finished },
+      h(VB.BattleStage, { world:roomState.world, left: player('host'), right: player('guest'), winner, finished },
         h('span', null, 'Combo ', h('b', null, '×' + host.combo)),
         h('span', null, 'Từ ', h('b', null, (round + 1) + '/' + words.length)),
         h('span', null, 'Combo ', h('b', null, '×' + guest.combo))),

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 260">
+  <defs>
+    <g id="gem" stroke-linejoin="round">
+      <path fill="#4277ce" stroke="#202349" stroke-width="4" d="M0-78L18-51L13-7L0 0L-15-6L-18-51Z"/>
+      <path fill="#7cf4ff" d="M0-75L-16-51L-13-8L0-3L-5-46L16-51Z"/>
+      <path fill="#efffff" d="M0-74L-15-51L-5-46Z"/>
+    </g>
+  </defs>
+  <path fill="#201c4b" d="M0 0H55L24 58L78 117L61 161L28 215L55 260H0Z"/>
+  <use href="#gem" transform="translate(7 85) rotate(33)"/>
+  <use href="#gem" transform="translate(39 156) rotate(-19) scale(1.25)"/>
+  <use href="#gem" transform="translate(53 160) rotate(25)"/>
+  <use href="#gem" transform="translate(65 169) rotate(51) scale(.55)"/>
+  <use href="#gem" transform="translate(12 232) rotate(15) scale(.75)"/>
+  <path fill="#fcffbd" d="M68 31l4 11 9 3-9 3-4 11-3-11-9-3 9-3zM49 186l3 8 7 2-7 2-3 8-3-8-7-2 7-2z"/>
+</svg>

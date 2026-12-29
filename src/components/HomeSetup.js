@@ -21,6 +21,16 @@
 
   function Landing({ look, openPets, best, onChoose, onDemo, onBank }) {
     const [petCount]=useState(VB.petCount);
+    const [offline,setOffline]=useState(!navigator.onLine);
+    React.useEffect(()=>{
+      const sync=()=>setOffline(!navigator.onLine);
+      window.addEventListener('online',sync);
+      window.addEventListener('offline',sync);
+      return ()=>{
+        window.removeEventListener('online',sync);
+        window.removeEventListener('offline',sync);
+      };
+    },[]);
     const rooms = [
       ['host', 'keep', 'mode-swords', 'Tạo phòng', 'Mời bạn bằng mã hoặc QR', 'Tạo mới'],
       ['guest', 'portal', 'mode-brain', 'Vào phòng', 'Nhập mã để chơi cùng bạn', 'Nhập mã'],
@@ -31,6 +41,10 @@
     ];
 
     return h('section', { className: 'vb-home', 'aria-labelledby': 'home-title' },
+      h('nav',{className:'subject-tabs','aria-label':'Chọn môn học'},
+        h('a',{href:'./','aria-current':'page'},'Từ vựng'),
+        h('a',{href:'./grammar/'},'Ngữ pháp')),
+      h('offline-tools'),
       h(VB.PlayerProfile,{look,best,count:petCount}),
       h('div', { className: 'duel-launch' },
         h('h1', { id: 'home-title' }, 'Chọn chế độ chơi'),
@@ -61,12 +75,12 @@
         rooms.map(([mode, building, friend, title, hint, action],index) =>
           h('button', {
             key: mode, type: 'button', className: 'vb-tile-enter vb-room vb-room-'+mode,
-            onClick: () => onChoose(mode),
+            disabled:offline,onClick: () => onChoose(mode),
           },
             h('span', {className:'home-scene','aria-hidden':true},
               scenery(building,'home-building'), scenery(friend,'home-friend'), lights(index+1)),
             h('span', {className:'home-caption'},
-              h('strong', null, title), h('span', {className:'home-hint'}, hint),
+              h('strong', null, title), h('span', {className:'home-hint'}, offline?'Cần kết nối mạng':hint),
               h('span',{className:'home-action'},action,h(VB.Icon,{name:'arrowRight',size:16})))
           )
         ),
@@ -268,7 +282,7 @@
       ['en_to_vi_meaning', 'languages', 'Dịch nghĩa Anh–Việt', 'Gõ nghĩa tiếng Việt của từ đã cho'],
     ];
 
-    modes.unshift(['listening', 'volume2', 'Nghe và gõ', 'Nghe phát âm rồi gõ từ tiếng Anh']);
+    modes.unshift(['listening', 'volume2', 'Nghe và gõ', 'Nghe rồi gõ từ tiếng Anh và nghĩa tiếng Việt']);
     modes.push(['arena', 'swords', 'Đấu trường từ vựng',
       isSoloTab ? 'Chọn đúng nghĩa để đánh quái' : 'Gõ đúng trước để đánh đối thủ']);
 
@@ -384,7 +398,7 @@
                   [0, 120, 180, 300].map(sec => h('option', { key: sec, value: sec }, sec ? sec / 60 + ' phút' : 'Không giới hạn'))))
             ),
             toggle('Trộn thứ tự từ', shuffle, setShuffle),
-            mode === 'en_to_vi_meaning' && toggle('Cho phép gõ không dấu', !strictVietnameseAccents, value => setStrictVietnameseAccents(!value))
+            ['listening','en_to_vi_meaning'].includes(mode) && toggle('Cho phép gõ không dấu', !strictVietnameseAccents, value => setStrictVietnameseAccents(!value))
           ),
           h('details', null,
             h('summary', null, h(VB.Icon, { name: 'info' }), 'Xem luật chơi và cách tính điểm', h(VB.Icon, { name: 'chevronDown' })),

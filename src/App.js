@@ -3,6 +3,9 @@
   const { useState, useEffect, useRef } = React;
   const h = VB.h;
 
+  const savedVolume=VB.readData('soundVolume',50);
+  VB.soundVolume=Number.isInteger(savedVolume)&&savedVolume>=0&&savedVolume<=100?savedVolume:50;
+
   function App() {
     const [screen, setScreen] = useState('home'); // 'home' | 'room'
     const [role, setRole] = useState(null); // 'host' | 'guest'
@@ -27,7 +30,14 @@
     const [wardrobeOpen, setWardrobeOpen] = useState(
       () => new URLSearchParams(global.location.search).get('wardrobe') === '1'
     );
-    const [soundEnabled, setSoundEnabled] = useState(true);
+    const [volume,setVolume]=useState(VB.soundVolume);
+    const soundEnabled=volume>0;
+    function changeVolume(value){
+      VB.soundVolume=value;
+      setVolume(value);
+      VB.writeData('soundVolume',value);
+      if(!value)VB.stopSpeech();
+    }
     const [countdownValue, setCountdownValue] = useState(3);
     const [elapsedMs, setElapsedMs] = useState(0);
     const [joiningState, setJoiningState] = useState('idle');
@@ -676,6 +686,7 @@
         pool: pool || loadedWords,
         deckKey: loadedWords.map(w=>[w.id,w.en,w.vi,w.note,w.example,w.viAccepted]),
         isSolo: true,
+        world: VB.pickWorld(),
         status: 'countdown',
         matchSeq: 1,
         speedBonusWinner: null,
@@ -826,6 +837,7 @@
       commitHostState((prev) => ({
         ...prev,
         status: 'countdown', endReason:null,
+        world: VB.pickWorld(prev.world),
         castlePlan: st.settings.mode === 'castle' ? VB.castlePlan(matchWords) : null,
         battle: st.settings.mode === 'arena' ? VB.nextDuelRound() : null,
         leaver: null,
@@ -982,6 +994,7 @@
           return {
             ...prev,
             status: 'countdown',
+            world: VB.pickWorld(prev.world),
             soloRecordInfo: null, endReason:null,
             matchSeq: (prev.matchSeq || 0) + 1,
             words: matchWords,
@@ -1057,13 +1070,7 @@
         roomId: activeRoomId,
         role,
         transportStatus,
-        soundEnabled,
-        onToggleSound: () => {
-          setSoundEnabled((s) => {
-            if (s) VB.stopSpeech();
-            return !s;
-          });
-        },
+        volume, onVolumeChange:changeVolume,
         onLeaveRoom: roomState?.isSolo && roomState.status==='playing' ? ()=>setConfirmEnd(true) : handleLeaveRoom,
       }),
       feedback && h(VB.AnswerFeedback,{feedback,dismiss:()=>setFeedback(null)}),

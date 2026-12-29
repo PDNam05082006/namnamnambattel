@@ -84,14 +84,14 @@
 
   let audio;
   VB.playCorrect = function () {
-    if (!global.AudioContext) return;
+    if (!global.AudioContext || VB.soundVolume===0) return;
     try {
       audio = audio || new AudioContext();
       const tone = audio.createOscillator();
       const volume = audio.createGain();
       const now = audio.currentTime;
       tone.frequency.value = 880;
-      volume.gain.setValueAtTime(0.055, now);
+      volume.gain.setValueAtTime(0.055 * (VB.soundVolume ?? 100)/100, now);
       volume.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
       tone.connect(volume).connect(audio.destination);
       tone.start(now);

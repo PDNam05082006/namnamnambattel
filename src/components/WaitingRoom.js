@@ -183,7 +183,7 @@
             meaning && (settings.strictVietnameseAccents ? ' · Đúng dấu' : ' · Cho phép gõ không dấu'),
             arena && h(VB.DuelDirection, { value: settings.duelLanguage })),
         settings.mode === 'castle' && h('p', { className: 'lobby-hint' }, VB.castleRules),
-        settings.mode === 'listening' && h('p', { className: 'lobby-hint' }, 'Nghe phát âm rồi gõ từ tiếng Anh. Bạn có thể nghe lại hoặc nghe chậm mà không mất điểm.'),
+        settings.mode === 'listening' && h('p', { className: 'lobby-hint' }, 'Nghe rồi gõ từ tiếng Anh và nghĩa tiếng Việt. Bạn có thể nghe lại hoặc nghe chậm mà không mất điểm.'),
         arena && h('p', { className: 'lobby-hint' }, 'Gõ đúng trước để ra đòn. Cứ 3 đòn liên tiếp, bạn được thưởng 10 điểm. Combo không tăng sát thương. Nếu cả hai bỏ qua, đáp án sẽ hiện và không ai mất máu.')));
   };
 })(window);

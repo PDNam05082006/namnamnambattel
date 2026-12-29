@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 280">
+  <defs>
+    <g id="pine" stroke="#203e56" stroke-width="3" stroke-linejoin="round">
+      <ellipse cy="3" rx="38" ry="11" fill="#779ec7" stroke="none"/>
+      <path fill="#285777" d="M0-110L-25-61L-15-64L-34-31L-22-34L-41-6Q0 11 41-6L22-34L34-31L15-64L25-61Z"/>
+      <path fill="#e2faff" d="M0-113L-27-62Q-18-54-9-61Q1-49 11-61Q23-54 27-62Z M-19-51L-35-31Q-22-21-13-29Q0-18 13-29Q24-21 35-31L19-51Q0-39-19-51Z"/>
+    </g>
+  </defs>
+  <path fill="#8ab7d8" d="M0 0H41Q96 38 59 95T66 204Q83 237 41 280H0Z"/>
+  <use href="#pine" x="18" y="120"/>
+  <use href="#pine" transform="translate(66 153) scale(.8)"/>
+  <use href="#pine" transform="translate(10 265) scale(1.15)"/>
+  <use href="#pine" transform="translate(52 276) scale(.65)"/>
+</svg>

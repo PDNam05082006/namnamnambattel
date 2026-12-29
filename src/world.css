@@ -1,0 +1,88 @@
+/* The arena and the keep share one season for the entire match. */
+.world-autumn { --land:hue-rotate(-65deg) saturate(1.3); }
+.world-frost { --land:grayscale(.65) brightness(1.25); --veil:#b3e9ff8a; }
+.world-rain { --land:hue-rotate(48deg) brightness(.7); --veil:#18497d60; }
+.world-glow { --land:hue-rotate(84deg) brightness(.54); --veil:#21124a5e; }
+.duel-scene.world-frost {
+  background: url('./art/ridges.svg') center bottom/100% 94% no-repeat,
+    linear-gradient(165deg,#446bb0,#96e9ed 48%,#fff1d8 75%);
+}
+.duel-scene.world-rain {
+  background:linear-gradient(#254676ac,#16365866),url('./art/lake.svg') center/100% 100%;
+}
+.duel-scene.world-glow { background-image:url('./art/moon-glade.svg'); }
+.duel-stage .duel-scene:not(.world-autumn)::before,
+.duel-stage .duel-scene:not(.world-autumn)::after { display:none; }
+.duel-stage .duel-scene:not(.world-autumn) .weather {
+  background:linear-gradient(transparent 89%,#b6fbff8a 89% 90%,#18224177 90%);
+}
+.keep-field .keep-land { filter:var(--land); }
+.keep-river { position:absolute; inset:0; }
+.keep-field.world-frost .keep-river { filter:brightness(1.7); }
+.keep-field.world-frost .keep-river::before,
+.keep-field.world-frost .keep-river::after { background-image:url('./art/snow-pines.svg'); }
+.keep-field.world-glow .keep-river::before,
+.keep-field.world-glow .keep-river::after { background-image:url('./art/crystal-bank.svg'); }
+.keep-field.world-glow .keep-river { filter:hue-rotate(-84deg) brightness(1.6); }
+.keep-field.world-glow .keep-roads { filter:drop-shadow(0 0 6px #99ffdf); }
+.keep-field.world-rain .keep-roads { opacity:.72; }
+.keep-field.boss .weather { background:#45123c40; }
+.weather { position:absolute; inset:0; overflow:hidden; pointer-events:none; background:var(--veil,transparent); }
+.duel-scene .weather { z-index:-1; background:none; }
+.weather i { position:absolute; top:-24px; display:block; opacity:.82; }
+.world-autumn .weather i {
+  width:11px; height:6px; background:linear-gradient(155deg,#ffdf78 47%,#f58141 50%);
+  border-radius:100% 0; box-shadow:0 1px #bf4e36;
+}
+.world-frost .weather i { width:6px; height:6px; background:white; border-radius:50%; box-shadow:0 0 5px white; }
+.world-rain .weather i { width:1.5px; height:21px; background:linear-gradient(transparent,#cef4ff); rotate:12deg; }
+.world-glow .weather i { width:5px; height:5px; border-radius:50%; background:#fffccc; box-shadow:0 0 5px 2px #faff68,0 0 13px 5px #7dff8580; }
+
+.keep-beast.king { position:relative; display:block; color:#70fbff; }
+.king img,.king-aura,.king-burst { position:absolute; inset:0; width:100%; height:100%; }
+.king-aura { overflow:visible; filter:drop-shadow(0 0 4px currentColor); }
+.king.form-2 img { filter:hue-rotate(-78deg) drop-shadow(0 0 3px #79ffff); }
+.king.form-3 { color:#ff963d; }
+.king.form-3 img { filter:hue-rotate(65deg) saturate(1.6) drop-shadow(0 0 4px #ff5151); }
+.king-burst { opacity:0; border:4px solid currentColor; border-radius:50%; }
+
+@media (prefers-reduced-motion:no-preference) {
+  .weather i { animation:world-drift linear infinite; }
+  .world-rain .weather i { animation-name:world-shower; }
+  .world-glow .weather i { animation-name:world-fly; }
+  @keyframes world-drift {
+    35% { transform:translate(3cqw,38cqh) rotate(140deg); }
+    68% { transform:translate(-2cqw,75cqh) rotate(230deg); }
+    to { transform:translate(2cqw,calc(100cqh + 30px)) rotate(420deg); }
+  }
+  @keyframes world-shower { to { translate:-22cqh calc(100cqh + 32px); } }
+  @keyframes world-fly {
+    0% { opacity:0; transform:translate(0,102cqh); }
+    25% { opacity:1; transform:translate(-3cqw,72cqh); }
+    50% { opacity:.35; transform:translate(2cqw,48cqh); }
+    75% { opacity:1; transform:translate(-2cqw,25cqh); }
+    100% { opacity:0; transform:translate(0,10cqh); }
+  }
+  .king-burst { animation:king-shift .65s ease-out; }
+  .king-aura { animation:king-spread .55s ease-out,king-flare 1.4s ease-in-out infinite alternate; }
+  @keyframes king-shift { from { opacity:1; transform:scale(.4); } to { opacity:0; transform:scale(1.6); } }
+  @keyframes king-spread { from { transform:scaleX(.25); } 70% { transform:scaleX(1.1); } }
+  @keyframes king-flare { to { scale:1.06 .93; } }
+
+  .resting .chibi-head { transform-origin:134px 178px; animation:world-breathe 3.4s ease-in-out infinite; }
+  .resting .chibi-eyes { transform-origin:137px 142px; animation:closet-blink 5s infinite; }
+  @keyframes world-breathe { 50% { transform:translateY(-4px) rotate(-2deg); } }
+  :is(.home-scene,.closet-stage) .resting .chibi-head { animation:world-nap 22s ease-in-out infinite; }
+  :is(.home-scene,.closet-stage) .resting :is(.awake-mouth,.chibi-eyes) { animation:world-awake 22s infinite; }
+  :is(.home-scene,.closet-stage) .resting .sleep-face { animation:world-sleep 22s infinite; }
+  .sleep-face .yawn { transform-origin:138px 165px; animation:world-yawn 22s infinite; }
+  @keyframes world-nap {
+    12%,38%,64%,94% { transform:translateY(-4px) rotate(-3deg); }
+    25%,51%,85% { transform:none; }
+    71%,81% { transform:translateY(6px) rotate(10deg); }
+    76% { transform:translateY(3px) rotate(8deg); }
+  }
+  @keyframes world-awake { 0%,63%,84%,100% { opacity:1; } 64%,83% { opacity:0; } }
+  @keyframes world-sleep { 0%,63%,84%,100% { opacity:0; } 64%,83% { opacity:1; } }
+  @keyframes world-yawn { 63%,72%,100% { transform:scale(1,.25); } 67% { transform:scale(1.35,1.65); } }
+}

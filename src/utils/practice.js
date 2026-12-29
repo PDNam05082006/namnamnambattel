@@ -135,6 +135,19 @@
     }
     return best||VB.align(word.vi,guess);
   };
+  VB.gradeListening = (word,text,meaning,strict,words) => {
+    const english=VB.grade(word,text,false);
+    const vietnamese=VB.grade(word,meaning,true,strict,words);
+    if(vietnamese.ambiguous)return vietnamese;
+    if(!english.d&&!vietnamese.d)return english;
+    const both=english.d&&vietnamese.d;
+    return {
+      d:english.d+vietnamese.d,
+      typed:both?text+' · '+meaning:english.d?text:meaning,
+      answer:both?english.answer+' · '+vietnamese.answer:english.d?english.answer:vietnamese.answer,
+      reason:both?'Chưa đúng cả hai phần':english.d?'Sai từ tiếng Anh':'Sai nghĩa tiếng Việt'
+    };
+  };
   VB.readData = (key, fallback) => {
     try {return JSON.parse(localStorage.getItem('vb11_'+key)) ?? fallback;} catch {return fallback;}
   };

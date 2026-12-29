@@ -72,6 +72,7 @@
     const {words,players,settings}=roomState;
     const side=role==='guest'?'guest':'host';
     const me=players[side],other=roomState.isSolo?null:players[side==='host'?'guest':'host'];
+    const terrain=VB.useWorld(roomState.world);
     const [plan]=React.useState(()=>roomState.castlePlan||VB.castlePlan(words));
     const [scene,setScene]=React.useState(()=>VB.castleNext(plan,{index:0,lanes:[],readyAt:0},0));
     const [start,setStart]=React.useState(0);
@@ -185,12 +186,13 @@
       const position=progress(lane)*100;
       const kind=lane.boss?'king':lane.kind;
       const [sprite,name]=beasts[kind];
+      const phase=lane.boss ? (bossDone.length===0?1:bossDone.length>=lane.ids.length-1?3:2) : 0;
       const column=lane.boss?'1/-1':lane.column+1;
       return h('div',{key:lane.id,className:'keep-lane',style:{gridColumn:column}},
         h('div',{'data-id':lane.id,className:'keep-unit'+(hit?' hurt':'')+(impact?.finisher?' vanquished':''),
           style:{top:position+'%',transform:'translateY(-'+position+'%)'}},
           h('button',{...hintButton(id),className:'keep-creature','aria-label':name+' · Gợi ý cho '+words[id].vi},
-            h('img',{className:'keep-beast '+kind,src:'./src/art/'+sprite+'.svg',width:160,height:140,draggable:false,alt:''})),
+            lane.boss ? h(VB.King,{phase}) : h('img',{className:'keep-beast '+kind,src:'./src/art/'+sprite+'.svg',width:160,height:140,draggable:false,alt:''})),
           lane.boss?h('div',{className:'keep-list'},lane.ids.map(label)):label(id)));
     }
     const status=warning?'Cảnh báo':bossHere?'Boss':'Phòng thủ';
@@ -203,11 +205,12 @@
           h('span',null,me.currentIndex+'/'+words.length+' từ',settings.timeLimitSec>0?' · '+VB.formatClock(remainingMs):''),
           h('strong',null,me.score+' điểm'),
           h('button',{type:'button',onClick:()=>VB.openMusic?.(),'aria-label':'Nhạc nền'},h(VB.Icon,{name:'music',size:18}))),
-        h('div',{ref:field,className:'keep-field'+(bossHere?' boss':'')+(impact&&!impact.hit?' breach':'')},
+        h('div',{ref:field,className:'keep-field world-'+terrain+(bossHere?' boss':'')+(impact&&!impact.hit?' breach':'')},
           h('div',{className:'keep-land','aria-hidden':true},
             h('div',{className:'keep-roads'},h('i'),h('i'),h('i')),
             h('div',{className:'keep-river'}),
             h('div',{className:'keep-portal'})),
+          h(VB.Weather,{terrain}),
           h('div',{className:'keep-wall','aria-hidden':true}),
           h('div',{className:'keep-tower','aria-hidden':true}),
           h('div',{className:'keep-hero'+(impact?.hit?' cast':'')},h(VB.Chibi,{look,pose:impact?.hit?'attack':''}),h(VB.Pet,{id:look.pet,mood:impact?(impact.hit?'excited':'sad'):warning?'excited':'idle'})),

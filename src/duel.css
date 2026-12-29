@@ -45,20 +45,6 @@
 .duel-stage .duel-hero::before,.duel-stage .duel-enemy::before {
   background:#49264d85; box-shadow:0 0 10px #ffdfa099; border:1px solid #ffecbb;
 }
-.duel-petals { position:absolute; inset:0; pointer-events:none; z-index:-1; }
-.duel-petals i {
-  position:absolute; width:9px; height:6px; background:#ffced8;
-  border-radius:90% 10% 80% 10%; box-shadow:0 1px #ef6195; top:-12px;
-}
-@media(prefers-reduced-motion:no-preference){
-  .duel-petals i { animation:petal-fall 6s linear infinite; }
-  @keyframes petal-fall {
-    0% { transform:translate(-4cqw,0) rotate(0); }
-    36% { transform:translate(3cqw,31cqh) rotate(115deg); }
-    64% { transform:translate(1cqw,65cqh) rotate(210deg); }
-    100% { transform:translate(7cqw,98cqh) rotate(390deg); opacity:0; }
-  }
-}
 .duel-hero, .duel-enemy {
   position: absolute;
   width: min(35%,210px);

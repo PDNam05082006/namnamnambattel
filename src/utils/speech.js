@@ -18,7 +18,8 @@
   }
 
   function pickEnglishVoice() {
-    const voices = cachedVoices.length ? cachedVoices : loadVoices();
+    const available = cachedVoices.length ? cachedVoices : loadVoices();
+    const voices = global.navigator?.onLine===false ? available.filter(v=>v.localService) : available;
     if (!voices.length) return null;
 
     const usExact = voices.filter(
@@ -53,11 +54,13 @@
 
   VB.speakEnglish = function speakEnglish(text, options) {
     if (!text || !VB.isSpeechSupported()) return false;
+    if(VB.soundVolume===0)return false;
     const opts = options || {};
     try {
       VB.stopSpeech();
       const utterance = new global.SpeechSynthesisUtterance(String(text));
       utterance.lang = 'en-US';
+      utterance.volume = (VB.soundVolume ?? 100)/100;
       utterance.rate = typeof opts.rate === 'number' ? opts.rate : 0.94 * (opts.speed ?? 1);
       utterance.pitch = typeof opts.pitch === 'number' ? opts.pitch : 1.0;
       const voice = pickEnglishVoice();

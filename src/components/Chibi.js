@@ -204,8 +204,11 @@
       h('g',{className:'chibi-eyes'},eye(106),eye(168)),
       !male&&h('g',{stroke:'#ec887d',opacity:.68},p('M79 157l-2 4m7-4-2 4m7-4-2 4m94-4-2 4m7-4-2 4m7-4-2 4','none',1.6)),
       oval(137,154,2.6,1.4,'#f1ac8e'),
-      male?p('M129 164Q140 166 149 160','none',3):
-        p('M128 162Q133 171 138 163Q143 171 148 162','none',2.8),
+      h('g',{className:'awake-mouth'},male?p('M129 164Q140 166 149 160','none',3):
+        p('M128 162Q133 171 138 163Q143 171 148 162','none',2.8)),
+      h('g',{className:'sleep-face',opacity:0},
+        p('M96 144q10 9 20 0m42 0q10 9 20 0','none',3.5),
+        h('ellipse',{className:'yawn',cx:138,cy:165,rx:5,ry:6,fill:'#80364b',strokeWidth:2})),
       male ? boyHair(hero, hair, light) : h('g', null,
         p('M83 93Q61 107 75 155L82 175Q49 158 49 115M143 66Q145 103 199 119L188 103 210 113Q214 74 176 57', hair),
         p(fringe, hair),
@@ -372,7 +375,7 @@
         colors.map((stopColor,i)=>h('stop',{key:i,offset:i/(colors.length-1),stopColor})));
     }
     return h('svg', { viewBox: preview === 'weapon' ? '155 25 145 250' : preview === 'suit' ? '5 152 230 145' : portrait ? '0 0 246 204' : showWings ? '-50 0 382 300' : '0 0 282 300',
-      className: 'chibi ' + pose, 'data-hero': hero, 'data-variant':look.variant, 'data-action':VB.weaponAction(weapon), 'aria-hidden': true, preserveAspectRatio: 'xMidYMax meet',
+      className: 'chibi ' + (pose || (!preview&&!portrait?'resting':'')), 'data-hero': hero, 'data-variant':look.variant, 'data-action':VB.weaponAction(weapon), 'aria-hidden': true, preserveAspectRatio: 'xMidYMax meet',
       stroke: ink, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' },
       h('defs',null,
         gradient('hair',light,locks,locks,ink),

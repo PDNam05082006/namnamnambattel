@@ -5,8 +5,8 @@
   VB.Header = function Header({
     roomId,
     role,
-    soundEnabled,
-    onToggleSound,
+    volume,
+    onVolumeChange,
     onLeaveRoom,
     look,
     openWardrobe,
@@ -74,27 +74,54 @@
               h('span', { className: 'hidden sm:inline' }, isSolo ? 'Thoát' : 'Rời phòng')
             ),
           h(VB.MusicButton),
-          h(
-            'button',
-            {
-              type: 'button',
-              onClick: onToggleSound,
-              className:
-                'vb-tile inline-flex items-center justify-center cursor-pointer transition-transform duration-150 hover:-translate-y-0.5',
-              style: {
-                width: '44px',
-                height: '44px',
-                borderRadius: '14px',
-                color: soundEnabled ? 'var(--mint)' : 'var(--text-muted)',
-              },
-              title: soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh',
-              'aria-label': soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh',
-              'aria-pressed': soundEnabled,
-            },
-            h(VB.Icon, { name: soundEnabled ? 'volume2' : 'volumeX', size: 20 })
-          )
+          h(VolumeControl,{volume,onVolumeChange})
         )
       )
     );
   };
+
+  function VolumeControl({volume,onVolumeChange}){
+    const [open,setOpen]=React.useState(false);
+    const root=React.useRef(null),trigger=React.useRef(null);
+    const last=React.useRef(volume||50);
+    const panelId=React.useId();
+    React.useEffect(()=>{
+      if(!open)return;
+      function outside(e){
+        if(!root.current?.contains(e.target))setOpen(false);
+      }
+      function escape(e){
+        if(e.key==='Escape'){
+          setOpen(false);
+          trigger.current?.focus();
+        }
+      }
+      document.addEventListener('pointerdown',outside);
+      document.addEventListener('focusin',outside);
+      document.addEventListener('keydown',escape);
+      return ()=>{
+        document.removeEventListener('pointerdown',outside);
+        document.removeEventListener('focusin',outside);
+        document.removeEventListener('keydown',escape);
+      };
+    },[open]);
+    function change(value){
+      if(value)last.current=value;
+      onVolumeChange(value);
+    }
+    const label='Âm lượng '+volume+'%';
+    return h('div',{className:'sound-control',ref:root},
+      h('button',{type:'button',className:'vb-tile sound-trigger',ref:trigger,
+        title:label,'aria-label':label,'aria-expanded':open,'aria-controls':panelId,
+        onClick:()=>setOpen(v=>!v)},
+        h(VB.Icon,{name:volume?'volume2':'volumeX',size:20})),
+      open&&h('div',{id:panelId,className:'vb-tile sound-panel',role:'group','aria-label':'Âm thanh trò chơi'},
+        h('div',{className:'sound-title'},h('strong',null,'Âm lượng'),h('output',null,volume+'%')),
+        h('small',null,'Giọng đọc và hiệu ứng'),
+        h('input',{type:'range',min:0,max:100,step:1,value:volume,'aria-label':'Âm lượng giọng đọc và hiệu ứng',
+          'aria-valuetext':volume+'%',onChange:e=>change(+e.target.value)}),
+        h('div',{className:'sound-actions'},
+          h('button',{type:'button',onClick:()=>change(volume?0:last.current)},volume?'Tắt tiếng':'Bật tiếng'),
+          h('button',{type:'button',onClick:()=>change(50)},'Mặc định 50%'))));
+  }
 })(window);

@@ -12,6 +12,8 @@
   <script defer src="/offline.js"></script>
 
   <link rel="stylesheet" href="./tabs.css">
+  <link rel="stylesheet" href="../src/sky.css">
+  <script src="../src/utils/sky.js"></script>
   <link rel="stylesheet" href="./style.css">
   <script defer src="../src/utils/speech.js"></script>
   <script defer src="../src/utils/vietnamese.js"></script>
@@ -19,11 +21,14 @@
   <script defer src="../src/utils/wordBank.js"></script>
   <script defer src="./lessons.js"></script>
   <script defer src="./exercises.js"></script>
+  <script defer src="./translation.js"></script>
+  <script defer src="./characters.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
+  <div class="day-sky" aria-hidden="true"><weather-layer></weather-layer></div>
   <header>
-    <a class="brand" href="#home"><img src="../src/art/mode-brain.svg" alt="">NamGrammar</a>
+    <a class="brand" href="#home"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path fill="#b9a6ff" d="M2 7Q10 5 17 11V31Q10 26 2 27Z"/><path fill="#ffe19b" d="M34 7Q26 5 19 11V31Q26 26 34 27Z"/><path fill="#fff" d="M18 0L20 4 24 5 20 6 18 10 16 6 12 5 16 4Z"/></svg>NamGrammar</a>
     <nav class="subject-tabs" aria-label="Chọn môn học">
       <a href="../">Từ vựng</a><a href="#home" aria-current="page">Ngữ pháp</a>
     </nav>

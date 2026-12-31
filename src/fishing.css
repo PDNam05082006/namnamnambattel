@@ -1,5 +1,6 @@
 .vb-choices [data-mode=fishing]{--scene:url('./art/lake.svg');--base:#164964;grid-column:1/-1}
 [data-mode=fishing] .mode-stage{aspect-ratio:3}
+[data-mode=fishing] .mode-buddy{height:72%}
 .lake{position:relative;aspect-ratio:5/2;background:url('./art/lake.svg') center/100% 100%;overflow:hidden;border-radius:16px}
 .lake .chibi{position:absolute;bottom:29%;left:11%;height:57%;width:28%}
 .lake .chibi-weapon{display:none}

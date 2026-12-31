@@ -72,7 +72,7 @@
         h(VB.Icon, { name: 'checkCircle', size: 40 }), h('h2', null, player.castle?.hp===0 ? 'Lâu đài đã thất thủ!' : 'Hoàn thành!'),
         other && h('p', null, other.connected ? 'Đang chờ đối thủ hoàn thành' : 'Đối thủ đã mất kết nối'))
         : h('div', { className: 'vb-tile-enter vb-round' },
-            h(VB.PracticeRound, { key: retry?'retry-'+player.retryIndex:index, retry, onFeedback, words, localPlayer: player, settings, soundEnabled, onProgress, onFinishAll })),
+            h(settings.mode==='combined'?VB.Combined:VB.PracticeRound, { world:roomState.world,key: retry?'retry-'+player.retryIndex:index, retry, onFeedback, words, localPlayer: player, settings, soundEnabled, onProgress, onFinishAll })),
       h('div', { className: 'vb-metrics' },
         stat('Độ chính xác', index ? VB.wordAccuracy(player) + '%' : '—'),
         stat(retry?'Cần gõ lại':'Từ còn lại', retry?player.retryQueue.length-(player.retryIndex||0):total-index)),
@@ -99,7 +99,7 @@
     } catch (_) { /* Audio can be unavailable in a restricted browser. */ }
   };
 
-  VB.WordCard = function WordCard({ word, index, total, points, retry, inputRef, wrong, success, listening, fishing, pet, children }) {
+  VB.WordCard = function WordCard({ word, index, total, points, retry, inputRef, wrong, success, listening, fishing, restaurant, pet, children }) {
     const panel = React.useRef(null);
     React.useEffect(() => {
       if (!wrong && !success) return;
@@ -114,11 +114,11 @@
       return () => animation.cancel();
     }, [wrong, success]);
 
-    return h('section', { className: 'vb-tile vb-word-card', ref: panel,
+    return h('section', { className: 'vb-tile vb-word-card'+(restaurant?' cafe-round':''), ref: panel,
       onClick: e => { if (!e.target.closest('button,input')) inputRef.current?.focus(); } },
       h('div', { className: 'vb-card-head' },
         h('span', null, retry ? 'Cơ hội cuối · '+(index+1)+'/'+total : 'Từ ' + (index + 1) + '/' + total + ' · ' + points + ' điểm'),
-        !fishing&&h(VB.Pet,{id:pet}),
+        !restaurant&&!fishing&&h(VB.Pet,{id:pet}),
         !listening && h('button', { type: 'button', 'aria-label': 'Nghe phát âm',
           onClick: () => { VB.speakEnglish(word.en); inputRef.current?.focus(); } },
           h(VB.Icon, { name: 'volume2', size: 22 }))),

@@ -5,8 +5,6 @@ offline-tools summary::-webkit-details-marker{display:none}
 offline-tools .net{white-space:nowrap;background:#2c4061;border-radius:18px;padding:4px 10px}
 offline-tools .available{color:#ffdc95}
 offline-tools[data-state="ready"] .available{color:#94f2d7}
-offline-tools .arrow{font-size:19px;line-height:1}
-offline-tools details[open] .arrow{transform:rotate(180deg)}
 .offline-body{padding:0 16px 14px}
 .offline-body p{font-size:13px;color:#c5d2eb;margin:9px 0}
 .offline-body p:empty{display:none}
@@ -17,3 +15,21 @@ offline-tools details[open] .arrow{transform:rotate(180deg)}
 .offline-actions button[hidden]{display:none}
 .vb-room:disabled{opacity:.6}
 @media(max-width:440px){offline-tools summary{gap:7px;font-size:12px;padding-inline:6px}}
+
+.header-network{margin:0}
+.header-network details{border:0;background:none;overflow:visible}
+.header-network summary{position:relative;gap:7px;min-width:44px;height:44px;background:#203550;color:#93efd7;border:1px solid #45617c;border-radius:14px;font-size:14px;font-weight:700}
+.header-network summary:hover,.header-network details[open] summary{border-color:currentColor}
+.header-network .net{background:none;padding:0;color:#fff5df}
+.header-network[data-online=true] .net-off{display:none}
+.header-network[data-online=false] summary{color:#ffcc83}
+.header-network:is([data-state=update],[data-state=failed]) summary::after{content:"";position:absolute;right:-2px;top:-2px;width:10px;height:10px;border-radius:50%;background:#ffce78;box-shadow:0 0 0 2px #102037}
+.header-network .offline-body{position:absolute;right:0;top:calc(100% + 12px);z-index:3;width:min(355px,calc(100vw - 32px));max-height:calc(100dvh - 92px);overflow:auto;background:#162c47;border:1px solid #53708b;border-radius:18px;padding:16px;box-shadow:0 12px 32px #060f2266}
+.header-network .available{font-weight:700;font-size:15px}
+@media(max-width:720px){
+  .header-network .net{display:none}
+  .header-network summary{padding:0}
+}
+@media(max-width:360px){
+  header:has(.header-network)>div>div:last-child{gap:4px}
+}

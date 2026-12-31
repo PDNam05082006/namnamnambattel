@@ -1,25 +1,30 @@
 (function(VB){
   const h=VB.h;
-  function phase(){
-    const hour=new Date().getHours();
-    return hour<5 || hour>=18?'night':hour<12?'morning':'afternoon';
-  }
+  VB.ThemePicker=function ThemePicker(){
+    const dialog=React.useRef(null);
+    const [theme,setTheme]=React.useState(document.documentElement.dataset.theme);
+    React.useEffect(()=>{
+      const sync=()=>setTheme(document.documentElement.dataset.theme);
+      window.addEventListener('themechange',sync);
+      sync();
+      return ()=>window.removeEventListener('themechange',sync);
+    },[]);
+    return h(React.Fragment,null,
+      h('button',{type:'button',className:'theme-open','aria-haspopup':'dialog',
+        onClick:()=>dialog.current.showModal()},h(VB.Icon,{name:'sparkles',size:20}),'Chủ đề'),
+      h('dialog',{ref:dialog,className:'theme-picker','aria-labelledby':'themes-title'},
+        h('div',{className:'profile-heading'},
+          h('h2',{id:'themes-title'},'Chủ đề NamBattle'),
+          h('button',{type:'button','aria-label':'Đóng',onClick:()=>dialog.current.close()},h(VB.Icon,{name:'close'}))),
+        h('weather-picker'),
+        h('div',{className:'themes'},VB.themes.map(([id,title,caption])=>
+          h('button',{key:id,type:'button','data-theme':id,'aria-pressed':theme===id,onClick:()=>{
+            VB.setTheme(id);dialog.current.close();
+          }},h('span',{className:'theme-view'}),h('strong',null,title,theme===id?' ✓':''),h('small',null,caption))))));
+  };
 
   VB.DaySky=React.memo(function DaySky(){
-    const [time,setTime]=React.useState(phase);
-    React.useEffect(()=>{
-      const update=()=>setTime(phase());
-      const timer=setInterval(update,30000);
-      document.addEventListener('visibilitychange',update);
-      return ()=>{
-        clearInterval(timer);
-        document.removeEventListener('visibilitychange',update);
-      };
-    },[]);
-    React.useLayoutEffect(()=>{
-      document.documentElement.dataset.sky=time;
-    },[time]);
-    return h('div',{className:'day-sky','aria-hidden':true});
+    return h('div',{className:'day-sky','aria-hidden':true},h('weather-layer'));
   });
 
   const ranks=[

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" stroke="#322039" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="74" cy="148" rx="54" ry="8" fill="#210b42" opacity=".3" stroke="none"/>
+<path fill="#7753cd" d="M49 93q-3 30-37 46 31 24 107 3L93 97Z"/>
+<path fill="#fff3fd" d="M26 71Q-1 4 28 7q18 3 27 52L73 53Q80-2 104 5q24 8-7 60Z"/>
+<path stroke="#ff9fbd" stroke-width="10" d="M28 24l11 32m59-34L86 51"/>
+<path fill="#fffbef" d="M14 84q-1-38 50-38t51 38q0 32-51 32T14 84Z"/>
+<path d="M50 82v5" stroke-width="10"/><path d="m92 80-10 5 10 3M61 93q6 7 11-1" fill="none"/>
+<path d="M30 91h8m57 1h7" stroke="#ffaabf"/>
+<path fill="#9163de" d="m26 108 38 10 41-10-15 23-24-9-27 10Z"/>
+<path fill="#ffdb69" d="m63 107 12 12-11 14-10-14z"/>
+<path d="M49 58 59 30 44 15Q81 10 88 55Z" fill="#7944b5"/>
+<path d="M35 61Q76 43 98 58" stroke="#3c2344" stroke-width="13"/><path d="M35 61Q76 43 98 58" stroke="#f9cc56" stroke-width="5"/>
+<path stroke="#f3bd66" stroke-width="9" d="m107 135 29-75"/>
+<path fill="#ffe878" d="m133 32 7 17 17 4-14 11 1 18-15-10-16 6 6-17-10-13 17 1Z"/>
+<g fill="#fff7ee"><ellipse cx="112" cy="117" rx="11" ry="10"/><ellipse cx="39" cy="142" rx="15" ry="10"/><ellipse cx="90" cy="142" rx="15" ry="10"/></g>
+</svg>

@@ -29,6 +29,22 @@ for(const name of ['start','business','phrases','code','cloud']){
 }
 assert.equal(unique.size,250);
 console.log('5 decks / 250 unique terms OK');
+require('./src/utils/combined.js');
+for(const name of ['start','business','phrases','code','cloud']){
+  for(const word of require('./src/decks/'+name+'.json')){
+    const card=VB.combinedSentence(word);
+    assert.equal(card.fallback,false,word.en);
+    assert.equal(card.prompt.replace('____',card.answer),card.sentence);
+    assert.equal(card.tokens.join(' '),card.sentence);
+    assert.equal(new Set(card.order).size,card.tokens.length);
+    assert.notEqual(card.order.map(i=>card.tokens[i]).join(' '),card.sentence);
+  }
+}
+assert.equal(VB.combinedSentence({en:'accessible ( to )'}).answer,'to');
+assert.equal(VB.combinedSentence({en:'office',example:'She is in the office.'}).prompt,'She is in the ____.');
+assert.equal(VB.combinedSentence({en:'art',example:'We start now.'}).fallback,true);
+assert.equal(VB.combinedSentence({en:'read (aloud)'}).answer,'read');
+console.log('Combined practice sentences and shuffling OK');
 require('./src/components/Meanings.js');
 const w={en:'improve',vi:'cải thiện',id:1};
 assert.equal(VB.grade(w,'cai thien',true,false,[w]).d,0);

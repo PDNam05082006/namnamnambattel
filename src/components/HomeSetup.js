@@ -7,7 +7,11 @@
     return h('img',{className:'vb-mode-art',src:'./src/art/mode-'+icon+'.svg',alt:'',draggable:false});
   }
 
-  const companions = { fishing:'ocean', listening:'ocean', memory_spelling:'sprout', en_to_vi_meaning:'plum', arena:'ember', castle:'king' };
+  const companions = {
+    listening:'music-pup', flashcards:'card-owl', memory_spelling:'sprout',
+    en_to_vi_meaning:'plum', arena:'ember', castle:'king',
+    combined:'spell-bunny', fishing:'ocean', restaurant:'chef-panda'
+  };
 
   function lights(index) {
     return h('span',{className:'mode-lights'},Array.from({length:8},(_,n)=>
@@ -19,7 +23,7 @@
     return h('img',{className,src:'./src/art/'+name+'.svg',alt:'',draggable:false});
   }
 
-  function Landing({ look, openPets, best, onChoose, onDemo, onBank }) {
+  function Landing({ look, openPets, openWardrobe, best, onChoose, onDemo, onBank }) {
     const [petCount]=useState(VB.petCount);
     const [offline,setOffline]=useState(!navigator.onLine);
     React.useEffect(()=>{
@@ -32,8 +36,8 @@
       };
     },[]);
     const rooms = [
-      ['host', 'keep', 'mode-swords', 'Tạo phòng', 'Mời bạn bằng mã hoặc QR', 'Tạo mới'],
-      ['guest', 'portal', 'mode-brain', 'Vào phòng', 'Nhập mã để chơi cùng bạn', 'Nhập mã'],
+      ['host','keep','Tạo phòng'],
+      ['guest','portal','Vào phòng'],
     ];
     const stats = [
       ['Độ chính xác', best?.bestAccuracy == null ? null : best.bestAccuracy + '%'],
@@ -44,46 +48,29 @@
       h('nav',{className:'subject-tabs','aria-label':'Chọn môn học'},
         h('a',{href:'./','aria-current':'page'},'Từ vựng'),
         h('a',{href:'./grammar/'},'Ngữ pháp')),
-      h('offline-tools'),
-      h(VB.PlayerProfile,{look,best,count:petCount}),
-      h('div', { className: 'duel-launch' },
-        h('h1', { id: 'home-title' }, 'Chọn chế độ chơi'),
-        h('button', { type: 'button', className: 'vb-btn-secondary', onClick: onDemo },
-          h(VB.Icon, { name: 'swords', size: 21 }), 'Chơi thử đấu trường')),
+      h('h1',{id:'home-title',className:'sr-only'},'Sảnh NamBattle'),
+      h('div',{className:'hall'},
+        h('div',{className:'hall-view','aria-hidden':true},h('weather-layer')),
+        h('div',{className:'hall-top'},
+          h(VB.PlayerProfile,{look,best,count:petCount}),h(VB.ThemePicker)),
+        h('div',{className:'hall-stage'},
+          h('button',{type:'button',className:'home-scene hero-stand',onClick:openWardrobe,
+            'aria-label':'Thay đồ cho nhân vật','aria-haspopup':'dialog'},
+            h('span',{className:'plinth'}),h(VB.Chibi,{look}),
+            h(VB.Pet,{id:look.pet,count:petCount,companion:true}),lights(0)),
+          rooms.map(([mode,building,title])=>h('button',{
+            key:mode,type:'button',className:'hall-room gate-'+mode,disabled:offline,
+            onClick:()=>onChoose(mode)},scenery(building,'gate-art'),
+            h('strong',null,title),offline&&h('small',null,'Cần kết nối mạng')))),
+        h('div',{className:'hall-play'},
+          h('button',{type:'button',onClick:()=>onChoose('solo','listening')},h(VB.Icon,{name:'volume2'}),'Nghe và gõ'),
+          h('button',{type:'button',className:'hall-start',onClick:()=>onChoose('solo')},h(VB.Icon,{name:'play'}),'Tự luyện'),
+          h('button',{type:'button',onClick:onDemo},h(VB.Icon,{name:'swords'}),'Thử đấu trường'))),
       h('div',{className:'home-tools'},
         h(VB.WordBank,{home:true,choose:onBank}),
         h(VB.PetProgress,{id:look.pet,count:petCount,onOpen:openPets})),
       h(VB.Aquarium,{home:true}),
       h('div', { className: 'vb-modes' },
-        h('section', { className: 'vb-tile-enter vb-solo' },
-          h('div', { className:'home-scene', 'aria-hidden':true },
-            h('div', { className: 'vb-keys' },
-              ...['A', 'B', 'C'].map(letter => h('span', { key: letter }, letter))),
-            h(VB.Chibi, {look}),
-            h(VB.Pet,{id:look.pet,count:petCount,companion:true}), lights(0)),
-          h('div', {className:'home-caption'},
-            h('h2', null, 'Tự luyện'),
-            h('p', null, 'Chơi một mình, tự lưu kỷ lục'),
-            h('div', {className:'solo-actions'},
-              h('button', {
-                type: 'button', className: 'home-action', onClick: () => onChoose('solo'),
-              }, h(VB.Icon, { name: 'play', size: 16 }), 'Bắt đầu'),
-              h('button', {
-                type:'button', className:'home-action solo-listen', onClick:()=>onChoose('solo','listening'),
-              }, h(VB.Icon,{name:'volume2',size:18}), 'Nghe và gõ')))
-        ),
-        rooms.map(([mode, building, friend, title, hint, action],index) =>
-          h('button', {
-            key: mode, type: 'button', className: 'vb-tile-enter vb-room vb-room-'+mode,
-            disabled:offline,onClick: () => onChoose(mode),
-          },
-            h('span', {className:'home-scene','aria-hidden':true},
-              scenery(building,'home-building'), scenery(friend,'home-friend'), lights(index+1)),
-            h('span', {className:'home-caption'},
-              h('strong', null, title), h('span', {className:'home-hint'}, offline?'Cần kết nối mạng':hint),
-              h('span',{className:'home-action'},action,h(VB.Icon,{name:'arrowRight',size:16})))
-          )
-        ),
         h('section', { className: 'vb-tile vb-tile-enter vb-records' },
           h('div', null,
             h('h2', null, 'Kỷ lục của bạn'),
@@ -102,7 +89,7 @@
   }
 
   VB.HomeSetup = function HomeSetup({
-    look, openPets,
+    look, openPets, openWardrobe,
     initialRoomCode,
     onStartSolo,
     onCreateRoom,
@@ -125,6 +112,7 @@
 
     // Solo & Host shared setup states (initialized from localStorage)
     const [hostName, setHostName] = useState(savedPrefs.playerName || '');
+    const [cards,setCards]=useState(null);
     const [words, setWords] = useState([]);
     const [fileMeta, setFileMeta] = useState(null);
     const [preferredMode, setMode] = useState(VB.practiceMode(savedPrefs.mode));
@@ -229,6 +217,10 @@
         ...currentSettings,
       });
 
+      if(mode==='flashcards'){
+        setCards(VB.cardSession(VB.prepareMatchWords(playWords,currentSettings),fileMeta));
+        return;
+      }
       if (isSoloTab) {
         onStartSolo({
           playerName: cleanName,
@@ -287,7 +279,10 @@
       isSoloTab ? 'Chọn đúng nghĩa để đánh quái' : 'Gõ đúng trước để đánh đối thủ']);
 
     modes.push(['castle','castle',VB.modeTitles.castle,'Gõ từ tiếng Anh để đánh quái và hạ Boss']);
+    if(isSoloTab)modes.splice(1,0,['flashcards','cards','Flashcard','Lật thẻ để nhớ từ, nghe phát âm và ôn lại từ khó']);
+    if(isSoloTab)modes.push(['combined','languages',VB.modeTitles.combined,'Nghe, dịch, điền từ và ghép câu để hạ quái']);
     if(isSoloTab)modes.push(['fishing','fish',VB.modeTitles.fishing,'Gõ tiếng Anh để kéo cá lên và sưu tầm cá hiếm']);
+    if(isSoloTab)modes.push(['restaurant','meal',VB.modeTitles.restaurant,'Gõ tiếng Anh để đầu bếp và pet phục vụ khách']);
     const [mode,modeIcon,modeTitle] = modes.find(([id])=>id===preferredMode) || modes.find(([id])=>id==='arena');
 
     function closeModes(panel) {
@@ -300,9 +295,10 @@
         h('input', { type: 'checkbox', checked, onChange: e => change(e.target.checked) }), label);
     }
 
+    if(cards)return h(VB.Flashcards,{session:cards,pet:look.pet,exit:()=>setCards(null)});
     if (view === 'landing') {
       return h(Landing, {
-        look, openPets,
+        look, openPets, openWardrobe,
         best: overallBest,
         onBank:(items,meta)=>{
           if(items)handleWordsLoaded(items,meta);
@@ -380,6 +376,9 @@
               )
             ))),
           !isSoloTab && mode === 'arena' && h(VB.DuelDirection, { value: duelLanguage, onChange: setDuelLanguage }),
+          mode === 'flashcards' && h(VB.CardOptions,{start:setCards}),
+          mode === 'combined' && h('p',{className:'castle-rules'},'Hoàn thành 4 bước để hạ quái. Câu luyện tập lấy từ cột Ví dụ trong Excel hoặc thư viện có sẵn. Từ chưa có ví dụ sẽ dùng câu luyện chính tả.'),
+          mode==='restaurant'&&h('p',{className:'castle-rules'},'Mỗi khách gọi một món bằng nghĩa tiếng Việt. Gõ đúng tiếng Anh để tự nấu và giao món. Nhấn Enter để kiểm tra nếu chưa chắc. Từ sai được thử lại một lần cuối ca. Không giới hạn thời gian.'),
           mode === 'fishing' && h(VB.Aquarium),
           mode === 'castle' && h('p', {className:'castle-rules'},
             'Gõ đúng từ tiếng Anh để tự động tấn công. ',
@@ -393,14 +392,14 @@
                   limitOptions.map(opt => h('option', { key: opt.value, value: opt.value }, opt.label))),
                 custom&&h('input',{type:'number',className:'vb-input',min:1,max:words.length||100,step:1,required:true,
                   'aria-label':'Số từ tùy chỉnh',value:wordLimit,onChange:e=>setWordLimit(e.target.value===''?'':Number(e.target.value))})),
-              h('label', null, 'Thời gian',
+              !['flashcards','restaurant'].includes(mode) && h('label', null, 'Thời gian',
                 h('select', { className: 'vb-input', value: timeLimitSec, onChange: e => setTimeLimitSec(Number(e.target.value)) },
                   [0, 120, 180, 300].map(sec => h('option', { key: sec, value: sec }, sec ? sec / 60 + ' phút' : 'Không giới hạn'))))
             ),
             toggle('Trộn thứ tự từ', shuffle, setShuffle),
-            ['listening','en_to_vi_meaning'].includes(mode) && toggle('Cho phép gõ không dấu', !strictVietnameseAccents, value => setStrictVietnameseAccents(!value))
+            ['listening','combined','en_to_vi_meaning'].includes(mode) && toggle('Cho phép gõ không dấu', !strictVietnameseAccents, value => setStrictVietnameseAccents(!value))
           ),
-          h('details', null,
+          !['flashcards','restaurant'].includes(mode) && h('details', null,
             h('summary', null, h(VB.Icon, { name: 'info' }), 'Xem luật chơi và cách tính điểm', h(VB.Icon, { name: 'chevronDown' })),
             !isSoloTab && h('p', null, 'Trong đấu trường, cả hai cùng dịch theo chiều chủ phòng chọn. Người gõ đúng trước ra đòn. Nếu hai đáp án đến cách nhau tối đa 120 mili giây, cả hai cùng đánh. Cứ 3 lượt ra đòn liên tiếp, bạn được thưởng 10 điểm. Combo không tăng sát thương. Hết từ hoặc hết giờ, bên còn nhiều máu hơn thắng.'),
             isSoloTab && h('p', null, 'Đấu trường cộng 10 điểm cho mỗi đáp án đúng. Cứ 3 câu đúng liên tiếp, bạn được thưởng 10 điểm. Combo không tăng sát thương. Chọn sai sẽ bị phản công. Hết từ hoặc hết giờ, bên còn nhiều máu hơn thắng.'),
@@ -448,7 +447,7 @@
       isHostOrSolo && h('div', { className: 'vb-start' },
         h('p', { role: hostError ? 'alert' : 'status' }, hostError || (words.length
           ? (wordLimit === 'all' ? words.length : Math.min(words.length, wordLimit)) + ' từ · ' +
-            (timeLimitSec ? timeLimitSec / 60 + ' phút' : 'Không giới hạn thời gian')
+            (!['flashcards','restaurant'].includes(mode) && timeLimitSec ? timeLimitSec / 60 + ' phút' : 'Không giới hạn thời gian')
           : 'Chọn bộ từ vựng để bắt đầu')),
         h('button', { type: 'submit', form: 'vb-config', className: 'vb-btn-primary' },
           isSoloTab ? 'Bắt đầu chơi' : 'Tạo phòng', h(VB.Icon, { name: 'arrowRight', size: 20 }))

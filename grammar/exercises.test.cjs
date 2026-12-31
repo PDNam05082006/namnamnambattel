@@ -35,3 +35,15 @@ for (const [id,lesson] of lessons.entries()) {
 }
 assert.equal(keys.size,600);
 console.log('30 topics, 600 distinct prompts, 60 original progress keys OK');
+
+global.VB={};
+require('./translation.js');
+const translations=VB.translationItems(lessons);
+assert.equal(translations.length,120);
+assert.equal(new Set(translations.map(q=>q.question)).size,120);
+assert.equal(new Set(translations.map(q=>q.key)).size,120);
+for(const q of translations){
+  assert.ok(q.question?.trim()&&!keys.has(q.key),q.key);
+  assert.ok(q.answers.every(a=>a.trim()&&!a.includes('undefined')),q.key);
+}
+console.log('120 Vietnamese prompts with independent progress keys OK');

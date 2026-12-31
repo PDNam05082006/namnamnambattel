@@ -8,6 +8,8 @@
 
   VB.AnswerFeedback=function AnswerFeedback({feedback,dismiss}){
     const {correct,word,retry,listening,catchInfo}=feedback;
+    if(feedback.cafe)return h(VB.CafeDelivery,{feedback,dismiss});
+    if(correct&&feedback.battle)return h(VB.CombinedVictory,{feedback,dismiss});
     return h('div',{className:'answer-overlay'},
       h('button',{type:'button',className:'answer-notice '+(correct?'right':'wrong'),autoFocus:true,
         onKeyDown:e=>{if(e.repeat)e.preventDefault();},onClick:dismiss},
@@ -15,6 +17,7 @@
         h('span',{role:'status'},
           h('strong',null,h(VB.Icon,{name:correct?'checkCircle':'close',size:28}),
             correct?(retry?'Đã sửa đúng!':'Chính xác!'):feedback.reason||'Chưa đúng'),
+          feedback.battle&&h('span',null,feedback.sentence),
           catchInfo&&h(VB.Catch,{info:catchInfo}),
           (!correct||listening||catchInfo)&&h('span',null,word.en+' · '+word.vi)),
         !correct&&h('small',null,retry?'Đã hết lượt gõ lại':'Bạn sẽ được gõ lại từ này ở cuối lượt.'),
@@ -24,7 +27,8 @@
   function PracticeRound({words,localPlayer:p,settings:s,retry,onFeedback,soundEnabled,onProgress,onFinishAll}){
     const index=retry?(p.retryIndex||0):p.currentIndex;
     const w=words[retry?p.retryQueue[index]:index];
-    const listening=s.mode==='listening', fishing=s.mode==='fishing', memory=fishing||s.mode==='memory_spelling', translation=!listening&&!memory;
+    const restaurant=s.mode==='restaurant',turn=retry?p.retryQueue[index]:index;
+    const listening=s.mode==='listening', fishing=s.mode==='fishing', memory=restaurant||fishing||s.mode==='memory_spelling', translation=!listening&&!memory;
     const [fish]=React.useState(()=>fishing?VB.hookFish():null);
     const [text,setText]=React.useState(''), [hints,setHints]=React.useState(0);
     const [message,setMessage]=React.useState(''), [speechError,setSpeechError]=React.useState(false);
@@ -55,13 +59,16 @@
       if(soundEnabled&&correct)VB.playCorrect();
       const catchInfo=correct&&fishing?VB.landFish(fish):null;
       if(catchInfo)stats.fishCount=(p.fishCount||0)+1;
-      if(!skip)onFeedback({word:w,reason:grade.reason,correct,retry,listening,catchInfo,pet:p.look?.pet,combo:retry||stats.correctCount%3===0});
+      if(!skip)onFeedback({cafe:restaurant&&correct?{look:p.look,turn}:null,word:w,reason:grade.reason,correct,retry,listening,catchInfo,pet:p.look?.pet,combo:retry||stats.correctCount%3===0});
       if(stats.currentIndex===words.length&&!VB.hasRetry(stats))onFinishAll(stats);
       else onProgress(stats);
     }
     function change(raw){
       if(locked.current)return;
       setText(raw);setMessage('');
+      if(restaurant&&!composing.current&&raw.trim()&&VB.matchesEnglish(w.en,raw)){
+        finish(VB.grade(w,raw,false,s.strictVietnameseAccents,words));
+      }
     }
     function submit(e){
       e.preventDefault();
@@ -78,7 +85,7 @@
     const typing={
       maxLength:1024,
       onCompositionStart:()=>{composing.current=true;},
-      onCompositionEnd:()=>{composing.current=false;},
+      onCompositionEnd:e=>{composing.current=false;if(restaurant)change(e.currentTarget.value);},
       onKeyDown:e=>{
         if(e.key!=='Enter')return;
         if(composing.current||e.nativeEvent.isComposing||e.keyCode===229||e.repeat)e.preventDefault();
@@ -91,7 +98,8 @@
     const placeholder=translation?'Gõ nghĩa tiếng Việt':'Gõ từ tiếng Anh';
     let revealed=0;
     const masked=Array.from(reference).map(ch=>ch===' '||revealed++<hints?ch:'_').join(' ');
-    return h(VB.WordCard,{word:w,index,total:retry?p.retryQueue.length:words.length,retry,points,inputRef:input,pet:p.look?.pet,listening,fishing},
+    return h(VB.WordCard,{word:w,index,total:retry?p.retryQueue.length:words.length,retry,points,inputRef:input,pet:p.look?.pet,listening,fishing,restaurant},
+      restaurant&&h(VB.CafeOrder,{look:p.look,turn,word:w,count:VB.served(p)}),
       fishing&&h(VB.Pond,{look:p.look,fish,count:p.fishCount||0}),
       h('div',{className:'vb-prompt'},
         listening ? h(React.Fragment,null,
@@ -104,7 +112,7 @@
                 String(value).replace('.',',')+'×')))),
           soundEnabled===false ? h('small',{role:'status'},'Đang tắt tiếng. Bật loa rồi chọn Nghe lại.') : speechError && h('small',{role:'alert'},'Không phát được giọng đọc. Hãy thử Nghe lại hoặc dùng Gợi ý.'),
           hints>0 && h('h2',{className:'vb-target'},masked))
-          : h('h2',{className:'vb-target',lang:memory?'vi':'en'},memory?w.vi:w.en),
+          : !restaurant&&h('h2',{className:'vb-target',lang:memory?'vi':'en'},memory?w.vi:w.en),
         translation&&h('small',null,[w.phonetic,w.partOfSpeech,w.example,w.note].filter(Boolean).join(' · ')),
         !listening&&hints>0&&h('p',null,masked)),
       h('form',{onSubmit:submit},

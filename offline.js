@@ -76,7 +76,7 @@
     });
     const grammar=JSON.parse(localStorage.getItem(grammarKey)||'{}');
     for(const [key,done] of Object.entries(data.grammar)){
-      if(done===true&&/^\d+-(order|gap|error|rewrite|audio)(-\d+)?$/.test(key))grammar[key]=true;
+      if(done===true&&/^(?:\d+-(?:order|gap|error|rewrite|audio)|translate-\d+-order)(-\d+)?$/.test(key))grammar[key]=true;
     }
     const known=new Set((await VB.bankList()).map(row=>row.pair));
     const fresh=words.filter(w=>!known.has(JSON.stringify([VB.normalizeViStrict(w.en),VB.normalizeViStrict(w.vi)])));
@@ -87,9 +87,9 @@
   }
   class OfflineTools extends HTMLElement{
     connectedCallback(){
-      if(this.firstElementChild)return;
+      if(this.firstElementChild){this.update();return}
       this.innerHTML=`<details>
-        <summary><span class="net"></span><span class="available" role="status"></span><span class="arrow">⌄</span></summary>
+        <summary><span class="net"></span><span class="available" role="status"></span></summary>
         <div class="offline-body">
           <p class="guide"></p>
           <div class="offline-actions"><button type="button" class="save-offline"></button>
@@ -101,6 +101,21 @@
           <input hidden type="file" accept=".json,application/json"><p role="alert"></p>
         </div></details>`;
       const find=s=>this.querySelector(s);
+      if(this.classList.contains('header-network')){
+        const details=find('details'),summary=find('summary');
+        summary.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"><path d="M2 8Q12 -1 22 8M5 12Q12 6 19 12M8.5 16Q12 13 15.5 16M12 20h.01"/><path class="net-off" d="M3 3l18 18"/></svg>');
+        find('.offline-body').prepend(find('.available'));
+        const close=e=>{if(!this.contains(e.target))details.open=false};
+        details.ontoggle=()=>{
+          this.listeners?.abort();
+          if(!details.open)return;
+          this.listeners=new AbortController();
+          for(const event of ['pointerdown','focusin'])document.addEventListener(event,close,{signal:this.listeners.signal});
+        };
+        details.onkeydown=e=>{
+          if(e.key==='Escape'){details.open=false;summary.focus()}
+        };
+      }
       const input=find('input');
       find('.save-offline').onclick=async()=>{
         if(registration?.waiting){
@@ -122,11 +137,16 @@
       };
       this.update();
     }
+    disconnectedCallback(){this.listeners?.abort()}
     update(){
       const find=s=>this.querySelector(s);
       this.dataset.state=status;
       find('.net').textContent=navigator.onLine?'Có mạng':'Ngoại tuyến';
       find('.available').textContent=labels[status];
+      this.dataset.online=String(navigator.onLine);
+      const title=find('.net').textContent+' · '+labels[status];
+      find('summary').title=title;
+      find('summary').setAttribute('aria-label',title);
       find('.guide').textContent=status==='unsupported'?'Hãy dùng địa chỉ HTTPS hoặc localhost trong trình duyệt hỗ trợ.':
         status==='failed'?'Kết nối mạng và thử lại. Kiểm tra dung lượng trống nếu tải không thành công.':
         status==='update'?'Cập nhật sẽ tải lại trang. Hãy hoàn thành lượt học ở các tab khác trước.':

@@ -1,0 +1,33 @@
+.vb-choices [data-mode=flashcards]{--scene:url('./art/sakura.svg');--base:#513257}
+.fc-options{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0;color:var(--text-muted)}
+.fc-options button{flex:auto}
+.fc{display:grid;gap:14px;margin:12px auto;width:calc(100% - 24px);max-width:670px;grid-template-columns:minmax(0,1fr);padding:clamp(12px,3vw,28px);text-align:center}
+.fc h1{font-size:clamp(19px,4vw,28px)}
+.fc .pet-art{position:static;width:68px;height:60px}
+.fc-row,.fc-tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fc-tools{justify-content:center}
+.fc .vb-btn-secondary{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:14px;min-height:42px;padding:6px 13px}
+.fc progress{width:100%;height:9px;border-radius:10px;overflow:hidden;background:#101831;accent-color:var(--mint)}
+.fc progress::-webkit-progress-bar{background:#101831}
+.fc progress::-webkit-progress-value{background:var(--mint)}
+.fc-card{width:100%;perspective:1100px;touch-action:pan-y pinch-zoom;border-radius:24px}
+.fc-turn{display:grid;transform-style:preserve-3d}
+.fc-card[aria-pressed=true] .fc-turn,.fc-side.fc-back{transform:rotateY(180deg)}
+.fc-side{grid-area:1/1;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;
+ min-height:clamp(230px,35dvh,340px);padding:24px 16px;overflow-wrap:anywhere;border-radius:24px;
+ border:2px solid #b5cfff88;background:url('./art/starlight.svg'),linear-gradient(135deg,#43377e,#254965);color:#fff5dc;box-shadow:0 5px #10183177}
+.fc-side.fc-back{background:url('./art/starlight.svg'),linear-gradient(135deg,#16495a,#155449);border-color:#9ef5cd88}
+.fc-side strong{font-size:clamp(26px,5vw,40px);line-height:1.25;max-width:100%}
+.fc-side small{font-size:13px;color:#d6eaff;margin:auto 0 6px}
+.fc-side small:first-child{letter-spacing:.14em;margin:0 0 auto}
+.fc-side em{color:#d1fff5;font-size:16px}
+.fc-tools [aria-pressed=true]{color:#ffda78}
+.fc-rates{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fc-rates button{min-height:50px;border-radius:16px;color:#172339;font-weight:800;font-size:clamp(13px,3.3vw,17px)}
+.fc-rates button:disabled{opacity:.5}
+.fc-rates .again{background:#ffaba6}
+.fc-rates .hard{background:#ffe09c}
+.fc-rates .known{background:#8cf0ca}
+.fc p{font-size:14px;color:var(--text-muted);overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){.fc-turn{transition:transform .38s ease-in-out}}
+@media(max-width:400px){.fc{gap:10px}.fc .vb-btn-secondary{padding-inline:8px;font-size:13px}.fc .pet-art{width:50px;height:48px}}

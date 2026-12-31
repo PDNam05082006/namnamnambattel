@@ -22,7 +22,7 @@
     const [feedback,setFeedback]=useState(null);
     useEffect(()=>{
       if(!feedback)return;
-      const duration = !feedback.correct ? 2600 : feedback.listening || feedback.catchInfo ? 2200 : 650;
+      const duration = feedback.cafe ? 2600 : feedback.battle ? (feedback.correct?2300:3900) : !feedback.correct ? 2600 : feedback.listening || feedback.catchInfo ? 2200 : 650;
       const timer=setTimeout(()=>setFeedback(null),duration);
       return ()=>clearTimeout(timer);
     },[feedback]);
@@ -678,7 +678,7 @@
           settings && settings.strictVietnameseAccents !== undefined
             ? Boolean(settings.strictVietnameseAccents)
             : true,
-        timeLimitSec: Number(settings && settings.timeLimitSec) || 0,
+        timeLimitSec: settings?.mode==='restaurant'?0:Number(settings && settings.timeLimitSec) || 0,
       };
       const matchWords = VB.prepareMatchWords(loadedWords, cleanSettings);
       const initState = {
@@ -1082,7 +1082,7 @@
         'main',
         { className: 'flex-1 pb-8 sm:pb-12' },
         screen === 'home' || !roomState
-          ? h(VB.HomeSetup, { look, openPets:()=>setWardrobeOpen('pet'),
+          ? h(VB.HomeSetup, { look, openWardrobe:()=>setWardrobeOpen(true), openPets:()=>setWardrobeOpen('pet'),
               initialRoomCode,
               onStartSolo: handleStartSolo,
               onCreateRoom: handleCreateRoom,

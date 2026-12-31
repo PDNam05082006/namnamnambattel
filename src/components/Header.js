@@ -54,7 +54,8 @@
         ),
         h(
           'div',
-          { className: 'flex items-center gap-2 shrink-0' },
+          { className: 'relative flex items-center gap-2 shrink-0' },
+          !roomId && h('offline-tools',{class:'header-network'}),
           !roomId && h('button', {
             type: 'button', className: 'closet-open vb-btn-secondary', onClick: openWardrobe,
             'aria-label': 'Phòng thay đồ', 'aria-haspopup': 'dialog', title: 'Phòng thay đồ',

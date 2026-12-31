@@ -448,6 +448,7 @@ select:focus-visible {
 [data-mode=listening] .mode-stage { aspect-ratio:2.35; }
 [data-mode=listening] .vb-mode-art { width:100%; height:86%; bottom:18%; right:-10%; }
 [data-mode=listening] .mode-buddy { width:40%; left:3%; height:50%; }
+[data-mode=restaurant] .mode-buddy { height:80%; width:36%; left:4%; }
 [data-mode=listening] .mode-stage::after {
   content:''; position:absolute; left:60%; transform:translateX(-50%); bottom:1%;
   height:30%; aspect-ratio:180/54; background:url('./art/keys.svg') center / contain no-repeat;

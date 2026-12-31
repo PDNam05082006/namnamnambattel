@@ -1,0 +1,55 @@
+:root {
+  --sky-top:#111e3b; --sky-low:#32568a; --horizon:#6983b1;
+  --orb:#fff6ca; --sky-specks:url('./art/starlight.svg');
+}
+:root[data-sky=morning] {
+  --sky-top:#184665; --sky-low:#49abb9; --horizon:#ffdf9f; --orb:#fff1aa;
+  --sky-specks:none;
+}
+:root[data-sky=afternoon] {
+  --sky-top:#443764; --sky-low:#c3708c; --horizon:#ffba7e; --orb:#ffdc96;
+  --sky-specks:none;
+}
+[data-theme]{--scene-bg:url('./art/moon-glade.svg') center/cover;--tint:#122958;--light:#83ffdd}
+[data-theme=galaxy]{--scene-bg:url('./art/starlight.svg'),radial-gradient(ellipse at 50% 80%,#ff92c5,transparent 50%),linear-gradient(145deg,#201550,#7450c0,#1a183f);--tint:#643bad;--light:#e0bcff}
+[data-theme=sakura]{--scene-bg:url('./art/sakura.svg') left/26% 100% no-repeat,url('./art/forest.svg') center/100% 100%;--tint:#a53c66;--light:#ffb6d7}
+[data-theme=frost]{--scene-bg:url('./art/ridges.svg') center bottom/100% 88% no-repeat,linear-gradient(#3f78ba,#9bffed 53%,#f7fbff);--tint:#428caa;--light:#a2edff}
+[data-theme=inferno]{--scene-bg:url('./art/volcano.svg') center/100% 100%;--tint:#ad3824;--light:#ffc184}
+[data-theme=ocean]{--scene-bg:url('./art/lake.svg') center/cover;--tint:#007682;--light:#7bf4ef}
+:root[data-theme]:not([data-theme=midnight]){
+ --bg-page:color-mix(in srgb,var(--tint) 30%,#0a1121);
+ --bg-tile:color-mix(in srgb,var(--tint) 32%,#162237);
+ --line:color-mix(in srgb,var(--tint) 52%,#8aa2c9);--mint:var(--light);
+ --sky-top:var(--bg-page);--sky-low:var(--tint);--horizon:var(--light)
+}
+.day-sky {
+  position:fixed; inset:0; pointer-events:none; z-index:-1;
+  background:radial-gradient(ellipse at 50% 0,#25365699,transparent 65%) top center/100% 820px no-repeat,
+    url('./art/starlight.svg') 0 0/320px 275px,var(--bg-page,#101e34);
+}
+.day-sky::before {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(#0c1b3122,#0c1b3155 56%,#0c1b31 100%),
+    url('./art/ridges.svg') center bottom / 100% 67% no-repeat,
+    var(--sky-specks),radial-gradient(circle at 93% 19%,#ffdeb43d,transparent 22vw),
+    linear-gradient(var(--sky-top),var(--sky-low) 47%,var(--horizon) 65%);
+}
+[data-sky=night] .day-sky::before {opacity:.7}
+@media(max-width:550px){
+  .day-sky::before {background-size:auto,150% 67%,auto,auto,auto}
+}
+
+sky-picker label,weather-picker label{display:flex;align-items:center;gap:10px;color:#f7f4ff;font-size:14px;font-weight:600}
+.theme-picker weather-picker label{margin-top:14px;justify-content:space-between}
+sky-picker select,weather-picker select{font:inherit;color:#fff;background:#1d2849;border:1px solid #99b4d688;border-radius:16px;padding:9px 10px;min-height:42px;cursor:pointer;max-width:100%}
+weather-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;container-type:size}
+weather-layer i{position:absolute;display:block;animation:weather-drop linear infinite}
+weather-layer[data-effect=rain] i{height:24px;width:1.5px;rotate:14deg;background:linear-gradient(transparent,#d2efffbb)}
+weather-layer[data-effect=snow] i{height:6px;width:6px;background:#fff;border-radius:50%;box-shadow:0 0 6px #cdf6ff;animation-name:weather-drift}
+weather-layer[data-effect=leaves] i{width:16px;height:9px;background:linear-gradient(35deg,#e67a41,#ffe28c);border-radius:100% 0;animation-name:weather-drift}
+weather-layer[data-effect=glow] i{height:5px;width:5px;border-radius:50%;background:#fffec3;box-shadow:0 0 10px 3px #ffe464;animation-name:weather-glow;animation-timing-function:ease-in-out}
+weather-layer[data-effect=stars] i{width:95px;height:2px;background:linear-gradient(90deg,#fff,transparent);border-radius:50%;rotate:-34deg;filter:drop-shadow(0 0 4px #bdf);animation-name:weather-star}
+@keyframes weather-drop{to{translate:-28cqh 120cqh}}
+@keyframes weather-drift{35%{translate:5cqw 40cqh;rotate:120deg}75%{translate:-4cqw 86cqh;rotate:270deg}100%{translate:2cqw 118cqh;rotate:360deg}}
+@keyframes weather-glow{0%,100%{opacity:0}45%{opacity:1;translate:24px -28px}85%{translate:-4px -56px}}
+@keyframes weather-star{0%,15%,100%{opacity:0}3%{opacity:1}15%,100%{translate:-50cqw 34cqw}}

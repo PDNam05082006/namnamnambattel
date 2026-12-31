@@ -1,0 +1,27 @@
+.vb-choices [data-mode=combined]{--scene:url('./art/moon-glade.svg');--base:#36325e}
+.mixed{padding:clamp(12px,2vw,20px);text-align:center}
+.mixed-info,.mixed-steps{display:flex;justify-content:space-between;gap:6px;align-items:center}
+.mixed-info{font-size:14px;color:var(--text-muted);margin-bottom:10px}
+.mixed-info span:last-child{color:var(--gold)}
+.mixed .duel-hud,.mixed .duel-ribbon,.combo-win .duel-hud,.combo-win .duel-ribbon{display:none}
+.mixed .duel-scene,.combo-win .duel-scene{height:clamp(110px,20vh,180px)}
+.mixed-steps{list-style:none;margin:14px auto;padding:0;max-width:650px}
+.mixed-steps li{flex:1;padding:10px 0;border-bottom:3px solid #465b7a;color:var(--text-muted);font-size:14px;font-weight:700}
+.mixed-steps [aria-current]{border-color:var(--gold);color:var(--gold)}
+.mixed-steps li.done{color:var(--mint);border-color:var(--mint)}
+.mixed form{max-width:700px;margin:auto}
+.mixed h2{font-size:clamp(20px,3vw,28px);margin:8px 0;overflow-wrap:anywhere;color:var(--gold)}
+.mixed .vb-answer{margin:14px auto 6px}
+.mixed p,.mixed small{overflow-wrap:anywhere;color:var(--text-muted)}
+.mixed .mixed-line,.mixed .mixed-pool{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.mixed .mixed-line{min-height:60px;border:1px dashed #9cd5dd;border-radius:16px;background:#101f36;padding:8px}
+.mixed-chip{padding:8px 12px;border-radius:12px;min-height:42px;background:#544978;color:#fff;overflow-wrap:anywhere;max-width:100%;font-weight:700}
+.mixed-line .mixed-chip{background:var(--mint);color:#123240}
+.combo-win{width:min(94vw,530px);background:#1b3450;border:2px solid var(--mint);border-radius:28px;padding:14px;text-align:center;color:#fff;overflow-wrap:anywhere;max-height:94dvh;overflow:auto}
+.combo-win strong{display:block;font-size:21px;color:var(--gold);margin:14px auto 8px}
+.combo-win button{margin-top:14px}
+@media(prefers-reduced-motion:no-preference){
+  .combo-win .duel-enemy{animation:mixed-fall .55s .52s ease-in forwards}
+  @keyframes mixed-fall{to{opacity:0;scale:.4;rotate:16deg;translate:12% 24%}}
+}
+@media(max-width:510px){.mixed-steps li{font-size:12px}.mixed-steps{gap:3px}.mixed p{font-size:14px}.mixed .duel-scene{height:105px}}

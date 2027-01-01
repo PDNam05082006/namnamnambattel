@@ -168,3 +168,9 @@ body:has(.keep) header { display: none; }
  @keyframes burst-gems{from{opacity:0;transform:rotate(var(--angle)) translateY(0)}35%{opacity:1}to{opacity:0;transform:rotate(var(--angle)) translateY(-760%)}}
  @keyframes boss-banner{from{opacity:0;transform:scale(.7)}30%,80%{opacity:1;transform:scale(1)}to{opacity:0;translate:0 -15%}}
 }
+
+.keep .keep-label.targeted{background:#ffe395;color:#382139;box-shadow:0 0 0 2px #ffb845,0 0 14px #ffc340}
+.keep-quiz{width:100%;min-height:112px;max-height:34dvh;overflow:auto;overflow-wrap:anywhere}
+.keep-quiz strong{display:block;color:var(--gold);font-size:16px;margin-bottom:4px}
+.keep-quiz .quiz-choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.keep-quiz .quiz-choices button{font-size:14px;padding:5px 8px;min-height:42px;justify-content:center;text-align:center}

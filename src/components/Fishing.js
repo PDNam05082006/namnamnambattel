@@ -83,7 +83,7 @@
     }
     return h('div',{className:'aquarium'},
       caught!=null&&h('p',null,'Bạn câu được '+caught+' con trong ván này.'),
-      !home&&caught==null&&h('p',null,'Đọc nghĩa tiếng Việt, gõ từ tiếng Anh rồi nhấn Kéo cần. Cá bắt được sẽ lưu trên trình duyệt này.'),
+      !home&&caught==null&&h('p',null,'Trả lời đúng để kéo cá lên. Cá bắt được sẽ lưu trên trình duyệt này.'),
       h('details',null,h('summary',null,h(Fish,{id:2}),'Bể cá của bạn · '+total+'/'+species.length+' loài',h(VB.Icon,{name:'chevronDown'})),
         h('div',{className:'fish-tank'},tank.length?tank.map((id,i)=>h('div',{key:id,style:{top:(i%3*28+2)+'%',left:(i<3?2:51)+'%',animationDelay:-i*3.5+'s'}},h(Fish,{id}))):'Bể đang trống'),
         h('p',null,'Chọn cá để thả vào bể hoặc cất lại · '+tank.length+'/6'),

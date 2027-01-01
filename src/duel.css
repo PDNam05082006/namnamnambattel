@@ -188,3 +188,8 @@
   .duel-typing small { display: none; }
   .duel-typing .vb-target { font-size: 26px; }
 }
+
+.solo-duel-input{display:flex;align-items:center;gap:10px;margin:12px auto;max-width:650px}
+.solo-duel-input .vb-answer{margin:0;min-width:0;flex:1}
+.solo-duel-input button{flex:none;padding-inline:12px}
+.quiz-choices button{overflow-wrap:anywhere;white-space:normal}

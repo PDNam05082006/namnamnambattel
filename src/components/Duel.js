@@ -9,20 +9,46 @@
     return { combo, hits: Number(landed), points: !landed ? 0 : combo % 3 === 0 ? 20 : 10 };
   };
 
-  function optionsFor(word, words) {
+  VB.quizOptions=function(word,words,match){
+    // In shared rooms both clients must draw the same distractors for a given round.
+    let seed=Number(match)||1;
+    for(const ch of word.en)seed=(Math.imul(seed,31)+ch.codePointAt(0))>>>0;
+    function shuffle(items){
+      if(match==null)return VB.shuffleWords(items);
+      const list=items.slice();
+      for(let i=list.length-1;i>0;i--){
+        seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+        const j=Math.floor(seed/4294967296*(i+1));
+        [list[i],list[j]]=[list[j],list[i]];
+      }
+      return list;
+    }
     const key = text => text.trim().normalize('NFC').toLowerCase();
-    const used = new Set([key(word.vi), ...(word.viAccepted||[]).map(key)]);
+    const used = new Set(VB.translationAnswers(word).map(key));
     const choices = [word.vi];
-    for (const item of [...VB.shuffleWords(words), ...VB.shuffleWords(VB.SAMPLE_WORDS)]) {
+    for (const item of [...shuffle(words), ...shuffle(VB.SAMPLE_WORDS)]) {
       if (key(word.en) === key(item.en)) continue;
-      const meanings = [key(item.vi), ...(item.viAccepted || []).map(key)];
+      const meanings = VB.translationAnswers(item).map(key);
       if (meanings.some(value => used.has(value))) continue;
       meanings.forEach(value => used.add(value));
       choices.push(item.vi);
       if (choices.length === 4) break;
     }
-    return VB.shuffleWords(choices);
-  }
+    return shuffle(choices);
+  };
+
+  VB.QuizChoices=function QuizChoices({word,words,choose,match,disabled=false}){
+    const choices=React.useMemo(()=>VB.quizOptions(word,words,match),[word,words,match]);
+    const [misses,setMisses]=React.useState([]);
+    return h('div',{className:'duel-options quiz-choices'},choices.map(choice=>{
+      const missed=misses.includes(choice);
+      return h('button',{key:choice,type:'button',disabled:disabled||missed,className:missed?'wrong':'',
+        onClick:()=>{
+          if(choice!==word.vi)setMisses(old=>[...old,choice]);
+          choose(choice);
+        }},choice);
+    }));
+  };
 
   function health(name, value) {
     return h('div', { className: 'duel-health' },
@@ -71,7 +97,10 @@
     const timer = React.useRef(null);
     const index = turn ? turn.index : me.currentIndex;
     const word = words[index];
-    const answers = React.useMemo(() => word ? optionsFor(word, roomState.pool || words) : [], [word, words, roomState.pool]);
+    const quiz=!settings.duelLanguage||settings.duelLanguage==='quiz';
+    const toVi=settings.duelLanguage==='vi';
+    const answers=React.useMemo(()=>quiz&&word?VB.quizOptions(word,roomState.pool||words):[],[quiz,word,words,roomState.pool]);
+    const [typed,setTyped]=React.useState('');
     const correct = turn?.right;
     const { combo = 0, best = 0, dealt = 0, taken = 0 } = me.duel || {};
     const capacity = settings.review ? words.length : Math.ceil(words.length * 0.65);
@@ -85,14 +114,14 @@
     function answer(choice) {
       if (lock.current || finished || !word || !choice) return;
       lock.current = true;
-      const right = choice === word.vi;
+      const right = quiz?choice===word.vi:VB.matchesDuelAnswer(choice,word,settings.duelLanguage);
       const { combo: chain, hits, points } = VB.duelStrike(combo, right);
       const duel = {
         combo: chain, best: Math.max(chain, best),
         dealt: dealt + hits, taken: taken + (right ? 0 : 1),
       };
       const update = {
-        errors:right?me.errors:{...me.errors,[word.id]:{answer:word.vi,text:choice}},
+        errors:right?me.errors:{...me.errors,[word.id]:{answer:quiz||toVi?word.vi:word.en,text:choice}},
         duel, score: me.score + points, currentIndex: index + 1,
         correctCount: (me.correctCount || 0) + Number(right),
         mistakes: me.mistakes + Number(!right),
@@ -106,14 +135,14 @@
       timer.current = setTimeout(() => {
         if (end) onFinishAll(update);
         else {
-          setTurn(null);
+          setTyped('');setTurn(null);
           lock.current = false;
         }
       }, right ? 950 : 1550);
     }
 
     React.useEffect(() => {
-      if (finished || turn) return;
+      if (finished || turn || !quiz) return;
       function shortcuts(e) {
         if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || !/^[1-4]$/.test(e.key)) return;
         answer(answers[Number(e.key) - 1]);
@@ -126,7 +155,7 @@
     if (finished) return h(VB.ResultsScreen, { roomState, role: 'host', onRematch, onLeaveRoom: onLeave,
       arenaResult: { winner: tied ? null : won ? 'host' : 'guest', mine, theirs } });
     const message = turn ? (correct ? (turn.points === 20 ? 'Thưởng combo · +20 điểm' : 'Tấn công · +10 điểm')
-        : 'Quỷ Lửa phản công') : 'Chọn nghĩa đúng để tấn công';
+        : 'Quỷ Lửa phản công') : quiz?'Chọn nghĩa đúng để tấn công':'Gõ đáp án rồi nhấn Enter để tấn công';
 
     return h('section', { className: 'duel' },
       h('div', { className: 'duel-title' },
@@ -143,8 +172,13 @@
           h('span', null, 'Combo ', h('b', null, '×' + combo))),
       h('div', { className: 'vb-tile duel-question' },
           h('p', { role: 'status' }, message),
-          h('h2', { lang: 'en' }, word.en, h('button', { type: 'button', 'aria-label': 'Nghe phát âm',
+          h('h2', { lang: quiz||toVi?'en':'vi' }, quiz||toVi?word.en:word.vi, (quiz||toVi)&&h('button', { type: 'button', 'aria-label': 'Nghe phát âm',
             onClick: () => VB.speakEnglish(word.en) }, h(VB.Icon, { name: 'volume2', size: 22 }))),
+          !quiz?h('form',{className:'solo-duel-input',onSubmit:e=>{e.preventDefault();if(typed.trim())answer(typed);}},
+            h('input',{...VB.answerProps,key:index,value:typed,readOnly:!!turn,
+              placeholder:toVi?'Gõ nghĩa tiếng Việt':'Gõ từ tiếng Anh',lang:toVi?'vi':'en',
+              onChange:e=>setTyped(e.target.value)}),
+            h('button',{className:'vb-btn-primary',disabled:!!turn||!typed.trim()},'Tấn công')):
           h('div', { className: 'duel-options' }, answers.map((choice, i) => {
             const state = turn && (choice === word.vi ? 'right' : choice === turn.choice ? 'wrong' : '');
             return h('button', { key: i, type: 'button', className: state || '',
@@ -153,7 +187,7 @@
               state && h(VB.Icon, { name: state === 'right' ? 'checkCircle' : 'xCircle', size: 22 }));
           })),
           h('small', null, turn && !correct ? word.en + ' — ' + word.vi :
-            'Bấm đáp án hoặc nhấn phím 1–4. Cứ 3 câu đúng liên tiếp, bạn được thưởng 10 điểm.'))
+            !quiz?(toVi?'Nhập một nghĩa có dấu.':'Không phân biệt chữ hoa và chữ thường.'):'Bấm đáp án hoặc nhấn phím 1–4. Cứ 3 câu đúng liên tiếp, bạn được thưởng 10 điểm.'))
     );
   };
 })(window);

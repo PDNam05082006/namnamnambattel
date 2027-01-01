@@ -106,6 +106,8 @@
         h('b', null, p.score + ' điểm'),
         h('p', null, arena ? battle[id].hp + ' máu · ' + (battle[id].strikes || 0) + ' lượt ra đòn · Combo ×' + battle[id].best
           : rate(p) + ' chính xác · ' + VB.formatDuration(p.elapsedMs)),
+        settings.mode==='fishing'&&h('p',null,'Đã câu '+(p.fishCount||0)+' con cá'),
+        settings.mode==='restaurant'&&h('p',null,'Đã phục vụ '+VB.served(p)+' khách'),
         castleMatch ? h('p',null,(p.castle?.hp??5)+'/5 máu · '+p.hintsUsed+' gợi ý') : !arena && h('p', null, p.mistakes + ' ký tự cần sửa · ' + p.hintsUsed + ' gợi ý · ' + p.skippedCount + ' lần bỏ qua'));
     }
 

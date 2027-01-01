@@ -53,3 +53,27 @@ weather-layer[data-effect=stars] i{width:95px;height:2px;background:linear-gradi
 @keyframes weather-drift{35%{translate:5cqw 40cqh;rotate:120deg}75%{translate:-4cqw 86cqh;rotate:270deg}100%{translate:2cqw 118cqh;rotate:360deg}}
 @keyframes weather-glow{0%,100%{opacity:0}45%{opacity:1;translate:24px -28px}85%{translate:-4px -56px}}
 @keyframes weather-star{0%,15%,100%{opacity:0}3%{opacity:1}15%,100%{translate:-50cqw 34cqw}}
+
+/* Keep native selection, keyboard navigation and the system picker as fallback. */
+@supports (appearance:base-select){
+  :is(sky-picker,weather-picker) select,
+  :is(sky-picker,weather-picker) select::picker(select){appearance:base-select}
+  :is(sky-picker,weather-picker) select{
+    align-items:center;justify-content:space-between;gap:6px;line-height:1.35;
+    border-radius:20px;padding-inline:14px;min-width:0
+  }
+  :is(sky-picker,weather-picker) select:open{border-color:#8ff0d9;outline:none;box-shadow:0 0 0 3px #80efda22}
+  :is(sky-picker,weather-picker) select::picker-icon{color:#a6efde}
+  :is(sky-picker,weather-picker) select::picker(select){
+    background:#192a47;color:#f4f4ff;border:1px solid #607c9e;border-radius:20px;
+    box-shadow:0 12px 32px #060f2266;padding:6px;margin-block:7px;
+    max-height:min(360px,52dvh);max-width:94vw;overflow:auto;overscroll-behavior:contain
+  }
+  :is(sky-picker,weather-picker) option{
+    display:flex;justify-content:space-between;gap:8px;min-height:42px;
+    padding:8px 12px;border-radius:14px;font:inherit;cursor:pointer
+  }
+  :is(sky-picker,weather-picker) option::checkmark{order:1}
+  :is(sky-picker,weather-picker) option:is(:hover,:focus-visible){background:#344b70;outline:none}
+  :is(sky-picker,weather-picker) option:checked{background:#99efd9;color:#113443;font-weight:700}
+}

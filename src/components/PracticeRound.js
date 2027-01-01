@@ -20,15 +20,18 @@
           feedback.battle&&h('span',null,feedback.sentence),
           catchInfo&&h(VB.Catch,{info:catchInfo}),
           (!correct||listening||catchInfo)&&h('span',null,word.en+' · '+word.vi)),
-        !correct&&h('small',null,retry?'Đã hết lượt gõ lại':'Bạn sẽ được gõ lại từ này ở cuối lượt.'),
+        !correct&&h('small',null,retry?'Đã hết lượt gõ lại':'Bạn sẽ được thử lại từ này ở cuối lượt.'),
         (!correct||listening||catchInfo)&&h('small',null,'Chạm để tiếp tục')));
   };
 
-  function PracticeRound({words,localPlayer:p,settings:s,retry,onFeedback,soundEnabled,onProgress,onFinishAll}){
+  function PracticeRound({words,match,localPlayer:p,settings:s,retry,onFeedback,soundEnabled,onProgress,onFinishAll}){
     const index=retry?(p.retryIndex||0):p.currentIndex;
     const w=words[retry?p.retryQueue[index]:index];
     const restaurant=s.mode==='restaurant',turn=retry?p.retryQueue[index]:index;
-    const listening=s.mode==='listening', fishing=s.mode==='fishing', memory=restaurant||fishing||s.mode==='memory_spelling', translation=!listening&&!memory;
+    const listening=s.mode==='listening',fishing=s.mode==='fishing';
+    const quiz=(restaurant||fishing)&&s.duelLanguage==='quiz';
+    const memory=((restaurant||fishing)&&!quiz&&s.duelLanguage!=='vi')||s.mode==='memory_spelling';
+    const translation=!listening&&!memory&&!quiz;
     const [fish]=React.useState(()=>fishing?VB.hookFish():null);
     const [text,setText]=React.useState(''), [hints,setHints]=React.useState(0);
     const [message,setMessage]=React.useState(''), [speechError,setSpeechError]=React.useState(false);
@@ -66,8 +69,8 @@
     function change(raw){
       if(locked.current)return;
       setText(raw);setMessage('');
-      if(restaurant&&!composing.current&&raw.trim()&&VB.matchesEnglish(w.en,raw)){
-        finish(VB.grade(w,raw,false,s.strictVietnameseAccents,words));
+      if(restaurant&&!composing.current&&raw.trim()&&VB.matchesDuelAnswer(raw,w,s.duelLanguage)){
+        finish({d:0});
       }
     }
     function submit(e){
@@ -99,7 +102,7 @@
     let revealed=0;
     const masked=Array.from(reference).map(ch=>ch===' '||revealed++<hints?ch:'_').join(' ');
     return h(VB.WordCard,{word:w,index,total:retry?p.retryQueue.length:words.length,retry,points,inputRef:input,pet:p.look?.pet,listening,fishing,restaurant},
-      restaurant&&h(VB.CafeOrder,{look:p.look,turn,word:w,count:VB.served(p)}),
+      restaurant&&h(VB.CafeOrder,{look:p.look,turn,word:w,memory,count:VB.served(p)}),
       fishing&&h(VB.Pond,{look:p.look,fish,count:p.fishCount||0}),
       h('div',{className:'vb-prompt'},
         listening ? h(React.Fragment,null,
@@ -113,8 +116,9 @@
           soundEnabled===false ? h('small',{role:'status'},'Đang tắt tiếng. Bật loa rồi chọn Nghe lại.') : speechError && h('small',{role:'alert'},'Không phát được giọng đọc. Hãy thử Nghe lại hoặc dùng Gợi ý.'),
           hints>0 && h('h2',{className:'vb-target'},masked))
           : !restaurant&&h('h2',{className:'vb-target',lang:memory?'vi':'en'},memory?w.vi:w.en),
-        translation&&h('small',null,[w.phonetic,w.partOfSpeech,w.example,w.note].filter(Boolean).join(' · ')),
+        translation&&!restaurant&&h('small',null,[w.phonetic,w.partOfSpeech,w.example,w.note].filter(Boolean).join(' · ')),
         !listening&&hints>0&&h('p',null,masked)),
+      quiz?h(VB.QuizChoices,{word:w,words,match,choose:choice=>finish({d:Number(choice!==w.vi),typed:choice,answer:w.vi,reason:'Chọn chưa đúng'})}):
       h('form',{onSubmit:submit},
         h('input',{...VB.answerProps,...typing,value:text,ref:input,placeholder,'aria-label':placeholder,
           enterKeyHint:listening?'next':'done',onChange:e=>change(e.target.value)}),

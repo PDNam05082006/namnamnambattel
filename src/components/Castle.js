@@ -4,7 +4,8 @@
   const pick=list=>list[Math.floor(Math.random()*list.length)];
 
   const warningMs=2500;
-  VB.castlePlan=function(words){
+  VB.castlePlan=function(words,language='en'){
+    const field=language==='vi'?'vi':'en';
     const bossSize=words.length<=2?words.length:pick([2,3]);
     const at=Math.floor(Math.random()*words.length);
     // Sample the whole match, avoiding duplicate spellings on the same boss.
@@ -13,10 +14,10 @@
     while(pool.length && ids.length<bossSize){
       const id=pick(pool);
       ids.push(id);
-      const answer=VB.normalizeViStrict(words[id].en);
-      pool=pool.filter(i=>VB.normalizeViStrict(words[i].en)!==answer);
+      const answer=VB.normalizeViStrict(words[id][field]);
+      pool=pool.filter(i=>VB.normalizeViStrict(words[i][field])!==answer);
     }
-    const typingTime=word=>9000+Array.from(word.en).length*850;
+    const typingTime=word=>9000+Array.from(word[field]).length*850;
     const plan=words.map((word,id)=>({
       id,ids:[id],kind:pick(['plum','ember','ocean','moss']),
       column:pick([0,1,2]),rest:1000+Math.floor(Math.random()*1501),limit:12000+typingTime(word),gap:5000+Math.floor(Math.random()*4001)
@@ -73,7 +74,13 @@
     const side=role==='guest'?'guest':'host';
     const me=players[side],other=roomState.isSolo?null:players[side==='host'?'guest':'host'];
     const terrain=VB.useWorld(roomState.world);
-    const [plan]=React.useState(()=>roomState.castlePlan||VB.castlePlan(words));
+    const language=settings.duelLanguage||'en';
+    const quiz=language==='quiz',toVi=language==='vi';
+    const prompt=i=>language==='en'?words[i].vi:words[i].en;
+    const solution=i=>toVi?VB.translationAnswers(words[i])[0]||words[i].vi:VB.englishHint(words[i].en);
+    const placeholder=toVi?'Gõ nghĩa tiếng Việt':'Gõ từ tiếng Anh';
+    const [selected,select]=React.useState(null);
+    const [plan]=React.useState(()=>roomState.castlePlan||VB.castlePlan(words,language));
     const [scene,setScene]=React.useState(()=>VB.castleNext(plan,{index:0,lanes:[],readyAt:0},0));
     const [start,setStart]=React.useState(0);
     const [hints,setHints]=React.useState({});
@@ -90,8 +97,9 @@
     const completed=bossHere?bossDone:order;
     const live=lanes.flatMap(l=>l.ids).filter(i=>!completed.includes(i));
     const guess=VB.normalizeViStrict(text);
-    const target=!guess?undefined:live.find(i=>VB.normalizeViStrict(words[i].en)===guess)
-      ?? live.find(i=>VB.matchesEnglish(words[i].en,guess));
+    const active=live.includes(selected)?selected:live[0];
+    const target=quiz||!guess?undefined:live.find(i=>VB.normalizeViStrict(words[i][language])===guess)
+      ?? live.find(i=>VB.matchesDuelAnswer(guess,words[i],language));
     const progress=lane=>Math.max(0,Math.min(1,(age-lane.at)/lane.limit));
     const expired=lanes.find(l=>progress(l)>=1);
     const look=VB.cleanLook(me.look);
@@ -123,9 +131,10 @@
 
     function hint(i){
       if(paused||!live.includes(i))return;
+      if(quiz){select(i);return}
       input.current?.focus({preventScroll:true});
       const key=bossHere?'boss-'+i:i;
-      const shown=VB.castleHint(VB.englishHint(words[i].en),hints[key]);
+      const shown=VB.castleHint(solution(i),hints[key]);
       if(!shown.length||shown===hints[key])return;
       setHints({...hints,[key]:shown});
       onProgress({hintsUsed:(me.hintsUsed||0)+1,hintedWordIds:[...new Set([...(me.hintedWordIds||[]),words[i].id])]});
@@ -169,16 +178,16 @@
     },[elapsedMs,paused,pausedAt,impact,target,warning]);
 
     function hintButton(i){
-      return {type:'button',disabled:completed.includes(i),'aria-label':'Gợi ý cho '+words[i].vi,
+      return {type:'button',disabled:completed.includes(i),'aria-label':(quiz?'Chọn ':'Gợi ý cho ')+prompt(i),
         onMouseDown:e=>e.preventDefault(),onClick:()=>hint(i)};
     }
     function label(i){
       const done=completed.includes(i);
       const shown=hints[bossHere?'boss-'+i:i];
-      const mask=shown&&!done && Array.from(VB.englishHint(words[i].en)).map((ch,k)=>
+      const mask=shown&&!done && Array.from(solution(i)).map((ch,k)=>
         shown.includes(k)||!(/[\p{L}\p{N}]/u.test(ch))?ch:'_').join('');
-      return h('button',{...hintButton(i),key:i,className:'keep-label'+(done?' struck':'')},
-        words[i].vi,mask&&h('span',{className:'keep-hint','aria-live':'polite'},mask));
+      return h('button',{...hintButton(i),key:i,className:'keep-label'+(done?' struck':quiz&&i===active?' targeted':'')},
+        prompt(i),mask&&h('span',{className:'keep-hint','aria-live':'polite'},mask));
     }
     function row(lane){
       const id=lane.ids.find(i=>!completed.includes(i))??lane.ids[0];
@@ -191,7 +200,7 @@
       return h('div',{key:lane.id,className:'keep-lane',style:{gridColumn:column}},
         h('div',{'data-id':lane.id,className:'keep-unit'+(hit?' hurt':'')+(impact?.finisher?' vanquished':''),
           style:{top:position+'%',transform:'translateY(-'+position+'%)'}},
-          h('button',{...hintButton(id),className:'keep-creature','aria-label':name+' · Gợi ý cho '+words[id].vi},
+          h('button',{...hintButton(id),className:'keep-creature','aria-label':name+(quiz?' · Chọn ':' · Gợi ý cho ')+prompt(id)},
             lane.boss ? h(VB.King,{phase}) : h('img',{className:'keep-beast '+kind,src:'./src/art/'+sprite+'.svg',width:160,height:140,draggable:false,alt:''})),
           lane.boss?h('div',{className:'keep-list'},lane.ids.map(label)):label(id)));
     }
@@ -227,8 +236,15 @@
             h('b',{className:'keep-pop',style:{left:impact.x,top:impact.y}},impact.hit?(impact.points?'+20':'✓'):'−'+impact.damage)))),
       h('div',{className:'keep-form'},
         // Some mobile keyboards keep composition open until Enter. Match the visible value on each input.
-        h('input',{...VB.answerProps,ref:input,value:text,'aria-label':'Gõ từ tiếng Anh',
-          placeholder:'Gõ từ tiếng Anh',onChange:e=>setText(e.target.value)})),
-      h('p',null,warning?'Chuẩn bị gõ từng từ trên Boss.':impact?.finisher?'Bạn đã hoàn thành tất cả từ trên Boss!':bossHere?'Chạm vào từng nghĩa trên Boss để nhận gợi ý.':'Chạm vào quái để mở thêm một chữ cái.'));
+        quiz?h('div',{className:'keep-quiz'},active!=null&&!impact&&h(React.Fragment,null,
+          h('strong',null,prompt(active)),
+          h(VB.QuizChoices,{key:(bossHere?'boss':'mob')+active,word:words[active],words,match:roomState.isSolo?null:roomState.matchSeq,disabled:paused,
+            choose:choice=>{
+              if(choice===words[active].vi)resolve([active],true);
+              else onProgress({struggledWordIds:[...new Set([...(me.struggledWordIds||[]),words[active].id])]});
+            }}))):
+        h('input',{...VB.answerProps,ref:input,value:text,'aria-label':placeholder,
+          placeholder,lang:language,onChange:e=>setText(e.target.value)})),
+      h('p',null,warning?'Chuẩn bị trả lời từng từ trên Boss.':impact?.finisher?'Bạn đã hoàn thành tất cả từ trên Boss!':quiz?'Chạm vào quái hoặc từ trên Boss để đổi mục tiêu.':bossHere?'Chạm vào từng từ trên Boss để nhận gợi ý.':'Chạm vào quái để mở thêm một chữ cái.'));
   };
 })(window.VB);

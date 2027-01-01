@@ -428,7 +428,7 @@ select:focus-visible {
 .vb-choices [data-mode=arena] { --scene:url('./art/forest.svg'); --base:#542f39; }
 .vb-choices [data-mode=castle] { --scene:url('./art/valley.svg'); --base:#303868; }
 .vb-mode-picker .vb-choices {
-  margin:14px 0 18px; gap:14px 10px; grid-template-columns:repeat(2,minmax(0,1fr));
+  position:relative; grid-auto-rows:max-content; overflow-y:auto; overscroll-behavior:contain; padding:8px 16px 20px; gap:14px 10px; grid-template-columns:repeat(2,minmax(0,1fr));
 }
 .vb-setup .vb-choices button {
   position:relative; overflow:hidden; display:flex; flex-direction:column;
@@ -439,7 +439,7 @@ select:focus-visible {
 }
 .vb-mode-art { width:100%; height:auto; filter:drop-shadow(0 2px 0 white); }
 .mode-stage {
-  position:relative; width:100%; aspect-ratio:1.5; max-height:190px;
+  flex:none; position:relative; width:100%; aspect-ratio:1.5; max-height:190px;
   background:var(--scene) center / cover no-repeat; overflow:hidden;
 }
 .mode-stage img { position:absolute; object-fit:contain; filter:drop-shadow(0 3px 2px #20133755); }
@@ -511,13 +511,27 @@ select:focus-visible {
 .vb-setup summary:focus-visible { outline: 2.5px solid var(--mint); outline-offset: 2px; }
 .vb-setup details[open] > summary > svg:last-child { transform: rotate(180deg); }
 .vb-games details { border-top: 1px solid var(--bg-page); }
-.vb-games .vb-mode-picker { border:0; margin-bottom:14px; }
-.vb-mode-picker summary { border-radius:14px; text-align:left; }
-.vb-mode-picker summary::-webkit-details-marker { display:none; }
-.vb-mode-picker summary .vb-mode-art { width:48px; flex:none; }
-.vb-mode-picker summary small { display:block; font-size:13px; color:var(--text-muted); }
-.vb-mode-picker summary strong { display:block; font-size:18px; line-height:1.35; }
-.vb-mode-picker summary > svg { flex:none; }
+html:has(.vb-mode-picker[open]) { overflow:hidden; }
+.vb-setup .vb-mode-trigger { justify-content:flex-start; width:100%; margin-bottom:14px; border-radius:14px; text-align:left; gap:10px; min-height:56px; }
+.vb-mode-picker {
+  padding:0; margin:auto; width:min(94vw,980px); max-width:none; max-height:88dvh;
+  background:var(--bg-page); color:var(--text-main); border:1px solid var(--line);
+  box-shadow:0 18px 64px #05092288; border-radius:24px; overflow:hidden;
+}
+.vb-mode-picker[open] {display:flex;flex-direction:column}
+.vb-mode-picker::backdrop {background:#030b1ccc;backdrop-filter:blur(4px)}
+.mode-heading {display:flex;align-items:center;justify-content:space-between;padding:10px 14px 10px 18px;gap:10px;flex:none}
+.mode-heading button {min-width:44px;min-height:44px;background:var(--bg-tile);border-radius:16px}
+.vb-mode-picker .vb-choices button:focus-visible {outline:3px solid var(--mint);outline-offset:2px}
+@media(max-width:520px){.vb-mode-picker .vb-choices{padding-inline:10px}}
+@media(min-width:850px){
+  .vb-mode-picker .vb-choices :is([data-mode=fishing],[data-mode=restaurant]){grid-column:auto}
+  .vb-mode-picker :is([data-mode=fishing],[data-mode=restaurant]) .mode-stage{aspect-ratio:1.5}
+}
+.vb-mode-trigger .vb-mode-art { width:48px; flex:none; }
+.vb-mode-trigger small { display:block; font-size:13px; color:var(--text-muted); }
+.vb-mode-trigger strong { display:block; font-size:18px; line-height:1.35; }
+.vb-mode-trigger > svg { margin-left:auto; flex:none; }
 .vb-toggle { min-height: 44px; cursor: pointer; }
 .vb-toggle input { width: 18px; height: 18px; accent-color: var(--mint); flex-shrink: 0; }
 .vb-setup .vb-connection { margin-top: 12px; padding-block: 6px; }
@@ -1036,7 +1050,7 @@ header .vb-btn-secondary { border-color:var(--line); }
 .vb-start .vb-btn-primary, .result-actions .vb-btn-primary {
   background:var(--gold); color:#412a12;
 }
-.vb-mode-picker summary { background:var(--field); padding-inline:10px; }
+.vb-mode-trigger { background:var(--field); padding-inline:10px; }
 .vb-timer { background:linear-gradient(120deg,#233f64,#433767); }
 .vb-timer .vb-meter { outline-color:var(--line); }
 .result-metric svg, .vb-stat strong { color:var(--mint); }

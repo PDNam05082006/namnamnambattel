@@ -199,7 +199,17 @@ assert.equal(attempts.errors[4].corrected,false);
 assert.deepEqual([attempts.score,attempts.currentIndex,attempts.correctCount],[20,4,1]);
 assert.ok(!VB.hasRetry(VB.resetPlayerMatchStats(attempts)));
 console.log('Final retry queue and first-attempt scoring OK');
-for(const mode of ['listening','castle']){
+assert.equal(VB.resetPlayerMatchStats({...fresh,fishCount:8}).fishCount,0);
+for(const mode of ['arena','castle','fishing','restaurant']){
+  for(const duelLanguage of ['en','vi','quiz']){
+    const room=VB.createInitialRoomState({settings:{mode,duelLanguage,timeLimitSec:120},sourceWords:list});
+    assert.equal(room.settings.mode,mode);
+    assert.equal(room.settings.duelLanguage,duelLanguage);
+    assert.equal(room.settings.timeLimitSec,mode==='restaurant'?0:120);
+    assert.equal(VB.parallelMode(mode),mode!=='arena');
+  }
+}
+for(const mode of ['listening','castle','fishing','restaurant']){
   const room=VB.createInitialRoomState({settings:{mode,shuffle:false},sourceWords:list});
   assert.equal(room.settings.mode,mode);
   assert.deepEqual(room.words.map(w=>w.id),list.map(w=>w.id));
@@ -278,3 +288,18 @@ console.log('Arena combo damage OK');
   }
   console.log('Pet progress and evolution OK');
 }
+
+const fruit={en:'apple',vi:'quả táo, táo'};
+const pool=[fruit,{en:'other',vi:'táo'},...['mận','ổi','xoài','lê'].map((vi,i)=>({en:'fruit'+i,vi}))];
+require('./src/constants/sampleWords.js');
+for(const words of [[fruit],pool]){
+  const choices=VB.quizOptions(fruit,words,7);
+  assert.equal(new Set(choices).size,4);
+  assert.ok(!choices.includes('táo'));
+  assert.deepEqual(choices,VB.quizOptions(fruit,JSON.parse(JSON.stringify(words)),7));
+  assert.deepEqual(choices.filter(c=>VB.matchesDuelAnswer(c,fruit,'quiz')),[fruit.vi]);
+}
+assert.ok(VB.matchesDuelAnswer('táo',fruit,'vi'));
+assert.ok(VB.matchesDuelAnswer('apple',fruit,'en'));
+assert.equal(VB.matchesDuelAnswer('apple',fruit,'vi'),false);
+console.log('Directions and shared quiz options OK');

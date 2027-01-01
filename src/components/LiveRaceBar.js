@@ -72,10 +72,10 @@
         h(VB.Icon, { name: 'checkCircle', size: 40 }), h('h2', null, player.castle?.hp===0 ? 'Lâu đài đã thất thủ!' : 'Hoàn thành!'),
         other && h('p', null, other.connected ? 'Đang chờ đối thủ hoàn thành' : 'Đối thủ đã mất kết nối'))
         : h('div', { className: 'vb-tile-enter vb-round' },
-            h(settings.mode==='combined'?VB.Combined:VB.PracticeRound, { world:roomState.world,key: retry?'retry-'+player.retryIndex:index, retry, onFeedback, words, localPlayer: player, settings, soundEnabled, onProgress, onFinishAll })),
+            h(settings.mode==='combined'?VB.Combined:VB.PracticeRound, { world:roomState.world,key: retry?'retry-'+player.retryIndex:index, retry, onFeedback, words, match:isSolo?null:roomState.matchSeq, localPlayer: player, settings, soundEnabled, onProgress, onFinishAll })),
       h('div', { className: 'vb-metrics' },
         stat('Độ chính xác', index ? VB.wordAccuracy(player) + '%' : '—'),
-        stat(retry?'Cần gõ lại':'Từ còn lại', retry?player.retryQueue.length-(player.retryIndex||0):total-index)),
+        stat(retry?'Cần ôn lại':'Từ còn lại', retry?player.retryQueue.length-(player.retryIndex||0):total-index)),
       (isSolo || (other && !other.connected && finished)) &&
         h('button', { type: 'button', className: 'vb-end', onClick: onFinishEarly },
           isSolo ? 'Kết thúc sớm và xem kết quả' : 'Xem kết quả ngay', h(VB.Icon, { name: 'arrowRight' }))

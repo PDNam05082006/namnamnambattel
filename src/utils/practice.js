@@ -235,6 +235,8 @@
     let soloRecordInfo=null;
     if(full && endReason==='COMPLETED' && !settings.review && !player.selfAccepted){
       const rules=[settings.mode,settings.timeLimitSec,settings.shuffle,settings.autoAdvance,settings.strictVietnameseAccents];
+      if(['castle','arena','restaurant','fishing'].includes(settings.mode)&&settings.duelLanguage&&
+          settings.duelLanguage!==(settings.mode==='arena'?'quiz':'en'))rules.push(settings.duelLanguage);
       const key=VB.getSoloSetKey(fileMeta,JSON.stringify([rules,state.deckKey]),words.length);
       soloRecordInfo=VB.updateSoloPersonalBest(key,{
         score:player.score, elapsedMs:elapsed, combo:VB.longestCombo(player,words),

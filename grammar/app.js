@@ -48,7 +48,7 @@
     meter.max=lessons.reduce((sum,l)=>sum+l.questions.length,0);
     meter.value=done;
     meter.setAttribute('aria-label','Câu đã làm đúng');
-    app.append(el('offline-tools',''),link('library','hero',
+    app.append(link('library','hero',
       el('div','',el('small','','✦  '+lessons.length+' BÀI HỌC    ·    A1 – B2'),
         el('h1','','Thư viện ngữ pháp'),
         el('p','',done+' / '+meter.max+' câu đã làm đúng'),meter,

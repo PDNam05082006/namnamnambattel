@@ -446,7 +446,7 @@
 
       if (type === 'LEAVE') {
         if (senderId !== st.players.guest.clientId) return;
-        if (['castle','listening'].includes(st.settings.mode) && ['playing','countdown'].includes(st.status)) {
+        if (VB.parallelMode(st.settings.mode) && ['playing','countdown'].includes(st.status)) {
           clearTimers();
           commitHostState({ ...st, status:'finished', leaver:'guest',
             players:{ ...st.players, guest:{ ...st.players.guest, connected:false } } });
@@ -494,7 +494,7 @@
         let next = payload.state;
         const prev = roomStateRef.current;
         const arena = next.settings.mode === 'arena';
-        const parallel = ['castle','listening'].includes(next.settings.mode);
+        const parallel = VB.parallelMode(next.settings.mode);
         if (arena || parallel || prev?.settings.mode === 'arena') {
           if (next.players.guest.clientId !== clientIdRef.current ||
               envelope.senderId !== next.players.host.clientId ||
@@ -582,7 +582,7 @@
 
       if (type === 'LEAVE' && payload && payload.role === 'host') {
         const st = roomStateRef.current;
-        if (['arena','castle','listening'].includes(st?.settings.mode) && st.status !== 'waiting') {
+        if ((st?.settings.mode==='arena'||VB.parallelMode(st?.settings.mode)) && st.status !== 'waiting') {
           if (envelope.senderId !== st.players.host.clientId) return;
           clearTimers();
           const next = { ...st, status: 'finished', leaver: st.status === 'finished' ? st.leaver : 'host',
@@ -670,6 +670,7 @@
       const cleanSettings = {
         review: Boolean(settings?.review),
         mode: VB.practiceMode(settings?.mode),
+        duelLanguage: settings?.duelLanguage || (settings?.mode==='arena'?'quiz':'en'),
         wordLimit: settings && settings.wordLimit !== undefined ? settings.wordLimit : 15,
         shuffle: settings && settings.shuffle !== undefined ? Boolean(settings.shuffle) : true,
         autoAdvance:
@@ -800,6 +801,7 @@
       if (roleRef.current !== 'host') return;
       commitHostState((prev) => {
         const nextSettings = { ...prev.settings, ...patch };
+        if(nextSettings.mode==='restaurant')nextSettings.timeLimitSec=0;
         const nextWords = VB.prepareMatchWords(sourceWordsRef.current, nextSettings);
         return {
           ...prev,
@@ -838,7 +840,7 @@
         ...prev,
         status: 'countdown', endReason:null,
         world: VB.pickWorld(prev.world),
-        castlePlan: st.settings.mode === 'castle' ? VB.castlePlan(matchWords) : null,
+        castlePlan: st.settings.mode === 'castle' ? VB.castlePlan(matchWords,st.settings.duelLanguage) : null,
         battle: st.settings.mode === 'arena' ? VB.nextDuelRound() : null,
         leaver: null,
         speedBonusWinner: null,
@@ -1003,7 +1005,6 @@
                 ...VB.resetPlayerMatchStats(prev.players.host),
                 duel: null,
                 castle: null,
-                fishCount: 0,
                 ready: true,
               },
               guest: null,

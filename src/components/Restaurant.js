@@ -23,12 +23,12 @@
       h('div',{className:'cafe-server'},h(VB.Pet,{id:pet,mood:serving?'excited':'idle'}),
         serving&&meal(seat)));
   }
-  VB.CafeOrder=React.memo(function CafeOrder({look,turn,word,count}){
+  VB.CafeOrder=React.memo(function CafeOrder({look,turn,word,memory,count}){
     return h('div',{className:'cafe'},
       h(scene,{look,turn}),
       h('div',{className:'cafe-ticket'},
         h('div',null,h('span',null,'Bàn '+(turn%3+1)+' · '+meals[turn%3]),h('span',null,'Đã phục vụ '+count+' khách')),
-        h('h2',{lang:'vi'},word.vi)));
+        h('h2',{lang:memory?'vi':'en'},memory?word.vi:word.en)));
   });
   VB.CafeDelivery=function({feedback,dismiss}){
     return h('div',{className:'answer-overlay'},

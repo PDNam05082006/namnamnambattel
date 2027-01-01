@@ -116,7 +116,7 @@
     const [words, setWords] = useState([]);
     const [fileMeta, setFileMeta] = useState(null);
     const [preferredMode, setMode] = useState(VB.practiceMode(savedPrefs.mode));
-    const [duelLanguage, setDuelLanguage] = useState(savedPrefs.duelLanguage === 'vi' ? 'vi' : 'en');
+    const [directions,setDirections]=useState(savedPrefs.directions||{'host-arena':savedPrefs.duelLanguage==='vi'?'vi':'en'});
     const [wordLimit, setWordLimit] = useState(
       savedPrefs.wordLimit !== undefined ? savedPrefs.wordLimit : 15
     );
@@ -210,11 +210,11 @@
         wordLimit,
         shuffle,
         strictVietnameseAccents,
-        timeLimitSec,
+        timeLimitSec:mode==='restaurant'?0:timeLimitSec,
       };
       persistPrefs({
         playerName: hostName.trim(),
-        ...currentSettings,
+        ...currentSettings,directions,timeLimitSec,
       });
 
       if(mode==='flashcards'){
@@ -276,18 +276,27 @@
 
     modes.unshift(['listening', 'volume2', 'Nghe và gõ', 'Nghe rồi gõ từ tiếng Anh và nghĩa tiếng Việt']);
     modes.push(['arena', 'swords', 'Đấu trường từ vựng',
-      isSoloTab ? 'Chọn đúng nghĩa để đánh quái' : 'Gõ đúng trước để đánh đối thủ']);
+      isSoloTab ? 'Trả lời đúng để đánh quái' : 'Trả lời đúng trước để đánh đối thủ']);
 
-    modes.push(['castle','castle',VB.modeTitles.castle,'Gõ từ tiếng Anh để đánh quái và hạ Boss']);
+    modes.push(['castle','castle',VB.modeTitles.castle,'Trả lời đúng để đánh quái và hạ Boss']);
     if(isSoloTab)modes.splice(1,0,['flashcards','cards','Flashcard','Lật thẻ để nhớ từ, nghe phát âm và ôn lại từ khó']);
     if(isSoloTab)modes.push(['combined','languages',VB.modeTitles.combined,'Nghe, dịch, điền từ và ghép câu để hạ quái']);
-    if(isSoloTab)modes.push(['fishing','fish',VB.modeTitles.fishing,'Gõ tiếng Anh để kéo cá lên và sưu tầm cá hiếm']);
-    if(isSoloTab)modes.push(['restaurant','meal',VB.modeTitles.restaurant,'Gõ tiếng Anh để đầu bếp và pet phục vụ khách']);
+    modes.push(['fishing','fish',VB.modeTitles.fishing,'Trả lời đúng để kéo cá lên và sưu tầm cá hiếm']);
+    modes.push(['restaurant','meal',VB.modeTitles.restaurant,'Trả lời đúng để đầu bếp và pet phục vụ khách']);
     const [mode,modeIcon,modeTitle] = modes.find(([id])=>id===preferredMode) || modes.find(([id])=>id==='arena');
 
-    function closeModes(panel) {
-      panel.open=false;
-      panel.querySelector('summary').focus();
+    const directional=VB.directionModes.includes(mode);
+    const directionKey=activeTab+'-'+mode;
+    const defaultDirection=mode==='arena'&&isSoloTab?'quiz':'en';
+    const duelLanguage=directions[directionKey]??defaultDirection;
+    const picker=React.useRef(null);
+    function openModes(){
+      const dialog=picker.current;
+      dialog.showModal();
+      const list=dialog.querySelector('.vb-choices');
+      const active=list.querySelector('[aria-pressed=true]');
+      list.scrollTop=active.offsetTop-(list.clientHeight-active.offsetHeight)/2;
+      active.focus({preventScroll:true});
     }
 
     function toggle(label, checked, change) {
@@ -353,16 +362,20 @@
         ),
         words.length>0 && h(VB.MeaningEditor,{words,setWords,isSolo:isSoloTab}),
         h('section', { className: 'vb-tile vb-tile-enter vb-games' },
-          h('details', { className:'vb-mode-picker', key:activeTab,
-            onKeyDown:e=>{if(e.key==='Escape'&&e.currentTarget.open)closeModes(e.currentTarget);} },
-            h('summary', null,
+          h('button',{className:'vb-mode-trigger',type:'button','aria-haspopup':'dialog',onClick:openModes},
               modeArt(modeIcon),
               h('span',null,h('small',null,'Chọn chế độ chơi'),h('strong',null,modeTitle)),
               h(VB.Icon,{name:'chevronDown',size:22})),
+          h('dialog',{ref:picker,className:'vb-mode-picker','aria-labelledby':'mode-picker-title',
+            onClick:e=>{if(e.target===e.currentTarget)picker.current.close();}},
+            h('div',{className:'mode-heading'},
+              h('h2',{id:'mode-picker-title'},'Chọn chế độ chơi'),
+              h('button',{type:'button','aria-label':'Đóng',onClick:()=>picker.current.close()},
+                h(VB.Icon,{name:'close',size:22}))),
             h('div', { className: 'vb-choices duel-modes' }, modes.map(([id, icon, title, description],index) =>
               h('button', {
                 key: id, type: 'button', title:description, 'data-mode':id, 'aria-pressed': mode === id,
-                onClick:e=>{setMode(id);closeModes(e.currentTarget.closest('details'));},
+                onClick:()=>{setMode(id);picker.current.close();},
               },
                 h('span',{className:'mode-stage','aria-hidden':true},
                   h('img',{className:'mode-buddy',src:'./src/art/'+companions[id]+'.svg',alt:'',draggable:false}),
@@ -375,14 +388,14 @@
                   mode===id?'Đã chọn':'Chọn')
               )
             ))),
-          !isSoloTab && mode === 'arena' && h(VB.DuelDirection, { value: duelLanguage, onChange: setDuelLanguage }),
+          directional && h(VB.DuelDirection,{value:duelLanguage,onChange:value=>setDirections({...directions,[directionKey]:value})}),
           mode === 'flashcards' && h(VB.CardOptions,{start:setCards}),
           mode === 'combined' && h('p',{className:'castle-rules'},'Hoàn thành 4 bước để hạ quái. Câu luyện tập lấy từ cột Ví dụ trong Excel hoặc thư viện có sẵn. Từ chưa có ví dụ sẽ dùng câu luyện chính tả.'),
-          mode==='restaurant'&&h('p',{className:'castle-rules'},'Mỗi khách gọi một món bằng nghĩa tiếng Việt. Gõ đúng tiếng Anh để tự nấu và giao món. Nhấn Enter để kiểm tra nếu chưa chắc. Từ sai được thử lại một lần cuối ca. Không giới hạn thời gian.'),
+          mode==='restaurant'&&h('p',{className:'castle-rules'},'Trả lời đúng để tự nấu và giao món cho khách. Từ sai được thử lại một lần cuối ca. Không giới hạn thời gian.'),
           mode === 'fishing' && h(VB.Aquarium),
           mode === 'castle' && h('p', {className:'castle-rules'},
-            'Gõ đúng từ tiếng Anh để tự động tấn công. ',
-            'Quái xuất hiện ngẫu nhiên, tối đa 2 con cùng lúc. Từ dài có thêm thời gian để gõ. Chạm vào quái để mở gợi ý. Quái chạm thành làm mất 1 máu. Boss có thể hỏi lại từ đã gặp hoặc đưa ra từ mới. Mỗi từ đúng được 20 điểm, chỉ tính một lần trong ván.', !isSoloTab && ' '+VB.castleRules),
+            duelLanguage==='quiz'?'Chạm vào quái hoặc từ trên Boss để chọn mục tiêu, rồi chọn nghĩa đúng. ':'Gõ đúng để tự động tấn công. Chạm vào quái để mở gợi ý. ',
+            'Quái xuất hiện ngẫu nhiên, tối đa 2 con cùng lúc. Quái chạm thành làm mất 1 máu. Boss có thể hỏi lại từ đã gặp hoặc đưa ra từ mới. Mỗi từ đúng được 20 điểm, chỉ tính một lần trong ván.', !isSoloTab && ' '+VB.castleRules),
           h('details', null,
             h('summary', null, h(VB.Icon, { name: 'settings' }), 'Tùy chỉnh ván chơi', h(VB.Icon, { name: 'chevronDown' })),
             h('div', { className: 'vb-pair' },
@@ -401,8 +414,8 @@
           ),
           !['flashcards','restaurant'].includes(mode) && h('details', null,
             h('summary', null, h(VB.Icon, { name: 'info' }), 'Xem luật chơi và cách tính điểm', h(VB.Icon, { name: 'chevronDown' })),
-            !isSoloTab && h('p', null, 'Trong đấu trường, cả hai cùng dịch theo chiều chủ phòng chọn. Người gõ đúng trước ra đòn. Nếu hai đáp án đến cách nhau tối đa 120 mili giây, cả hai cùng đánh. Cứ 3 lượt ra đòn liên tiếp, bạn được thưởng 10 điểm. Combo không tăng sát thương. Hết từ hoặc hết giờ, bên còn nhiều máu hơn thắng.'),
-            isSoloTab && h('p', null, 'Đấu trường cộng 10 điểm cho mỗi đáp án đúng. Cứ 3 câu đúng liên tiếp, bạn được thưởng 10 điểm. Combo không tăng sát thương. Chọn sai sẽ bị phản công. Hết từ hoặc hết giờ, bên còn nhiều máu hơn thắng.'),
+            !isSoloTab && h('p', null, 'Trong đấu trường, cả hai cùng dịch theo chiều chủ phòng chọn. Người trả lời đúng trước ra đòn. Nếu hai đáp án đến cách nhau tối đa 120 mili giây, cả hai cùng đánh. Cứ 3 lượt ra đòn liên tiếp, bạn được thưởng 10 điểm. Combo không tăng sát thương. Hết từ hoặc hết giờ, bên còn nhiều máu hơn thắng.'),
+            isSoloTab && h('p', null, 'Đấu trường cộng 10 điểm cho mỗi đáp án đúng. Cứ 3 câu đúng liên tiếp, bạn được thưởng 10 điểm. Combo không tăng sát thương. Trả lời sai sẽ bị phản công. Hết từ hoặc hết giờ, bên còn nhiều máu hơn thắng.'),
             h('p', null, 'Ở chế độ Nghe và gõ, bạn có thể nghe lại hoặc nghe chậm mà không mất điểm.'),
             h('p', null, 'Các chế độ gõ đáp án được 20 điểm nếu trả lời đúng ngay. Dùng 1, 2 hoặc từ 3 gợi ý trở lên sẽ còn lần lượt 10, 5 hoặc 2 điểm. Mỗi từ gõ sai được thử lại một lần ở cuối ván nếu còn thời gian. Điểm và độ chính xác tính theo lượt đầu. Từ bỏ qua được lưu để ôn và không tính điểm.'),
             h('p',null,'Độ chính xác tính theo số từ đúng trên tổng số từ đã chơi, gồm cả từ bỏ qua. Từ bỏ qua không tính lỗi chính tả. Ván dừng sớm, hết giờ hoặc ôn tập không xét kỷ lục.'),

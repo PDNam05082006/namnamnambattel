@@ -2,6 +2,7 @@
   const VB = global.VB;
   const h = VB.h;
   const directions = {
+    quiz: 'Chọn 1 trong 4 đáp án',
     en: 'Hiện tiếng Việt → Gõ tiếng Anh',
     vi: 'Hiện tiếng Anh → Gõ tiếng Việt',
   };
@@ -15,6 +16,7 @@
 
   VB.matchesDuelAnswer = function (text, word, language) {
     if (!text.trim()) return false;
+    if(language==='quiz')return text===word.vi;
     return language === 'vi'
       ? VB.checkVietnameseAnswer(text, word, true).matched
       : VB.matchesEnglish(word.en,text);
@@ -60,14 +62,15 @@
     return { ...state, battle: next, players: results };
   };
 
-  function TypingRound({ word, round, match, role, mine, other, resolved, onAnswer, language, skips, onWrong, onEdit }) {
+  function TypingRound({ word, words, round, match, role, mine, other, resolved, onAnswer, language, skips, onWrong, onEdit }) {
     const [typed, setTyped] = React.useState('');
     const [sent, setSent] = React.useState(false);
     const [wrong, setWrong] = React.useState(false);
     const composing = React.useRef(false);
     const locked = React.useRef(false);
     const input = React.useRef(null);
-    const vietnamese = language === 'vi';
+    const quiz=language==='quiz';
+    const vietnamese = quiz||language === 'vi';
     const prompt = vietnamese ? word.en : word.vi;
     const answer = vietnamese ? word.vi : word.en;
     const placeholder = vietnamese ? 'Gõ nghĩa tiếng Việt' : 'Gõ từ tiếng Anh';
@@ -94,9 +97,9 @@
       ? mine.attack && other.attack ? 'Cả hai cùng ra đòn'
         : mine.attack ? (mine.combo % 3 === 0 ? 'Thưởng combo +10 điểm · ' : 'Bạn tấn công · ') + '−' + mine.attack + ' máu đối thủ'
         : other.attack ? 'Bạn trúng đòn · −' + other.attack + ' máu' : 'Hai người đã bỏ qua từ này'
-      : sent ? 'Đã gõ đúng, đang chờ kết quả'
+      : sent ? 'Đã trả lời đúng, đang chờ kết quả'
       : wrong ? 'Chưa đúng. Bạn có thể sửa và thử lại.'
-      : vietnamese ? 'Nhìn từ tiếng Anh, nhớ nghĩa tiếng Việt' : 'Nhìn nghĩa tiếng Việt, nhớ từ tiếng Anh';
+      : quiz?'Chọn nghĩa đúng để ra đòn':vietnamese ? 'Nhìn từ tiếng Anh, nhớ nghĩa tiếng Việt' : 'Nhìn nghĩa tiếng Việt, nhớ từ tiếng Anh';
 
     return h('div', { className: 'vb-tile duel-question duel-typing' },
       h('p', { role: 'status' }, message),
@@ -104,7 +107,12 @@
         prompt,
         vietnamese && h('button', { type: 'button', 'aria-label': 'Nghe phát âm',
           onClick: () => { VB.speakEnglish(word.en); input.current?.focus(); } }, h(VB.Icon, { name: 'volume2', size: 22 }))),
-      resolved ? h('div', { className: 'duel-solution', role: 'status' }, 'Đáp án đúng · ', h('strong', { lang: language }, answer))
+      resolved ? h('div', { className: 'duel-solution', role: 'status' }, 'Đáp án đúng · ', h('strong', { lang: quiz?'vi':language }, answer))
+        : quiz?h(VB.QuizChoices,{word,words,match,disabled:sent,choose:value=>{
+            if(locked.current)return;
+            if(value===word.vi)change(value);
+            else {onWrong(word,value);setWrong(true);}
+          }})
         : h('input', { ...VB.answerProps, ref: input, value: typed, lang: language,
             'aria-label': placeholder, placeholder, enterKeyHint: 'done',
             readOnly: sent, 'aria-invalid': wrong,
@@ -121,7 +129,7 @@
             },
             onPaste: e => e.preventDefault(), onDrop: e => e.preventDefault(),
           }),
-      !resolved && h('small', null, vietnamese
+      !quiz && !resolved && h('small', null, vietnamese
         ? 'Gõ đúng một nghĩa có dấu để tự ra đòn.' : 'Gõ đúng để tự ra đòn. Không phân biệt chữ hoa và chữ thường.'),
       !resolved && !sent && h('button', {
         type: 'button', className: 'duel-pass', disabled: skips.includes(role),
@@ -167,14 +175,14 @@
         h('span', null, 'Combo ', h('b', null, '×' + host.combo)),
         h('span', null, 'Từ ', h('b', null, (round + 1) + '/' + words.length)),
         h('span', null, 'Combo ', h('b', null, '×' + guest.combo))),
-      h(TypingRound, { key: round, word: words[round], round, role,
+      h(TypingRound, { key: round, word: words[round], words, round, role,
         match: matchSeq, mine, other, resolved, onAnswer,
         language: settings.duelLanguage || 'en', skips: battle.skips || [],
         onEdit:()=>setWrongRound(null),
         onWrong: (word,text) => {
           setWrongRound(round);
           mistakes.current.add(word.id);
-          answers.current[word.id]={text,answer:VB.grade(word,text,settings.duelLanguage==='vi',true,words).answer};
+          answers.current[word.id]={text,answer:VB.grade(word,text,settings.duelLanguage!=='en',true,words).answer};
         } }));
   };
 })(window);

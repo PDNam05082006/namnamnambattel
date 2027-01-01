@@ -6,7 +6,9 @@ body{margin:0;min-height:100vh;isolation:isolate}
 header,main{width:min(1060px,92%);margin:auto}
 header,.brand,.card,.row,.meta{display:flex;align-items:center;gap:16px}
 header{justify-content:space-between;padding:23px 0;border-bottom:1px solid #aba3ee28}
-header .subject-tabs{margin:0;width:min(49%,310px)}
+header .subject-tabs{margin:0 0 0 auto;width:min(44%,310px)}
+header .header-network{position:relative;flex:none}
+header .header-network .offline-body{width:min(355px,92vw)}
 .brand{font-weight:800;letter-spacing:-1px;font-size:24px;gap:9px}
 .brand img{width:48px}
 main{padding:28px 0 90px}
@@ -74,8 +76,10 @@ blockquote,.feedback{margin:20px 0 8px;padding:18px;border-radius:15px;backgroun
   .hero{background-size:55% auto,cover;background-position:right bottom}
 }
 @media(max-width:680px){
-  header{flex-direction:column;gap:12px;padding:13px 0}
-  header .subject-tabs{width:100%}
+  header{display:grid;grid-template-columns:1fr auto;gap:12px;padding:13px 0}
+  header .brand{gap:8px;font-size:clamp(20px,6vw,24px)}
+  header .header-network{grid-area:1/2}
+  header .subject-tabs{grid-column:1/-1;width:100%}
   .brand img{width:38px}
   main{padding-top:18px}
   .grid{grid-template-columns:1fr}

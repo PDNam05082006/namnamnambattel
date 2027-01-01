@@ -1,7 +1,9 @@
 (function (global) {
   const VB = (global.VB = global.VB || {});
 
-  VB.roomModes = ['listening', 'memory_spelling', 'en_to_vi_meaning', 'arena', 'castle'];
+  VB.directionModes = ['arena','castle','fishing','restaurant'];
+  VB.roomModes = ['listening','memory_spelling','en_to_vi_meaning',...VB.directionModes];
+  VB.parallelMode = mode => mode==='listening'||(mode!=='arena'&&VB.directionModes.includes(mode));
   VB.castleRules = 'Mỗi người giữ một lâu đài với cùng đợt quái và Boss. Ai nhiều điểm hơn thắng. Nếu bằng điểm, ai còn nhiều máu hơn thắng. Bằng cả hai thì hòa.';
   const ROOM_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const PEER_PREFIX = 'vocabbattle-v2-';
@@ -96,7 +98,7 @@
   VB.resetPlayerMatchStats = function resetPlayerMatchStats(player) {
     return {
       ...player,
-      castle: null,
+      castle: null, fishCount:0,
       retryIndex:0, retryQueue:[],
       score: 0, correctCount: 0, keyErrors: 0, errors: {}, selfAccepted: false,
       currentIndex: 0,
@@ -123,7 +125,7 @@
   }) {
     const cleanSettings = {
       mode: VB.roomModes.includes(settings?.mode) ? settings.mode : 'arena',
-      duelLanguage: settings?.duelLanguage === 'vi' ? 'vi' : 'en',
+      duelLanguage: ['vi','quiz'].includes(settings?.duelLanguage)?settings.duelLanguage:'en',
       wordLimit: settings && settings.wordLimit !== undefined ? settings.wordLimit : 15,
       shuffle: settings && typeof settings.shuffle === 'boolean' ? settings.shuffle : true,
       autoAdvance: settings && typeof settings.autoAdvance === 'boolean' ? settings.autoAdvance : true,
@@ -131,7 +133,7 @@
         settings && typeof settings.strictVietnameseAccents === 'boolean'
           ? settings.strictVietnameseAccents
           : true,
-      timeLimitSec: settings && typeof settings.timeLimitSec === 'number' ? settings.timeLimitSec : 0,
+      timeLimitSec: settings?.mode!=='restaurant' && settings && typeof settings.timeLimitSec === 'number' ? settings.timeLimitSec : 0,
     };
 
     const previewWords = VB.prepareMatchWords(sourceWords || [], cleanSettings);

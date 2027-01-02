@@ -8,7 +8,7 @@ root = Path(__file__).resolve().parent
 paths = {'index.html', 'manifest.webmanifest', 'offline.js', 'offline.css', 'sample-vocab.csv'}
 for folder in ('src', 'vendor', 'grammar', 'icons'):
     for file in (root / folder).rglob('*'):
-        if file.suffix in {'.svg','.woff2','.mp3','.png','.css','.json','.js','.html'}:
+        if file.suffix in {'.svg','.woff2','.mp3','.png','.webp','.css','.json','.js','.html'}:
             paths.add(file.relative_to(root).as_posix())
 digest = hashlib.sha256((root / 'sw.js').read_bytes())
 for path in sorted(paths):

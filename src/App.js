@@ -22,7 +22,7 @@
     const [feedback,setFeedback]=useState(null);
     useEffect(()=>{
       if(!feedback)return;
-      const duration = feedback.cafe ? 2600 : feedback.battle ? (feedback.correct?2300:3900) : !feedback.correct ? 2600 : feedback.listening || feedback.catchInfo ? 2200 : 650;
+      const duration = feedback.cafe ? 2600 : feedback.battle ? (feedback.correct?2300:3900) : !feedback.correct ? 2600 : feedback.listening || feedback.catchInfo ? 2200 : 1000;
       const timer=setTimeout(()=>setFeedback(null),duration);
       return ()=>clearTimeout(timer);
     },[feedback]);

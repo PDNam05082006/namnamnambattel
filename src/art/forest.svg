@@ -52,6 +52,7 @@
 <path fill="#392952" d="M663 183L688 158 719 159 731 149 762 152 777 137 827 138 845 155 883 146 918 178Z"/>
 <path fill="url(#water)" d="M0 176H1600V223H0Z"/>
 <path stroke="#ffe2a1" stroke-width="2" d="M725 183h74m28 0h23m-86 6h89m-110 12h60m31-1h39"/>
+<ellipse cx="800" cy="173" rx="480" ry="46" opacity=".43" fill="url(#glow)"/>
 <path fill="url(#rail)" d="M0 176H1600V223H0Z"/>
 <path fill="url(#marble)" d="M0 219H1600V300H0Z"/>
 <g fill="none" stroke="#633754" stroke-width="2" opacity=".66">
@@ -64,5 +65,12 @@
   <path fill="#ffe6a6" d="M654 259L777 254 800 234 823 254 946 259 823 264 800 284 777 264Z"/>
   <ellipse cx="800" cy="259" rx="38" ry="12" fill="#b56579" stroke-width="3"/>
   <path fill="#ffdfa1" d="M780 259L800 252 820 259 800 266Z"/>
+</g>
+<ellipse cx="800" cy="226" rx="275" ry="69" fill="url(#glow)" opacity=".39"/>
+<g fill="#512647" opacity=".25">
+ <path d="M0 220H245L487 300H0ZM1600 220H1342L1090 300H1600Z"/>
+</g>
+<g fill="#ffb0c1">
+ <path d="M231 258q11-12 26-3-8 5-26 3m235-17q12-9 18-1-5 5-18 1m669 32q14-13 25-4-8 6-25 4m214-32q10-9 17-1-5 4-17 1M542 287q16-10 26 1-14 6-26-1"/>
 </g>
 </svg>

@@ -48,7 +48,6 @@ body:has(.closet[open]) { overflow: hidden; }
   filter:drop-shadow(0 2px 0 #101d38) drop-shadow(0 0 8px #bcfff874);
 }
 @media(prefers-reduced-motion:no-preference) {
-  .closet-stage .chibi-eyes { transform-origin:137px 142px; animation:closet-blink 5s infinite; }
   .closet-stage .chibi-head { transform-origin:128px 180px; animation:closet-breathe 3.6s ease-in-out infinite; }
   .closet-motes i { animation:closet-float 4s ease-in-out infinite; }
   @keyframes closet-blink { 0%,43%,47%,100% { transform:scaleY(1); } 45% { transform:scaleY(.08); } }
@@ -105,14 +104,14 @@ body:has(.closet[open]) { overflow: hidden; }
 .duel-scene b,.keep-pop { z-index:3; pointer-events:none; }
 .closet-gear .spell-icon { flex:none; }
 .chibi.attack { overflow:visible; }
-.chibi.attack .chibi-weapon { transform-origin: 211px 220px; animation: chibi-swing 320ms ease-out; }
+.chibi.attack .chibi-weapon { transform-origin: 205px 208px; animation: chibi-swing 320ms ease-out; }
 .chibi.attack[data-action=heavy] .chibi-weapon { animation: smash 390ms ease-in-out; }
 .chibi.attack[data-action=twin] .chibi-weapon { animation: chibi-swing 195ms ease-in-out 2; }
 .chibi.attack[data-action=cast] .chibi-weapon { animation: channel 350ms ease-out; }
 .chibi.attack[data-action=fan] .chibi-weapon { animation: fan-sweep 340ms ease-out; }
 .chibi.attack[data-action=bow] .chibi-weapon { animation: loose 270ms ease-out; }
 .chibi.attack[data-action=thrust] .chibi-weapon { animation: thrust 300ms ease-out; }
-.weapon-glint { transform-origin:242px 111px; }
+.weapon-glint { transform-origin:0 0; }
 @media (prefers-reduced-motion:no-preference) {
   .closet-stage .weapon-glint, .keep-hero .weapon-glint,.duel-scene .weapon-glint { animation:weapon-light 3s ease-in-out infinite; }
   .chibi.attack .weapon-glint { animation:weapon-light 360ms ease-in-out; }
@@ -126,7 +125,7 @@ body:has(.closet[open]) { overflow: hidden; }
 .chibi.attack[data-hero="1"] { animation-name: chibi-dash; }
 .chibi.attack[data-hero="2"], .chibi.attack[data-hero="4"] { animation-name: chibi-leap; }
 .chibi.attack[data-hero="3"], .chibi.attack[data-hero="5"] { animation-name: chibi-charge; }
-.chibi.victory .chibi-weapon { transform-origin: 211px 220px; transform: rotate(-22deg); }
+.chibi.victory .chibi-weapon { transform-origin: 205px 208px; transform: rotate(-22deg); }
 .chibi.victory[data-hero="2"], .chibi.victory[data-hero="5"] { animation-name: chibi-leap; }
 @keyframes chibi-dash { 20% { transform: scaleY(.85); } 60% { transform: translateX(var(--step,20%)) skewX(-8deg); } }
 @keyframes chibi-leap { 50% { transform: translate(var(--step,10%), -12%) rotate(6deg); } }
@@ -197,6 +196,10 @@ body:has(.closet[open]) { overflow: hidden; }
   .closet .closet-stage { min-height:clamp(145px,20dvh,208px); }
   .closet-podium { width: min(70%,26dvh); }
   .closet-colors button { flex:1 0 15%; min-width:0; }
+  .closet-options:has(.closet-variant) .closet-gear {
+    grid-auto-rows:82px;max-height:178px;
+  }
+  .closet-options:has(.closet-variant) .closet-gear .chibi {height:50px}
 
 }
 @media (max-width:360px) {

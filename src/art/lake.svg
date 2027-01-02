@@ -4,17 +4,35 @@
 <linearGradient id="w" x2="0" y2="1"><stop stop-color="#82ebe1"/><stop offset=".45" stop-color="#249bb4"/><stop offset="1" stop-color="#123965"/></linearGradient>
 <path id="pine" d="M0 0l-14 43 7-4-14 26 10-4-17 29H28L11 61l10 4L7 39l7 4Z"/>
 <g id="bank" fill="#18395b"><use href="#pine" x="14" y="18"/><use href="#pine" x="54" y="49"/><use href="#pine" x="90" y="58"/><path d="M0 80Q84 113 167 132H0Z"/></g>
+<radialGradient id="haze"><stop stop-color="#fff7bc"/><stop offset=".46" stop-color="#ffbc82" stop-opacity=".6"/><stop offset="1" stop-color="#ffbc82" stop-opacity="0"/></radialGradient>
+<linearGradient id="pier" x2="0" y2="1"><stop stop-color="#ffcf86"/><stop offset="1" stop-color="#c06b50"/></linearGradient>
+<linearGradient id="deep" x2="0" y2="1"><stop stop-color="#29345e" stop-opacity=".7"/><stop offset="1" stop-color="#255985" stop-opacity="0"/></linearGradient>
+<g id="reflection" fill="url(#deep)"><path d="M0 132H166L96 150l-8 20-5-16-23 4-7 16-5-13-22 6-12 40L0 181Z"/></g>
+<g id="reeds" stroke="#122947" stroke-linecap="round"><path d="M0 0Q-1-41-14-63M4 0Q3-16 10-46" fill="none" stroke-width="3"/><path d="M-14-63l-4-10M10-46l3-10" stroke-width="7"/></g>
 </defs>
 <path fill="url(#s)" d="M0 0H600V132H0Z"/>
-<circle cx="343" cy="91" r="55" fill="#ffd495" opacity=".35"/><circle cx="343" cy="91" r="39" fill="#fff3b0"/>
+<ellipse cx="343" cy="96" rx="163" ry="111" fill="url(#haze)"/><circle cx="343" cy="91" r="55" fill="#ffd495" opacity=".35"/><circle cx="343" cy="91" r="39" fill="#fff3b0"/>
 <path fill="#ffddd2" opacity=".7" d="M138 57q9-13 33-11 32-37 52 0 22-1 28 11ZM405 80q27-22 40-12 11-25 43-6 16-1 22 18Z"/>
+<path fill="none" stroke="#66486e" stroke-width="2" stroke-linecap="round" d="M268 45q7-1 11 5 4-7 10-7m-35 13q5 0 7 4 2-4 6-5m174-14q6 0 8 4 4-6 9-6"/>
+<path fill="#d7889d" d="M143 112l61-35 21 3 44-19 57 45 26-9 32 11 46-32 49 33v17H143Z"/>
 <path fill="#9969a2" d="M0 59L84 29 182 103 244 74 342 125 469 90 571 46 600 64V140H0Z"/>
 <path fill="#4e5486" d="M0 95Q129 55 211 108L326 129 472 106 600 79V140H0Z"/>
 <path fill="url(#w)" d="M0 125H600V240H0Z"/>
 <use href="#bank"/><use href="#bank" transform="translate(600) scale(-1 1)"/>
+<use href="#reflection"/><use href="#reflection" transform="translate(600) scale(-1 1)"/>
+<ellipse cx="343" cy="128" rx="85" ry="108" fill="url(#haze)" opacity=".77"/>
 <path fill="#fff8b8" opacity=".72" d="M281 126h118l-40 4 25 4-79 2 24-5ZM305 141h66l-31 4ZM317 154h53l-39 4ZM319 167h26l-7 4Z"/>
 <path stroke="#b3fff5" stroke-width="3" stroke-linecap="round" opacity=".55" d="M231 153h42m-26 34h69m-14 21h24m150-55h67m-19 37h36m-527 32h156m247-88h38"/>
-<g stroke="#422b46" stroke-width="4" fill="#894b4d"><path d="M49 180v37h19v-37m103 0v37h19v-37"/><path d="M0 176H215v17H0"/><path fill="#df925b" d="M0 157H197l21 23H0"/><path d="M36 157l5 23m42-23 9 23m40-23 12 23m25-23 14 23"/></g>
+<g fill="none" stroke-linecap="round">
+<path stroke="#fff7be" stroke-width="2" d="M349 165h13m-36 13h31m-14 8h32m-65 4h24m1 10h18m-2 15h7m-61-66h13m69-9h16"/>
+<path stroke="#bcfff8" opacity=".52" stroke-width="1.5" d="M200 140h25m-103 6h46m30 4h14m35 12h39m-66 39h22m-32 26h49m176-83h13m-52 10h24m90 18h22m-48 34h36m-6-67h38m-58 79h16"/>
+</g>
+<path fill="#16244d" opacity=".45" d="M0 183h202l-19 14-21 4 24 4-129 11L0 206Z"/>
+<g stroke="#422b46" stroke-width="4" fill="#894b4d"><path d="M49 180v37h19v-37m103 0v37h19v-37"/><path d="M0 176H215v17H0"/><path fill="url(#pier)" d="M0 157H197l21 23H0"/><path d="M36 157l5 23m42-23 9 23m40-23 12 23m25-23 14 23"/></g>
+<path stroke="#733c43" stroke-linecap="round" stroke-width="1.6" d="M5 166h22m27-3h16m-51 10h14m74-4h22m34 5h11m10-11h11"/>
+<g fill="#351b42" opacity=".5"><ellipse cx="138" cy="166" rx="57" ry="6"/><ellipse cx="50" cy="166" rx="26" ry="5"/></g>
 <path fill="#143459" d="M600 240H461l54-13-28-8 56 4-6-22 24 20 12-55 5 50 22-39ZM0 240v-55l24 44 21-17-5 18 64 10Z"/>
 <g fill="#fff9a3"><circle cx="70" cy="66" r="3"/><circle cx="265" cy="95" r="3"/><circle cx="539" cy="106" r="3"/><circle cx="496" cy="175" r="2"/><circle cx="19" cy="114" r="2"/></g>
+<use href="#reeds" x="550" y="244"/><use href="#reeds" transform="translate(23 246) scale(.8)"/>
+<g fill="#ffdd88"><circle cx="516" cy="200" r="2"/><circle cx="532" cy="222" r="3"/><circle cx="569" cy="155" r="1.5"/></g>
 </svg>

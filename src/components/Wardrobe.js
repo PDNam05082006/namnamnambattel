@@ -26,6 +26,11 @@
     const threshold=VB.petMilestones[preview-1];
     const [error, setError] = useState('');
     const [attack, setAttack] = useState(0);
+    useEffect(()=>{
+      if(!attack)return;
+      const timer=setTimeout(()=>setAttack(0),760);
+      return ()=>clearTimeout(timer);
+    },[attack]);
     React.useLayoutEffect(()=>{
       const list=grid.current;
       const item=list.querySelector('[aria-pressed=true]');
@@ -44,7 +49,7 @@
     function choose(kind, n) {
       setError('');
       setDraft(prev => ({ ...prev, [kind]: n }));
-      if (kind === 'effect'||kind === 'weapon') setAttack(n => n + 1);
+      if (kind === 'effect'||kind === 'weapon'||kind === 'wings') setAttack(n => n + 1);
     }
     function equip() {
       try {
@@ -56,7 +61,7 @@
       onSave(draft);
       onClose();
     }
-    const heroNames=VB.heroNames(draft.variant);
+    const heroNames=VB.heroNames(draft.variant), suits=VB.suitNames(draft.variant);
     const name = heroNames[draft.hero];
     function cycle(step) {
       const kind=petTab?'pet':'hero';
@@ -103,12 +108,12 @@
             Object.entries(categories).map(([id, title]) => h('button', {
               key: id, 'aria-pressed': tab === id, onClick: () => setTab(id),
             }, h(VB.Icon,{name:icons[id],size:21}),h('span',null,title)))),
-          tab === 'hero' && h('div', { className: 'closet-variant', role: 'group', 'aria-label': 'Kiểu nhân vật' },
+          (tab === 'hero'||tab === 'suit') && h('div', { className: 'closet-variant', role: 'group', 'aria-label': 'Kiểu nhân vật' },
             labels.variant.map((title, n) => h('button', {
               key: title, 'aria-pressed': draft.variant === n, onClick: () => choose('variant', n),
             }, title))),
           h('div', { key: tab, ref:grid, className: ['hero','pet'].includes(tab) ? 'closet-items' : 'closet-items closet-gear', role: 'group', 'aria-label': categories[tab] },
-            (tab==='hero'?heroNames:labels[tab]).map((title, n) => {
+            (tab==='hero'?heroNames:tab==='suit'?suits:labels[tab]).map((title, n) => {
               const id = tab + ':' + n;
               const selected = draft[tab] === n;
               return h('button', { key: id, 'aria-pressed': selected, onClick: () => choose(tab, n) },
@@ -136,7 +141,7 @@
       h('div', { className: 'closet-foot' },
         h('button', { className: 'closet-reset', onClick: () => { setDraft(look);setNames(savedNames);setMood('happy'); setError('');setAttack(0);setPreview(actualLevel); } },
           h(VB.Icon, { name: 'rotateCcw' }), 'Đặt lại'),
-        h('p', { role: 'status', className:error?'closet-error':'' }, error || [name, labels.variant[draft.variant], labels.suit[draft.suit], labels.hat[draft.hat],
+        h('p', { role: 'status', className:error?'closet-error':'' }, error || [name, labels.variant[draft.variant], suits[draft.suit], labels.hat[draft.hat],
           labels.weapon[draft.weapon], labels.effect[draft.effect],draft.wings?labels.wings[draft.wings]:'Không cánh',names[draft.pet].trim()||labels.pet[draft.pet]].join(' · ')),
         h('button', { className: 'vb-btn-primary', onClick: equip },
           h(VB.Icon, { name: 'check' }), 'Lưu nhân vật')));

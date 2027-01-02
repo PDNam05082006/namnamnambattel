@@ -6,7 +6,13 @@
       h('span',{key:i,className:state},input?b:a)));
   };
 
-  VB.AnswerFeedback=function AnswerFeedback({feedback,dismiss}){
+  VB.AnswerFeedback=function AnswerFeedback({feedback,dismiss:close}){
+    // Ignore a trailing Enter/space after submission, especially on auto-graded orders.
+    const opened=React.useRef(performance.now());
+    function dismiss(event){
+      if((feedback.cafe||event.detail===0)&&performance.now()-opened.current<800)return;
+      close();
+    }
     const {correct,word,retry,listening,catchInfo}=feedback;
     if(feedback.cafe)return h(VB.CafeDelivery,{feedback,dismiss});
     if(correct&&feedback.battle)return h(VB.CombinedVictory,{feedback,dismiss});

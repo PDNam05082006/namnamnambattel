@@ -1,14 +1,22 @@
 .vb-choices [data-mode=fishing]{--scene:url('./art/lake.svg');--base:#164964;grid-column:1/-1}
 [data-mode=fishing] .mode-stage{aspect-ratio:3}
 [data-mode=fishing] .mode-buddy{height:72%}
-.lake{position:relative;aspect-ratio:5/2;background:url('./art/lake.svg') center/100% 100%;overflow:hidden;border-radius:16px}
-.lake .chibi{position:absolute;bottom:29%;left:11%;height:57%;width:28%}
-.lake .chibi-weapon{display:none}
-.lake .pet-art{position:absolute;bottom:29%;left:3%;width:11%;height:auto}
-.lake-rod{position:absolute;inset:0;width:100%;height:100%}
+.lake{position:relative;aspect-ratio:5/2;background:#12445a url('./art/sunset-lake.webp') center/100% 100%;overflow:hidden;border-radius:16px}
+.lake .chibi{position:absolute;bottom:32%;left:8%;height:57%;width:28%}
+.lake::before{content:'';position:absolute;inset:63% 68% 28% 1%;background:radial-gradient(ellipse,#271827ed,transparent 70%)}
+.lake::after{content:'';position:absolute;inset:55% 17% 0 64%;pointer-events:none;
+ background:repeating-linear-gradient(177deg,transparent 0 7%,#fffcd899 8%,transparent 10%);
+ mask-image:radial-gradient(ellipse,black,transparent 68%)}
+@media(prefers-reduced-motion:no-preference){
+ .lake::after{animation:lake-glints 2.4s ease-in-out infinite alternate}
+ @keyframes lake-glints{from{opacity:.2;transform:translateX(-6%)}to{opacity:.85;transform:translateX(5%) scaleY(.92)}}
+}
+.lake :is(.chibi-weapon,.hero-shield){display:none}
+.lake .pet-art{position:absolute;bottom:26%;left:2%;width:11%;height:auto}
+.lake-rod{pointer-events:none;position:absolute;z-index:1;inset:0;width:100%;height:100%}
 .lake-label,.lake-count{position:absolute;top:4%;background:#102445dc;color:#fff3bd;border-radius:20px;padding:3px 9px;font-size:clamp(11px,2.8vw,15px);z-index:1}
 .lake-label{left:2%}.lake-count{right:2%}
-.lake-shadow{position:absolute;top:75%;left:61%;opacity:.65;filter:brightness(.32)}
+.lake-shadow{position:absolute;bottom:0;left:61%;max-width:12%;opacity:.65;filter:brightness(.32)}
 .lake-fish{display:block;width:100%;height:auto}
 .lake+.vb-prompt{padding:8px 0 12px}
 .lake+.vb-prompt .vb-target{line-height:1.25;font-family:inherit;font-size:clamp(21px,5vw,34px);overflow-wrap:anywhere}
@@ -30,7 +38,7 @@
 .fish-grid button:has(b):disabled .lake-fish{filter:grayscale(.8)}
 .fish-grid small{color:#ffdf97}
 @media(prefers-reduced-motion:no-preference){
- .lake-float{animation:bite .8s ease-in-out infinite alternate}
+ .lake-tackle{transform-origin:161px 121px;animation:lake-tug 3.2s ease-in-out infinite}
  .lake-shadow{animation:drift 2s ease-in-out infinite alternate}
  .fish-tank .lake-fish{animation:lake-swim 9s ease-in-out infinite;animation-delay:inherit}
  @keyframes lake-swim{
@@ -40,7 +48,14 @@
    97%{left:0;transform:scaleX(-1)}
  }
  .lake-catch .lake-fish{animation:hook .42s ease-out}
- @keyframes bite{to{transform:translateY(7px)}}
+ @keyframes lake-tug{25%,75%{transform:rotate(.8deg)}45%{transform:rotate(.12deg)}55%{transform:rotate(1.25deg)}65%{transform:rotate(.24deg)}}
  @keyframes drift{to{transform:translate(65%,-6%)}}
  @keyframes hook{from{transform:translateY(35px) scale(.45) rotate(-30deg)}}
+}
+
+.lake-wave{transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:no-preference){
+ .lake-wave{animation:lake-ripple 1.6s ease-out infinite}
+ .lake-wave + .lake-wave{animation-delay:-.8s}
+ @keyframes lake-ripple{from{transform:scale(.48)}to{transform:scale(1.32);opacity:0}}
 }

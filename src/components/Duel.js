@@ -3,6 +3,23 @@
   const h = VB.h;
   VB.modeTitles.arena = 'Đấu trường từ vựng';
 
+  // Live rounds keep running while the player sees the verdict.
+  VB.useBattleNotice=function useBattleNotice(){
+    const [notice,setNotice]=React.useState(null);
+    React.useEffect(()=>{
+      if(!notice)return;
+      const timer=setTimeout(()=>setNotice(null),notice.correct?900:1300);
+      return ()=>clearTimeout(timer);
+    },[notice]);
+    function notify(correct,label){
+      setNotice({correct,label:label||(correct?'Chính xác!':'Chưa đúng!')});
+    }
+    const status=h('div',{className:'battle-notice',role:'status','aria-atomic':true},
+      notice&&h('span',{className:notice.correct?'right':'wrong'},
+        h(VB.Icon,{name:notice.correct?'checkCircle':'xCircle',size:22}),notice.label));
+    return [notify,ReactDOM.createPortal(status,document.fullscreenElement||document.body)];
+  };
+
   // A streak rewards points only. Each successful turn counts as one hit.
   VB.duelStrike = function (previousCombo, landed) {
     const combo = landed ? previousCombo + 1 : 0;
@@ -61,7 +78,7 @@
   function Fighter({ look, local, petLevel, enemy, attack, hit, lost, winner, amount, upset }) {
     const pose = lost ? 'lost' : winner ? 'victory' : attack ? 'attack' : hit ? 'hit' : '';
     return h('div', { className: enemy ? 'duel-enemy' : 'duel-hero' },
-      look ? h(VB.Chibi, { look, pose, flip: enemy }) : h('img', { src: './src/art/' + (enemy ? 'ember' : 'sprout') + '.svg',
+      look ? h(VB.Chibi, { look, pose, flip: enemy }) : h('img', { src: enemy ? './src/art/ember.webp' : './src/art/sprout.svg',
         alt: '', draggable: false, className: pose }),
       look&&h(VB.Pet,{id:look.pet,count:local?undefined:VB.petMilestones[petLevel-1]??0,mood:winner||attack?'excited':lost||hit||upset?'sad':'idle'}),
       hit && !lost && !winner && h('b', null, '−' + amount));
@@ -92,6 +109,7 @@
     const { words, players, settings } = roomState;
     const me = players.host;
     const finished = roomState.status === 'finished';
+    const [notify,notice]=VB.useBattleNotice();
     const [turn, setTurn] = React.useState(null);
     const lock = React.useRef(false);
     const timer = React.useRef(null);
@@ -129,6 +147,7 @@
       };
       const end = update.currentIndex >= words.length || (!settings.review && (duel.dealt >= capacity || duel.taken >= capacity));
       if (soundEnabled && right) VB.playCorrect();
+      notify(right);
       setTurn({ choice, right, index, points,
         damage: right ? theirs - hp(duel.dealt) : mine - hp(duel.taken) });
       onProgress(update);
@@ -157,7 +176,7 @@
     const message = turn ? (correct ? (turn.points === 20 ? 'Thưởng combo · +20 điểm' : 'Tấn công · +10 điểm')
         : 'Quỷ Lửa phản công') : quiz?'Chọn nghĩa đúng để tấn công':'Gõ đáp án rồi nhấn Enter để tấn công';
 
-    return h('section', { className: 'duel' },
+    return h('section', { className: 'duel' },notice,
       h('div', { className: 'duel-title' },
         h('h1', null, h(VB.Icon, { name: 'swords', size: 26 }), VB.modeTitles.arena),
         h('span', { role: 'timer' }, h(VB.Icon, { name: 'clock' }),

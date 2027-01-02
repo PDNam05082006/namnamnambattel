@@ -15,16 +15,6 @@
     return [0,1].map(i=>h('g',{key:i,transform:i?'translate(120 0) scale(-1 1)':undefined},draw()));
   }
   const cream='#fff4db', gold='#ffdc62', ink='#29233f';
-  function ear(id,c){
-    switch(id){
-      case 0:return h('g',null,path('M30 55Q15 7 28 16L53 37Z',c),path('M32 42L28 26 42 37Z','#ffccac',0));
-      case 1:return h('g',null,path('M38 48C-1 3 43 -18 51 40Z',c),path('M42 39Q23 11 33 12Q39 10 46 36Z',cream,0));
-      case 2:return h('g',null,path('M42 49Q22 37 23 16Q36 29 48 26Z',gold),path('M32 46L11 38 17 56 10 58 30 71Z',c));
-      case 3:return path('M28 55Q13 42 16 21L51 35Z',c);
-      case 4:return path('M27 72Q-3 73 11 49Q23 51 36 65Z',c);
-      case 5:return h('g',null,h('circle',{cx:32,cy:36,r:17,fill:c}),dot(32,36,10,'#fcb392'));
-    }
-  }
   const forms=[
     ['Lửa','Bờm lửa','Hỏa hồ thiên quang','#ff6545','#ffdc78'],
     ['Mây','Nơ mây','Thỏ nguyệt quang','#ef65aa','#ffd4ee'],
@@ -110,27 +100,19 @@
     const excited=mood==='excited',sad=mood==='sad',sleeping=mood==='sleep';
     const [initial]=React.useState(()=>count??VB.petCount());
     const level=VB.petLevel(count??initial);
-    const [,base,tint]=pets[id];
     const [,,,color,glow]=forms[id];
-    const c=level>=8?color:base,light=level>=8?glow:tint;
+    const eyeOffset=[-5,-5,-6,-9,-1,-9][id];
     return h('svg',{viewBox:level>=8?'-21 -23 162 162':level>=7?'-5 -6 130 130':'0 0 120 116',
       'data-mood':mood,'data-motion':level>=3||[2,3,4].includes(id)?'fly':'run',
       'data-level':level,'data-pet':id,style:{'--pet-glow':glow},className:'pet-art'+(cheer?' pet-cheer':''),'aria-hidden':true,
-      fill:c,stroke:ink,strokeWidth:3,strokeLinejoin:'round',strokeLinecap:'round'},
+      fill:color,stroke:ink,strokeWidth:3,strokeLinejoin:'round',strokeLinecap:'round'},
       level>=8&&aura(id,level,color,glow),
       level>=5&&path('M40 73L21 108 60 103 99 108 80 73Z',level===10?gold:color),
       level>=7?wings(level,color,glow):level>=3&&mirror(()=>path('M38 86Q5 92 3 61L20 68 14 52 42 65Z',cream)),
-      id===0&&h('g',null,path('M74 97Q86 73 110 62Q116 101 74 97Z',c),path('M97 71L109 65 108 81 102 77 99 81Z',cream,0)),
-      h('ellipse',{cx:60,cy:85,rx:25,ry:22,fill:c}),
-      mirror(()=>h('ellipse',{className:'pet-paw',cx:44,cy:103,rx:10,ry:6,fill:cream})),
-      mirror(()=>ear(id,c)),
-      path('M23 61Q25 28 60 28Q95 28 97 61Q102 90 60 89Q18 90 23 61Z',c),
-      path('M27 65Q27 41 60 42T93 65Q96 84 60 85Q24 84 27 65',light,0),
-      path('M26 65Q32 37 60 57Q88 37 94 65Q94 86 60 87T26 65',cream,0),
-      id===4&&path('M51 39L60 8 69 39 53 34 65 28 55 24',gold),
-      id===2&&h('g',null,path('M59 36Q37 27 46 12Q66 17 59 36Z','#8de76c'),path('M59 35Q57 15 80 18Q78 35 59 35Z','#aff683')),
-      id===3&&mirror(()=>h('circle',{cx:43,cy:63,r:15,fill:cream,stroke:'#71569d'})),
-      level>=6&&trait(id,color,glow),
+      h('image',{href:'./src/art/pet-'+id+'.webp',x:id===4?6:7,y:6,width:106,height:106,
+        preserveAspectRatio:'xMidYMax meet',className:'pet-body'}),
+      level>=6&&h('g',{transform:'translate(0 '+(id===3?-12:0)+')'},trait(id,color,glow)),
+      h('g',{transform:'translate(0 '+eyeOffset+')'},
       level>=5&&path('M60 34L66 41 60 48 54 41Z',level===10?cream:gold,1.5),
       mirror(()=>h('g',null,
         sleeping?path('M35 62Q42 69 50 62','none',3.6):
@@ -138,11 +120,12 @@
           h('path',{className:'pet-tear',d:'M37 69Q29 80 37 80Q45 80 37 69',fill:'#68caff',stroke:'#3489bf',strokeWidth:1})):
         excited?path('M43 51L46 58L54 60L48 65L50 73L43 69L36 73L38 65L32 60L40 58Z',gold,2):
         mood==='happy'?path('M36 63Q42 54 48 63','none',4):h('g',{className:'pet-eye'},
-          h('ellipse',{cx:43,cy:62,rx:6,ry:8,fill:ink}),dot(41,59,2.7,'white')),
-        h('ellipse',{cx:34,cy:72,rx:6,ry:3,fill:'#ff989a',stroke:'none'}))),
+          h('ellipse',{cx:43,cy:62,rx:7,ry:9,fill:'#221933',strokeWidth:1}),dot(43,65,4,color),dot(43,62,4,ink),dot(41,59,2.8,'white'),dot(46,65,1.3,'white')),
+        h('ellipse',{cx:34,cy:72,rx:6,ry:3,fill:'#ff989a',opacity:.67,stroke:'none'}))),
       sleeping?dot(60,73,3,ink):sad?path('M54 75Q60 68 66 75','none',3):
       excited?path('M53 69H67Q60 85 53 69Z','#fa7290',2):
       id===3?path('M54 67L60 75 66 67 60 65Z',gold):path('M53 70Q56 76 60 70Q64 76 67 70','none',2.6),
+      ),
       level>=5?h('g',null,
         path('M29 85L43 81Q60 91 77 81L91 85 82 99 72 96 60 109 48 96 38 99Z',level===10?cream:'#3d3b72',2.5),
         path('M35 86L60 96 85 86 60 105Z',gold,1.5),

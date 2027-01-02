@@ -1,31 +1,12 @@
 /* The arena and the keep share one season for the entire match. */
-.world-autumn { --land:hue-rotate(-65deg) saturate(1.3); }
+.world-autumn { --land:hue-rotate(-22deg) saturate(1.1); }
 .world-frost { --land:grayscale(.65) brightness(1.25); --veil:#b3e9ff8a; }
 .world-rain { --land:hue-rotate(48deg) brightness(.7); --veil:#18497d60; }
-.world-glow { --land:hue-rotate(84deg) brightness(.54); --veil:#21124a5e; }
-.duel-scene.world-frost {
-  background: url('./art/ridges.svg') center bottom/100% 94% no-repeat,
-    linear-gradient(165deg,#446bb0,#96e9ed 48%,#fff1d8 75%);
-}
-.duel-scene.world-rain {
-  background:linear-gradient(#254676ac,#16365866),url('./art/lake.svg') center/100% 100%;
-}
-.duel-scene.world-glow { background-image:url('./art/moon-glade.svg'); }
-.duel-stage .duel-scene:not(.world-autumn)::before,
-.duel-stage .duel-scene:not(.world-autumn)::after { display:none; }
-.duel-stage .duel-scene:not(.world-autumn) .weather {
-  background:linear-gradient(transparent 89%,#b6fbff8a 89% 90%,#18224177 90%);
-}
+.world-glow { --land:hue-rotate(92deg) brightness(.76); --veil:#21124a5e; }
+.duel-scene.world-frost { background-image:url('./art/ice-court.webp'); }
+.duel-scene.world-rain { background-image:url('./art/rain-pier.webp'); }
+.duel-scene.world-glow { background-image:url('./art/moon-ruins.webp'); background-position:center 18%; }
 .keep-field .keep-land { filter:var(--land); }
-.keep-river { position:absolute; inset:0; }
-.keep-field.world-frost .keep-river { filter:brightness(1.7); }
-.keep-field.world-frost .keep-river::before,
-.keep-field.world-frost .keep-river::after { background-image:url('./art/snow-pines.svg'); }
-.keep-field.world-glow .keep-river::before,
-.keep-field.world-glow .keep-river::after { background-image:url('./art/crystal-bank.svg'); }
-.keep-field.world-glow .keep-river { filter:hue-rotate(-84deg) brightness(1.6); }
-.keep-field.world-glow .keep-roads { filter:drop-shadow(0 0 6px #99ffdf); }
-.keep-field.world-rain .keep-roads { opacity:.72; }
 .keep-field.boss .weather { background:#45123c40; }
 .weather { position:absolute; inset:0; overflow:hidden; pointer-events:none; background:var(--veil,transparent); }
 .duel-scene .weather { z-index:-1; background:none; }
@@ -70,7 +51,13 @@
   @keyframes king-flare { to { scale:1.06 .93; } }
 
   .resting .chibi-head { transform-origin:134px 178px; animation:world-breathe 3.4s ease-in-out infinite; }
-  .resting .chibi-eyes { transform-origin:137px 142px; animation:closet-blink 5s infinite; }
+  .resting .hero-lids { transform-origin:0 2px; animation:closet-blink 4.7s infinite; }
+  .resting .hero-gaze { animation:hero-look 8s ease-in-out infinite; }
+  @keyframes hero-look {
+    0%,18%,32%,63%,78%,100% { transform:none; }
+    20%,30% { transform:translate(2px,-1px); }
+    65%,76% { transform:translate(-2px,1px); }
+  }
   @keyframes world-breathe { 50% { transform:translateY(-4px) rotate(-2deg); } }
   :is(.home-scene,.closet-stage) .resting .chibi-head { animation:world-nap 22s ease-in-out infinite; }
   :is(.home-scene,.closet-stage) .resting :is(.awake-mouth,.chibi-eyes) { animation:world-awake 22s infinite; }

@@ -2,26 +2,24 @@
   const h=VB.h;
   // All projectiles face right in a common 64-unit coordinate system.
   const magic=[
-    ['#007e76','#63ffca','M-30 4Q-7-23 24-16L13-9Q37-2 23 11Q10 23-9 14Q17 13 14 3Q11-5-10 1L-2-8Z M-24 14Q-10 2 8 4L-12 16Z'],
-    ['#d42b38','#ff9e25','M-30-22Q-17-9-7-12L-13-24Q2-21 13-15Q31-10 24 8Q19 24-7 19L-24 12L-10 9Q-24 4-30-22Z'],
-    ['#2759c5','#64f5ff','M-25 0L-12-8L-15-23L1-14L13-24L15-10L29 0L14 8L13 23L0 14L-15 23L-12 9Z'],
-    ['#c55b15','#ffca39','M4-26L11-8L30-6L16 7L20 24L4 15L-12 24L-9 6L-25-6L-4-8Z'],
-    ['#9854ce','#ffdb48','M-31 9L3-24L2-9L30-12L-6 24L-3 6Z'],
-    ['#27763f','#a9ef43','M-26 20Q-18-22 28-20Q18 22-16 16L6-7Z'],
-    ['#404991','#a9cbff','M-27-24L-2-12L24-27L12-2L27 24L2 12L-24 27L-12 2Z'],
-    ['#532aad','#c194ff','M-13-26Q27-23 24 4Q21 29-16 25Q22 0-13-26Z'],
-    ['#cc2869','#ff91bd','M0 25Q-38-2-22-18Q-10-28 0-14Q10-28 22-18Q38-2 0 25Z'],
-    ['#368fad','#ccfcff','M-29 24L-17 7L-19-5L-13 0Q-8-22 27-24L21-8L8-3L18-2L6 9L-6 8L0 14L-14 14Z'],
-    ['#1756bb','#35cfff','M-30 11Q-9-29 14-18Q30-12 21 4Q15-9 5 1Q-2 12 26 13Q5 26-17 11L-7 22Z'],
-    ['#432579','#dc84ff','M-29-19L-8-11L-6-19L0-12L7-19L9-10L29-19Q19-5 24 4Q8 0 0 21Q-8 0-24 4Q-19-5-29-19Z']
+    ['#007e76','#63ffca'],
+    ['#d42b38','#ff9e25'],
+    ['#2759c5','#64f5ff'],
+    ['#c55b15','#ffca39'],
+    ['#9854ce','#ffdb48'],
+    ['#27763f','#a9ef43'],
+    ['#404991','#a9cbff'],
+    ['#532aad','#c194ff'],
+    ['#cc2869','#ff91bd'],
+    ['#368fad','#ccfcff'],
+    ['#1756bb','#35cfff'],
+    ['#432579','#dc84ff']
   ];
   VB.weaponAction=id=>['slash','twin','cast','thrust','heavy','heavy','bow','slash','thrust','fan','cast','slash'][id]||'slash';
   VB.Spell=function Spell({effect}){
-    const [edge,light,d]=magic[effect]||magic[0];
-    return h('svg',{className:'spell-icon',width:68,height:68,viewBox:'-34 -34 68 68','aria-hidden':true},
-      h('path',{d,stroke:edge,fill:light,strokeWidth:5,strokeLinejoin:'round'}),
-      h('path',{d,fill:'#fff',opacity:.68,transform:'scale(.64)'}),
-      h('path',{d:'M1-11Q2-1 11 0Q2 1 1 11Q0 1-9 0Q0-1 1-11',fill:effect===6?edge:'#fff'}));
+    const id=magic[effect]?effect:0;
+    return h('svg',{className:'spell-icon',width:68,height:68,viewBox:'0 0 68 68','aria-hidden':true},
+      h('image',{href:'./src/art/spell-'+id+'.webp',x:0,y:0,width:68,height:68}));
   };
 
   // Companion effects share the hero's animation clock and never resolve a hit.
@@ -124,6 +122,7 @@
     const ref=React.useRef(null);
     const effect=look?.effect??1, action=VB.weaponAction(look?.weapon);
     const [edge,light]=magic[effect]||magic[0];
+    const glow=React.useId().replace(/:/g,'')+'-impact';
     const petId=look?.pet;
     React.useLayoutEffect(()=>{
       const svg=ref.current, stage=svg.parentElement;
@@ -171,7 +170,7 @@
           trail.style.opacity=Math.max(0,1-b*4);
           arc.style.opacity=Math.sin(Math.PI*Math.min(1,t/land));
           set(arc,place(x,y)+'rotate('+angle+') scale('+size/30+')');
-          const spin=effect===6?u*480:effect===3?u*180:0;
+          const spin=effect===6?u*480:0;
           set(bolt,place(bx,by)+'rotate('+(angle+spin)+') scale('+size/32*(.28+.72*Math.min(1,t/launch))+')');
           bolt.style.opacity=b?0:1;
         }
@@ -190,10 +189,16 @@
         action==='bow'||action==='thrust'?h('path',{d:'M-36-10L36 0L-36 10L-10 0Z',fill:'white'}):
         h('g',{fill:'white'},h('path',{d:'M-31-57Q65-14-8 55Q41-13-31-57Z'}),
           (action==='twin'||action==='fan')&&h('path',{d:'M-36 39Q89 6-2-44Q57 7-36 39Z'}))),
-      h('g',null,h('g',{transform:'translate(-34 -34)'},h(VB.Spell,{effect}))),
-      h('g',null,h('circle',{r:28,stroke:light,strokeWidth:3}),h('circle',{r:22,stroke:'white',strokeWidth:1.4}),
+      h('g',{style:{filter:'drop-shadow(0 0 4px '+light+')'}},
+        h('g',{transform:'scale(1.45) translate(-34 -34)'},h(VB.Spell,{effect}))),
+      h('g',null,
+        h('defs',null,h('radialGradient',{id:glow},
+          h('stop',{stopColor:'white'}),h('stop',{offset:'.28',stopColor:light,stopOpacity:.92}),
+          h('stop',{offset:'1',stopColor:edge,stopOpacity:0}))),
+        h('circle',{r:49,fill:'url(#'+glow+')'}),
+        h('circle',{r:25,stroke:light,strokeWidth:1.6,strokeDasharray:'26 5 3 5'}),
         h('path',{d:'M-46 0L-8-7L3-36L10-7L40 0L10 7L-1 34L-8 7Z',fill:'white',stroke:light,strokeWidth:2}),
-        Array.from({length:10},(_,i)=>h('path',{key:i,transform:'rotate('+(i*36+14)+')',d:i%2?'M32 0H39':'M34 0H51',stroke:i%2?'white':light,strokeWidth:3}))),
+        Array.from({length:10},(_,i)=>h('path',{key:i,transform:'rotate('+(i*36+14)+')',d:i%2?'M28 0L39 -2L49 0L39 2Z':'M18 0L32 -2L55 0L32 2Z',fill:i%2?'white':light}))),
       petSpells[petId]&&h(PetMagic,{id:petId}),
       wingShots[look?.wings]&&h(WingMagic,{id:look.wings}));
   };

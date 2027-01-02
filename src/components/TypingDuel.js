@@ -62,7 +62,7 @@
     return { ...state, battle: next, players: results };
   };
 
-  function TypingRound({ word, words, round, match, role, mine, other, resolved, onAnswer, language, skips, onWrong, onEdit }) {
+  function TypingRound({ word, words, round, match, role, mine, other, resolved, onAnswer, language, skips, notify, onWrong, onEdit }) {
     const [typed, setTyped] = React.useState('');
     const [sent, setSent] = React.useState(false);
     const [wrong, setWrong] = React.useState(false);
@@ -83,6 +83,7 @@
       if (!composing.current && VB.matchesDuelAnswer(value, word, language)) {
         locked.current = true;
         setSent(true);
+        notify(true);
         onAnswer({ text: value, round, match });
       }
     }
@@ -122,7 +123,8 @@
             onKeyDown: e => {
               if (e.key === 'Enter' && !composing.current && !e.nativeEvent.isComposing && e.keyCode !== 229 && !locked.current) {
                 e.preventDefault();
-                if (typed.trim()) onWrong(word,typed);
+                if (!typed.trim() || e.repeat) return;
+                onWrong(word,typed);
                 setWrong(true);
                 input.current?.select();
               }
@@ -149,6 +151,7 @@
     const finished = roomState.status === 'finished';
     const winner = leaver ? (leaver === role ? opponent : role)
       : host.hp === guest.hp ? null : host.hp > guest.hp ? 'host' : 'guest';
+    const [notify,notice]=VB.useBattleNotice();
     const [wrongRound,setWrongRound]=React.useState(null);
     const mistakes = React.useRef(new Set());
     const answers=React.useRef({});
@@ -166,7 +169,7 @@
       return { ...battle[side], upset:role===side&&!resolved&&wrongRound===round, local:role===side, petLevel:players[side].petLevel, look: players[side].look, name: role === side && label !== 'Bạn' ? 'Bạn · ' + label : label };
     }
 
-    return h('section', { className: 'duel duel-pvp' },
+    return h('section', { className: 'duel duel-pvp' },notice,
       h('div', { className: 'duel-title' },
         h('h1', null, h(VB.Icon, { name: 'swords', size: 26 }), 'Đấu trường từ vựng'),
         h('span', { role: 'timer' }, h(VB.Icon, { name: 'clock' }),
@@ -176,10 +179,11 @@
         h('span', null, 'Từ ', h('b', null, (round + 1) + '/' + words.length)),
         h('span', null, 'Combo ', h('b', null, '×' + guest.combo))),
       h(TypingRound, { key: round, word: words[round], words, round, role,
-        match: matchSeq, mine, other, resolved, onAnswer,
+        match: matchSeq, mine, other, resolved, onAnswer, notify,
         language: settings.duelLanguage || 'en', skips: battle.skips || [],
         onEdit:()=>setWrongRound(null),
         onWrong: (word,text) => {
+          notify(false);
           setWrongRound(round);
           mistakes.current.add(word.id);
           answers.current[word.id]={text,answer:VB.grade(word,text,settings.duelLanguage!=='en',true,words).answer};

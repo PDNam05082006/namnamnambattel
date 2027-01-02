@@ -51,18 +51,33 @@
 
   VB.Pond=function Pond({look,fish,count}){
     const tier=species[fish][1];
-    const grip=look?.wings?'M175 138':'M181 134';
+    const uid=React.useId().replace(/:/g,'');
+    const hero=VB.cleanLook(look);
+    // Match the hand in the two chibi view boxes, keeping the reel clear of the sleeve.
+    const offset=hero.wings?'translate(-1 1.5)':undefined;
     return h('div',{className:'lake'},
       h('span',{className:'lake-label'},'Cá cắn câu! · '+tiers[tier]),
       h('span',{className:'lake-count'},'Đã câu '+count),
-      h(VB.Chibi,{look:VB.cleanLook(look)}),h(VB.Pet,{id:look?.pet}),
+      h(VB.Chibi,{look:hero}),h(VB.Pet,{id:look?.pet}),
       h('svg',{className:'lake-rod',viewBox:'0 0 600 240',preserveAspectRatio:'none','aria-hidden':true},
-        h('path',{d:grip+'Q282 21 414 62',fill:'none',stroke:'#422943',strokeWidth:8,strokeLinecap:'round'}),
-        h('path',{d:grip+'Q282 20 414 61',fill:'none',stroke:'#ffbf69',strokeWidth:4}),
-        h('path',{d:'M414 62L427 178',stroke:'white',strokeWidth:1.5}),
-        h('ellipse',{cx:427,cy:180,rx:43,ry:7,stroke:'#fffacb',strokeWidth:2,fill:'none'}),
-        h('g',{className:'lake-float'},h('circle',{cx:427,cy:173,r:11,fill:'#fff'}),
-          h('path',{d:'M416 173a11 11 0 0 1 22 0Z',fill:'#ff443c'}))),
+        h('defs',null,
+          h('radialGradient',{id:uid+'bob',cx:'.3',cy:'.24',r:'.78'},
+            h('stop',{stopColor:'#beffff'}),h('stop',{offset:'.38',stopColor:'#12e5c3'}),
+            h('stop',{offset:'.78',stopColor:'#057879'}),h('stop',{offset:1,stopColor:'#102f46'}))),
+        [0,1].map(i=>h('ellipse',{key:i,className:'lake-wave',cx:427,cy:180,rx:38+i*16,ry:7+i*3,stroke:'#fffacb',strokeWidth:1.6,fill:'none',opacity:i ? .45 : .9})),
+        h('g',{transform:offset},
+          h('g',{className:'lake-tackle'},
+            h('image',{href:'./src/art/jade-rod.webp',x:130,y:45,width:284,height:101,preserveAspectRatio:'none'}),
+            h('ellipse',{cx:161,cy:121,rx:6.3,ry:5.8,fill:'#ffdbbb',stroke:'#432936',strokeWidth:1}),
+            h('path',{d:'M156 120q2-5 7-3',stroke:'#fff2d9',strokeWidth:1.6,strokeLinecap:'round',fill:'none'}),
+            h('path',{d:'M411 58Q423 113 427 158',stroke:'#263745',strokeWidth:2.4,opacity:.55,fill:'none'}),
+            h('path',{d:'M411 58Q423 113 427 158',stroke:'#fff8dc',strokeWidth:1.2,fill:'none'}),
+            h('g',{transform:'translate(427 172)',stroke:'#402737',strokeWidth:1.2},
+              h('path',{d:'M0 -15V-7',stroke:'#ffd172',strokeWidth:3}),
+              h('circle',{cy:-15,r:3.1,fill:'#ff6743'}),
+              h('ellipse',{rx:8.5,ry:10.5,fill:'url(#'+uid+'bob)'}),
+              h('path',{d:'M-9 -2Q0 1 9 -2L9 2Q0 6-9 2Z',fill:'#ffd66d'}),
+              h('ellipse',{cx:-3,cy:-5,rx:2,ry:1.5,fill:'white',stroke:'none'}))))),
       h('div',{className:'lake-shadow',style:{width:(11+tier*3)+'%'}},h(Fish,{id:fish})));
   };
   VB.Catch=function Catch({info:{id,fresh,error}}){

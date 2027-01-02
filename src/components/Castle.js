@@ -86,6 +86,7 @@
     const [hints,setHints]=React.useState({});
     const input=React.useRef(null);
     const [text,setText]=React.useState('');
+    const [notify,notice]=VB.useBattleNotice();
     const [impact,setImpact]=React.useState(null);
     const field=React.useRef(null), lock=React.useRef(false);
     const {hp,order,bossDone=[]}=me.castle||{hp:5,order:[]};
@@ -150,6 +151,7 @@
       const enemy=field.current.querySelector(selector).getBoundingClientRect();
       const x=enemy.left+enemy.width/2-box.left,y=enemy.top+enemy.height/2-box.top;
       const finisher=hit&&lane.boss&&lane.ids.every(i=>next.castle.bossDone.includes(i));
+      notify(hit,hit?undefined:'Hết giờ!');
       setImpact({ids,hit,next,finisher,points:next.score-me.score,damage:hp-next.castle.hp,
         until:elapsedMs+(finisher&&!settings.timeLimitSec?1050:430),x,y});
       if(hit){
@@ -201,11 +203,11 @@
         h('div',{'data-id':lane.id,className:'keep-unit'+(hit?' hurt':'')+(impact?.finisher?' vanquished':''),
           style:{top:position+'%',transform:'translateY(-'+position+'%)'}},
           h('button',{...hintButton(id),className:'keep-creature','aria-label':name+(quiz?' · Chọn ':' · Gợi ý cho ')+prompt(id)},
-            lane.boss ? h(VB.King,{phase}) : h('img',{className:'keep-beast '+kind,src:'./src/art/'+sprite+'.svg',width:160,height:140,draggable:false,alt:''})),
+            lane.boss ? h(VB.King,{phase}) : h('img',{className:'keep-beast '+kind,src:'./src/art/'+sprite+'.webp',width:160,height:140,draggable:false,alt:''})),
           lane.boss?h('div',{className:'keep-list'},lane.ids.map(label)):label(id)));
     }
     const status=warning?'Cảnh báo':bossHere?'Boss':'Phòng thủ';
-    return h('section',{className:'keep','aria-label':VB.modeTitles.castle},
+    return h('section',{className:'keep','aria-label':VB.modeTitles.castle},notice,
       h('div',{className:'keep-board'},
         h('div',{className:'keep-bar'},
           h('button',{type:'button',onClick:onFinishEarly,'aria-label':'Thoát trận'},h(VB.Icon,{name:'logOut',size:20})),
@@ -216,8 +218,6 @@
           h('button',{type:'button',onClick:()=>VB.openMusic?.(),'aria-label':'Nhạc nền'},h(VB.Icon,{name:'music',size:18}))),
         h('div',{ref:field,className:'keep-field world-'+terrain+(bossHere?' boss':'')+(impact&&!impact.hit?' breach':'')},
           h('div',{className:'keep-land','aria-hidden':true},
-            h('div',{className:'keep-roads'},h('i'),h('i'),h('i')),
-            h('div',{className:'keep-river'}),
             h('div',{className:'keep-portal'})),
           h(VB.Weather,{terrain}),
           h('div',{className:'keep-wall','aria-hidden':true}),
@@ -225,7 +225,7 @@
           h('div',{className:'keep-hero'+(impact?.hit?' cast':'')},h(VB.Chibi,{look,pose:impact?.hit?'attack':''}),h(VB.Pet,{id:look.pet,mood:impact?(impact.hit?'excited':'sad'):warning?'excited':'idle'})),
           h('div',{className:'keep-lanes'},lanes.map(row)),
           warning&&h('div',{role:'alert',className:'boss-entry'},
-            h('div',{className:'boss-seal'},h('img',{src:'./src/art/king.svg',alt:''})),
+            h('div',{className:'boss-seal'},h('img',{src:'./src/art/king.webp',alt:''})),
             h('strong',null,beasts.king[1]),h('span',null,'Boss sắp xuất hiện!')),
           impact?.finisher&&h('div',{className:'boss-finish',role:'status'},
             h('div',{className:'boss-burst',style:{left:impact.x,top:impact.y}},
@@ -241,10 +241,20 @@
           h(VB.QuizChoices,{key:(bossHere?'boss':'mob')+active,word:words[active],words,match:roomState.isSolo?null:roomState.matchSeq,disabled:paused,
             choose:choice=>{
               if(choice===words[active].vi)resolve([active],true);
-              else onProgress({struggledWordIds:[...new Set([...(me.struggledWordIds||[]),words[active].id])]});
+              else {
+                notify(false);
+                onProgress({struggledWordIds:[...new Set([...(me.struggledWordIds||[]),words[active].id])]});
+              }
             }}))):
         h('input',{...VB.answerProps,ref:input,value:text,'aria-label':placeholder,
-          placeholder,lang:language,onChange:e=>setText(e.target.value)})),
+          placeholder,lang:language,enterKeyHint:'done',onChange:e=>setText(e.target.value),
+          onKeyDown:e=>{
+            if(e.key!=='Enter'||e.repeat||e.nativeEvent.isComposing||e.keyCode===229)return;
+            e.preventDefault();
+            if(paused||lock.current||!guess||!live.length||target!=null||expired)return;
+            notify(false);
+            e.currentTarget.select();
+          }})),
       h('p',null,warning?'Chuẩn bị trả lời từng từ trên Boss.':impact?.finisher?'Bạn đã hoàn thành tất cả từ trên Boss!':quiz?'Chạm vào quái hoặc từ trên Boss để đổi mục tiêu.':bossHere?'Chạm vào từng từ trên Boss để nhận gợi ý.':'Chạm vào quái để mở thêm một chữ cái.'));
   };
 })(window.VB);

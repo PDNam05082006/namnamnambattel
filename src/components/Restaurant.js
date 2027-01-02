@@ -34,9 +34,9 @@
     return h('div',{className:'answer-overlay'},
       h('button',{className:'cafe-delivery',type:'button',onClick:dismiss,autoFocus:true,
         onKeyDown:e=>{if(e.repeat)e.preventDefault()}},
-        h('strong',{role:'status'},'✓ Chính xác! · '+feedback.word.en),
+        h('strong',{role:'status'},feedback.retry?'✓ Đã sửa đúng!':'✓ Chính xác!'),
+        h('span',null,h('b',{lang:'en'},feedback.word.en),' · ',feedback.word.vi),
         h(scene,{...feedback.cafe,serving:true}),
-        h('span',null,'Bàn '+(feedback.cafe.turn%3+1)+' · '+feedback.word.vi),
-        h('small',null,'Chạm để tiếp tục')));
+        h('small',null,'Bàn '+(feedback.cafe.turn%3+1)+' · Chạm để tiếp tục')));
   };
 })(window.VB);

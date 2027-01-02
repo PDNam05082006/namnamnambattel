@@ -147,7 +147,6 @@ button.pet-progress:hover { border-color:var(--gold); }
   .vb-solo .home-scene:not(:has([data-mood=sleep])) .chibi{animation:stroll 6s ease-in-out infinite}
   .vb-solo .pet-art[data-mood=idle]{animation:follow 6s .28s ease-in-out infinite,pet-float 1.7s ease-in-out infinite}
   .vb-solo .pet-art[data-motion=run][data-mood=idle]{animation:follow 6s .28s ease-in-out infinite,trot .46s ease-in-out infinite}
-  .vb-solo [data-mood=idle][data-motion=run] .pet-paw{animation:paw .46s ease-in-out infinite alternate}
   .duel-stage .duel-hero{--stride:40%}
   .duel-stage .duel-enemy{--stride:-40%}
   .keep-hero{--stride:-12%}
@@ -162,7 +161,6 @@ button.pet-progress:hover { border-color:var(--gold); }
   @keyframes stroll{25%{translate:-12% -2%}70%{translate:9% -1%}}
   @keyframes follow{25%{translate:-23% 0}70%{translate:17% 0}}
   @keyframes trot{50%{transform:translateY(-5%) rotate(-4deg)}}
-  @keyframes paw{to{transform:translate(-6px,-5px)}}
   @keyframes pet-charge{45%{transform:translate(var(--stride,20%),-24%) rotate(-8deg)}}
   @keyframes old-form{0%{opacity:1}75%{opacity:1;filter:brightness(2);transform:scale(1.1)}to{opacity:0;transform:scale(.3);filter:brightness(5)}}
   @keyframes pet-nova{from{opacity:0;transform:scale(.45)}50%{opacity:1;transform:rotate(95deg) scale(1.45)}to{transform:rotate(160deg)}}
@@ -172,7 +170,7 @@ button.pet-progress:hover { border-color:var(--gold); }
 /* Match result poses */
 .result-hero .chibi{transform-origin:50% 94%}
 .result-hero .chibi.lost{transform:rotate(-10deg) scale(.87);filter:saturate(.5)}
-.chibi.lost .chibi-weapon{transform-origin:211px 220px;transform:rotate(28deg)}
+.chibi.lost .chibi-weapon{transform-origin:205px 208px;transform:rotate(28deg)}
 .result-hero .chibi.victory{filter:drop-shadow(0 0 12px #ffe79485)}
 @media(prefers-reduced-motion:no-preference){
   .result-hero .chibi.victory,.duel-stage .chibi.victory{animation:hero-salute 1.25s ease-out both}

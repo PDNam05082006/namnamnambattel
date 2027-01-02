@@ -30,19 +30,19 @@ body:has(.keep) header { display: none; }
 }
 .keep-land {
   position:absolute; inset:0; pointer-events:none;
-  background:linear-gradient(#16413855,transparent 15%,transparent 73%,#16413866),url('./art/valley.svg') center/210px;
+  background:#45693d url('./art/forest-road.webp') center/108% 100% no-repeat;
   transition:filter .65s;
 }
-.keep-roads {
-  position:absolute; inset:0 2%; max-width:1300px; margin:auto; display:grid;
-  grid-template-columns:repeat(3,1fr); gap:6px;
+.keep-land::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 5%,#fff7b04d,transparent 43%),
+    linear-gradient(116deg,transparent 25%,#fff6aa24 27% 32%,transparent 34% 35%,#fff6aa19 36% 38%,transparent 40%),
+    radial-gradient(ellipse at 50% 46%,transparent 42%,#132e497d);
 }
-.keep-roads i { background:url('./art/path.svg') center top/min(80%,32cqh) auto repeat-y; opacity:.87; }
-.keep-river::before,.keep-river::after {
-  content:''; position:absolute; inset:0 auto 0 0; width:min(14%,26cqh);
-  background:url('./art/river.svg') left top/100% auto repeat-y;
+.keep-field.boss .keep-land{filter:hue-rotate(205deg) saturate(.76) brightness(.66)}
+.keep-field.boss .keep-land::after{
+  background:radial-gradient(ellipse at 50% 0,#c3ff938a,transparent 43%),radial-gradient(ellipse,transparent 40%,#132e4999);
 }
-.keep-river::after { left:auto; right:0; transform:scaleX(-1); }
 .keep-portal {
   position:absolute; top:0; left:50%; transform:translateX(-50%);
   width:min(28%,29cqh); aspect-ratio:200/132;
@@ -71,7 +71,7 @@ body:has(.keep) header { display: none; }
 .keep-lanes { position:absolute; inset:0 2% calc(var(--hero) + 3%) 2%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; max-width:1300px; margin:auto; }
 .keep-lane { position:relative; min-width:0; grid-row:1; animation:keep-enter .55s ease-out; }
 .keep-unit { position:absolute; width:100%; display:flex; flex-direction:column; align-items:center; gap:3px; transition: top .16s linear,transform .16s linear; }
-.keep-beast { height:auto; aspect-ratio:8/7; pointer-events:none; width:min(11cqh,15cqw,96px); flex:none; filter:drop-shadow(0 3px 0 #17383324); animation:keep-hop .85s ease-in-out infinite alternate; }
+.keep-beast { height:auto; aspect-ratio:1; object-fit:contain; pointer-events:none; width:min(11cqh,15cqw,96px); flex:none; filter:drop-shadow(0 4px 3px #180c20a6); animation:keep-hop .85s ease-in-out infinite alternate; }
 .keep-beast.ember { animation-duration:.64s; }
 .keep-beast.ocean { animation-duration:.51s; }
 .keep-beast.moss { animation-duration:.73s; }
@@ -90,7 +90,7 @@ body:has(.keep) header { display: none; }
 .keep-list { display:flex; gap:7px; max-width:100%; align-items:center; justify-content:center; flex-wrap:wrap; max-height:38cqh; overflow:auto; padding:4px; }
 .keep-list .keep-label { border-color:#64224b; }
 .keep-label.struck { background:#dcffce; text-decoration:line-through; opacity:.72; }
-.keep-field.boss .keep-land { filter:hue-rotate(152deg) saturate(.78) brightness(.73); }
+
 .keep-field.boss .keep-portal { filter:hue-rotate(220deg) brightness(1.5) drop-shadow(0 0 12px #af57ff); }
 .keep-field.boss .keep-tower::after { filter:hue-rotate(102deg); }
 @media(prefers-reduced-motion:no-preference){

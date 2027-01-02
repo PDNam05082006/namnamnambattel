@@ -27,7 +27,7 @@
           h('path',{d:'M52 106Q-12 77 -18 8L25 46 18 17 65 65 89 97Z'}),
           h('path',{fill:'#fff6c0',d:'M8 43L48 84 32 79Z'}),
           phase===3&&h('path',{d:'M62 138L-25 88 0 134 -14 137 38 174 74 165Z M74 44L61 -9 99 29Z'})))),
-      h('img',{src:'./src/art/king.svg',alt:'',draggable:false}),
+      h('img',{src:'./src/art/king.webp',alt:'',draggable:false}),
       phase>1&&h('i',{key:'burst'+phase,className:'king-burst'}));
   });
 })(window.VB);

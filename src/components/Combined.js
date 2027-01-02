@@ -13,7 +13,7 @@
     return h('div',{className:'answer-overlay'},
       h('section',{className:'combo-win',role:'status'},
         h(Stage,{...f.battle,hit:true}),
-        h('strong',null,'Hạ Quỷ Lửa! '+(f.retry?'Đã sửa đúng!':'+'+f.points+' điểm')),
+        h('strong',null,f.retry?'Đã sửa đúng! Hạ Quỷ Lửa':'Chính xác! Hạ Quỷ Lửa · +'+f.points+' điểm'),
         h('p',{lang:'en'},f.sentence),
         h('p',null,f.word.en+' · '+f.word.vi),
         h('button',{type:'button',className:'vb-btn-primary',autoFocus:true,onClick:dismiss},'Tiếp tục')));
@@ -23,6 +23,7 @@
     const index=retry?(p.retryIndex||0):p.currentIndex;
     const word=words[retry?p.retryQueue[index]:index];
     const [card]=React.useState(()=>VB.combinedSentence(word));
+    const [notify,notice]=VB.useBattleNotice();
     const [step,setStep]=React.useState(0);
     const [text,setText]=React.useState('');
     const [picked,setPicked]=React.useState([]);
@@ -69,6 +70,7 @@
       const grade=step<2?VB.grade(word,guess,step===1,settings.strictVietnameseAccents,words):VB.align(target,guess);
       if(grade.ambiguous){setMessage('Hãy gõ có dấu để phân biệt các nghĩa.');return}
       if(grade.d||order){finish(grade);return}
+      notify(true,'Chính xác! · '+steps[step]);
       setText('');setMessage('');setStep(step+1);
     }
     const button=(label,action,cls='vb-btn-secondary',props={})=>
@@ -86,7 +88,7 @@
       setMessage('');
       setPicked(picked.includes(i)?picked.filter(j=>j!==i):[...picked,i]);
     },'mixed-chip',{key:i});
-    return h('section',{className:'mixed vb-tile'},
+    return h('section',{className:'mixed vb-tile'},notice,
       h('div',{className:'mixed-info'},
         h('span',null,(retry?'Cơ hội cuối · ':'Từ ')+(index+1)+'/'+(retry?p.retryQueue.length:words.length)),
         h('span',null,retry?'Ôn lại':points+' điểm')),
